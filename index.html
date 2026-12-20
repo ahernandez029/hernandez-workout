@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hernandez Workout Plan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg-carbon: #050505;
+      --panel-glass: rgba(14, 14, 14, 0.94);
+      --panel-inner: rgba(22, 22, 22, 0.96);
+      --border-subtle: rgba(255, 255, 255, 0.22);
+      --accent-red: #ef4444;
+      --accent-red-dark: #dc2626;
+      --accent-white: #ffffff;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-carbon);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(239, 68, 68, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(255, 255, 255, 0.06), transparent 38%),
+        linear-gradient(45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%);
+      background-size: 100% 100%, 100% 100%, 18px 18px, 18px 18px;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    .glass-panel {
+      background: var(--panel-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+    }
+
+    .neon-cyan-badge {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      color: #ffffff;
+    }
+
+    .neon-magenta-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+    }
+
+    .btn-primary-neon {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary-neon:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.55);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Top Header & Google Drive / Backup Actions -->
+    <header class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 relative overflow-hidden">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Hernandez Workout Plan
+          </h1>
+          <span class="neon-cyan-badge text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">v2.4</span>
+          <span id="unlockStatusBadge" class="hidden neon-magenta-badge text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+            Incline BB Unlocked
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="cloudSyncSetupBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-neutral-900 hover:bg-neutral-800 border border-red-500/70 text-white transition cursor-pointer flex items-center gap-1.5">
+          <span id="cloudSyncDot" class="inline-block w-2 h-2 rounded-full bg-neutral-500"></span>
+          <span id="cloudSyncBtnLabel">Cloud Sync: Off</span>
+        </button>
+        <button id="saveDriveBtn" type="button" onclick="window.handleDriveNativeShare(event)" class="btn-primary-neon px-3.5 py-2.5 rounded-xl text-sm cursor-pointer flex items-center gap-1.5">
+          <span>Save to Google Drive</span>
+        </button>
+        <label for="importJsonInput" class="px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-neutral-900 hover:bg-neutral-800 border border-white/25 text-white transition cursor-pointer">
+          Load Data File
+          <input id="importJsonInput" type="file" accept=".json,.txt,application/json,text/plain" class="hidden" />
+        </label>
+      </div>
+    </header>
+
+    <!-- Unsaved Changes Banner -->
+    <div id="unsavedBanner" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium bg-red-950/85 border border-red-500 text-white flex flex-wrap items-center justify-between gap-2">
+      <span>Unsaved changes detected since your last Google Drive backup. Save to Google Drive to keep your latest sets and screenshots safe.</span>
+      <button id="quickDriveSaveBtn" type="button" onclick="window.handleDriveNativeShare(event)" class="px-3 py-1 rounded-lg bg-white text-black font-extrabold text-xs cursor-pointer">
+        Save Now
+      </button>
+    </div>
+
+    <!-- Inline Toast Notification -->
+    <div id="toastBanner" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-medium bg-neutral-900 border border-red-500/80 text-white flex items-center justify-between gap-3">
+      <span id="toastText"></span>
+      <button id="toastCloseBtn" type="button" class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-white cursor-pointer">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- Rest Timer Bar -->
+    <section id="restTimerPanel" class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border border-white/30">
+      <div class="flex items-center gap-4">
+        <div id="restTimerDisplay" class="text-3xl sm:text-4xl font-extrabold font-mono tracking-wider text-white tabular-nums">
+          03:00
+        </div>
+        <div>
+          <div id="restTimerLabel" class="text-xs sm:text-sm font-bold text-white">Flat Bench Rest (Recommended: 2.5–3.5 min)</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-rest-sec="180" data-rest-name="Flat Bench Rest (Recommended: 2.5–3.5 min)"
+          class="rest-preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600/20 hover:bg-red-600/35 border border-red-500/70 text-white cursor-pointer">
+          Bench 3:00
+        </button>
+        <button type="button" data-rest-sec="105" data-rest-name="Incline Press Rest (Recommended: 90s–2 min)"
+          class="rest-preset-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-neutral-900 hover:bg-neutral-800 border border-white/25 text-white cursor-pointer">
+          Incline 1:45
+        </button>
+        <button type="button" data-rest-sec="60" data-rest-name="Standard Manual Workout Rest (1:00)"
+          class="rest-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/45 text-white cursor-pointer">
+          1:00 Timer
+        </button>
+        <button id="restTimerToggleBtn" type="button" class="btn-primary-neon px-3.5 py-1.5 rounded-xl text-xs cursor-pointer">
+          Start Timer
+        </button>
+        <button id="restTimerResetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-neutral-900 hover:bg-neutral-800 border border-white/25 text-neutral-200 cursor-pointer">
+          Reset
+        </button>
+        <button id="restTimerSoundTestBtn" type="button" title="Test Coach Whistle alert" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-neutral-900 hover:bg-neutral-800 border border-red-500/60 text-red-400 cursor-pointer">
+          Test Whistle
+        </button>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- Main Dashboard Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left 8 Columns: Workout Day Tabs, Sets, Feel Ratings & Scale -->
+      <main class="lg:col-span-8 space-y-6">
+        <!-- Day Selector Tabs -->
+        <div id="dayTabs" class="flex flex-wrap gap-2"></div>
+
+        <!-- Active Day Workspace -->
+        <div id="dayWorkspace"></div>
+
+        <!-- 1-5 Set Feel Reference Scale -->
+        <section class="glass-panel rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-white">1–5 Set Feel Scale (Flat &amp; Incline Bench)</h2>
+            <span class="text-xs font-bold text-red-400">5 = Fast, crisp &amp; 2+ RIR</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-white/20 text-red-400">
+                  <th class="py-2.5 px-3">Rating</th>
+                  <th class="py-2.5 px-3">Flat Barbell Bench (Speed + Safety)</th>
+                  <th class="py-2.5 px-3">Incline Dumbbell Press (Control)</th>
+                  <th class="py-2.5 px-3">Rest-of-Week Adjustment</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/10 text-neutral-200">
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-white">5 / 5</td>
+                  <td class="py-2.5 px-3">Explosive lockouts, rock-solid stability, 2+ RIR, zero joint pain.</td>
+                  <td class="py-2.5 px-3">Controlled eccentric, strong drive, balanced top, 2+ RIR.</td>
+                  <td class="py-2.5 px-3 text-white font-semibold">Bump next session load (+5 lbs bench / +10 lbs DB).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-neutral-200">4 / 5</td>
+                  <td class="py-2.5 px-3">Fast bar speed on almost all reps; slight grind last rep; 1–2 RIR.</td>
+                  <td class="py-2.5 px-3">Clean ROM and tempo; mild fatigue on final set; 1–2 RIR.</td>
+                  <td class="py-2.5 px-3 text-neutral-200">Hold load or push top end of rep range.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-neutral-400">3 / 5</td>
+                  <td class="py-2.5 px-3">Noticeable slowdown late; minor drift; ~1 RIR; safety pins clear.</td>
+                  <td class="py-2.5 px-3">Uneven lockout or slight wobble on final set; ~1 RIR.</td>
+                  <td class="py-2.5 px-3 text-neutral-300">Hold current weight and set count steady.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-red-400">2 / 5</td>
+                  <td class="py-2.5 px-3">Slow grinding press; mid-set pause/reset or missed final rep.</td>
+                  <td class="py-2.5 px-3">Heavy wobble or early drop; high shoulder/tricep fatigue.</td>
+                  <td class="py-2.5 px-3 text-red-300">Trim 1 working set later in the week for recovery.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-red-500">1 / 5</td>
+                  <td class="py-2.5 px-3">Failed rep, touched safety pins, or sharp joint discomfort.</td>
+                  <td class="py-2.5 px-3">Lost control or shoulder/pec twinge; stopped early.</td>
+                  <td class="py-2.5 px-3 text-red-400 font-semibold">Cut remaining bench volume &amp; prioritize recovery.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- Right 4 Columns: Daily Macros & Preserved History -->
+      <aside class="lg:col-span-4 space-y-6">
+        <!-- Daily Macros & MyFitnessPal Check-In -->
+        <section class="glass-panel rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-white">Daily Macros &amp; MyFitnessPal</h2>
+            <span id="macroGoalHeaderLabel" class="text-xs text-neutral-400">2,299 kcal Goal</span>
+          </div>
+
+          <!-- Daily Macro Remaining Bars -->
+          <div id="macroBarsContainer" class="rounded-xl bg-black/80 border border-white/15 p-3 space-y-2"></div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="macroKcalInput" class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Calories</label>
+                <input id="macroKcalInput" type="number" placeholder="2299"
+                  class="w-full rounded-xl bg-black border border-white/25 px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div>
+                <label for="macroProteinInput" class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Protein (g)</label>
+                <input id="macroProteinInput" type="number" placeholder="195"
+                  class="w-full rounded-xl bg-black border border-white/25 px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div>
+                <label for="macroCarbsInput" class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Carbs (g)</label>
+                <input id="macroCarbsInput" type="number" placeholder="211"
+                  class="w-full rounded-xl bg-black border border-white/25 px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div>
+                <label for="macroFatInput" class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Fat (g)</label>
+                <input id="macroFatInput" type="number" placeholder="75"
+                  class="w-full rounded-xl bg-black border border-white/25 px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- MyFitnessPal Screenshot Uploader -->
+            <div class="rounded-xl bg-black/80 border border-white/15 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-red-400">MyFitnessPal Screenshot</span>
+                <label for="macroScreenshotInput" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-600/20 hover:bg-red-600/35 border border-red-500/60 text-white cursor-pointer">
+                  Upload Screenshot
+                  <input id="macroScreenshotInput" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+              <div id="macroOcrStatus" class="hidden text-[11px] font-semibold text-red-400"></div>
+              <div id="macroScreenshotPreview" class="hidden space-y-2">
+                <img id="macroScreenshotImg" alt="MyFitnessPal macro screenshot preview" class="w-full max-h-48 object-contain rounded-lg border border-white/25 bg-black" />
+                <button id="removeMacroScreenshotBtn" type="button" class="text-xs text-red-400 hover:text-red-300 underline cursor-pointer">
+                  Remove Macro Screenshot
+                </button>
+              </div>
+            </div>
+
+            <button id="saveWeighInBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold bg-red-600/25 hover:bg-red-600/40 border border-red-500/75 text-white transition cursor-pointer">
+              Save Daily Macros
+            </button>
+
+            <div id="dailyMacroBreakdownBox" class="hidden rounded-xl bg-black/90 border border-red-500/55 p-3.5 space-y-2 text-xs leading-relaxed"></div>
+          </div>
+          <div id="weighInList" class="divide-y divide-white/10 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
+        </section>
+
+        <!-- Preserved Workout History -->
+        <section class="glass-panel rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-white">Preserved Workout History</h2>
+              <p class="text-[11px] text-neutral-400">Click any archived week to view full workouts &amp; sets</p>
+            </div>
+            <span id="historyCountBadge" class="neon-cyan-badge text-xs font-bold px-2 py-0.5 rounded-full">1</span>
+          </div>
+          <div id="historyList" class="divide-y divide-white/10 max-h-96 overflow-y-auto custom-scroll pr-1"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Archived Week Detail Modal -->
+  <div id="archiveModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-red-500/65">
+      <div class="p-5 border-b border-white/15 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="archiveModalTitle" class="text-lg font-extrabold text-white">Archived Week Details</h3>
+          <p id="archiveModalSubtitle" class="text-xs text-neutral-400"></p>
+        </div>
+        <button id="closeArchiveModalBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-neutral-900 hover:bg-neutral-800 border border-white/25 text-white cursor-pointer">
+          Close
+        </button>
+      </div>
+      <div id="archiveModalBody" class="p-5 overflow-y-auto custom-scroll space-y-4 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Full-Size Screenshot Lightbox Modal -->
+  <div id="screenshotLightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-[95vw] max-h-[95vh] flex flex-col items-end gap-2">
+      <button id="closeScreenshotLightboxBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 hover:bg-red-500 border border-white/30 text-white cursor-pointer shadow-lg">
+        Close ✕
+      </button>
+      <div class="overflow-auto max-w-[95vw] max-h-[88vh] rounded-2xl border border-white/30 bg-black p-1 shadow-2xl">
+        <img id="screenshotLightboxImg" alt="Full-size MyFitnessPal screenshot" class="block max-w-none h-auto" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Setup Modal (Z Fold 7 & Mac mini Live Sync) -->
+  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-red-500/65">
+      <div class="p-5 border-b border-white/15 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Live Cross-Device Sync (Z Fold 7 + Mac mini)</h3>
+          <p class="text-xs text-neutral-400">Free, private Google Sign-In cloud sync across all your screens</p>
+        </div>
+        <button id="closeCloudSyncModalBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-neutral-900 hover:bg-neutral-800 border border-white/25 text-white cursor-pointer">
+          Close
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto custom-scroll space-y-4 text-xs sm:text-sm text-neutral-200">
+        <div id="cloudSignedInBar" class="hidden rounded-xl bg-red-950/40 border border-red-500/60 p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-white" id="cloudUserEmail">Signed in</div>
+            <div class="text-[11px] text-neutral-300" id="cloudLastSyncedText">Live sync active</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="cloudForcePushBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-black cursor-pointer">
+              Sync Now
+            </button>
+            <button id="cloudSignOutBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-neutral-900 border border-white/25 text-red-400 cursor-pointer">
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <div id="cloudSignInActionWrap" class="hidden rounded-xl bg-neutral-900 border border-white/20 p-4 space-y-2.5">
+          <div class="font-bold text-white">Config Connected — Sign In to Start Syncing</div>
+          <p class="text-xs text-neutral-400">Sign in with the same Google account on your Galaxy Z Fold 7 and Mac mini so changes mirror automatically.</p>
+          <button id="cloudGoogleSignInBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+            Sign in with Google
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-black/85 border border-white/15 p-3.5 space-y-2">
+          <div class="font-bold text-red-400 uppercase tracking-wider text-[11px]">One-Time 3-Minute Setup (Free)</div>
+          <ol class="list-decimal pl-4 space-y-1.5 text-xs text-neutral-300">
+            <li>Go to <span class="text-white font-semibold">console.firebase.google.com</span> → click <strong>Create a project</strong>.</li>
+            <li>Open <strong>Build → Authentication → Sign-in method</strong> and enable <strong>Google</strong>.</li>
+            <li>Open <strong>Build → Firestore Database → Create database</strong> (start in production mode, then set Rules so <code class="text-red-300">request.auth != null</code>).</li>
+            <li>Click the <strong>Gear icon → Project settings → Add app (&lt;/&gt; Web)</strong> and paste the <code class="text-red-300">firebaseConfig</code> object below.</li>
+          </ol>
+        </div>
+
+        <div class="space-y-2">
+          <label for="firebaseConfigTextarea" class="block text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            Paste Firebase Config JSON (or JS snippet)
+          </label>
+          <textarea id="firebaseConfigTextarea" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'
+            class="w-full rounded-xl bg-black border border-white/25 p-3 font-mono text-xs text-white focus:outline-none focus:border-red-500"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="saveFirebaseConfigBtn" type="button" class="btn-primary-neon px-4 py-2 rounded-xl text-xs cursor-pointer">
+              Save Config &amp; Connect
+            </button>
+            <button id="clearFirebaseConfigBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-neutral-900 border border-white/20 text-neutral-400 hover:text-red-400 cursor-pointer">
+              Disconnect Config
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hernandez_workout_plan_v2';
+    const CLOUD_CONFIG_KEY = 'hernandez_firebase_config_v1';
+
+    const WORKOUT_CATALOG = {
+      Chest: [
+        'Flat Barbell Bench Press',
+        'Incline Dumbbell Press',
+        'Incline Barbell Press',
+        'Flat Dumbbell Press',
+        'Cable Chest Flyes (Mid)',
+        'Low-to-High Cable Flyes',
+        'Pec Deck Machine Flyes',
+        'Weighted Chest Dips',
+        'Push-Ups (Weighted / Tempo)'
+      ],
+      Triceps: [
+        'Cable Tricep Pushdowns (Rope)',
+        'Cable Tricep Pushdowns (Straight Bar)',
+        'Leaning Overhead Cable Tricep Extension',
+        'EZ-Bar Skullcrushers',
+        'Close-Grip Barbell Bench Press',
+        'Dumbbell Overhead Tricep Extension',
+        'Bench Dips / Assisted Dip Machine'
+      ],
+      Back: [
+        'Lat Pulldown (Wide Overhand)',
+        'Lat Pulldown (Neutral Close-Grip)',
+        'Seated Cable Row (V-Bar)',
+        'Chest-Supported T-Bar / Machine Row',
+        'Single-Arm Dumbbell Row',
+        'Barbell Bent-Over Row',
+        'Straight-Arm Cable Pulldown',
+        'Rear Delt / Upper Back Row'
+      ],
+      Biceps: [
+        'EZ-Bar Bicep Curls',
+        'Incline Dumbbell Curls',
+        'Hammer Curls (Dumbbell / Rope)',
+        'Cable Bicep Curls (Straight Bar)',
+        'Preacher Curls (Machine / EZ-Bar)',
+        'Concentration Curls'
+      ],
+      Shoulders: [
+        'Seated Dumbbell Shoulder Press',
+        'Standing Barbell Overhead Press',
+        'Dumbbell Lateral Raises',
+        'Cable Lateral Raises',
+        'Rear Delt Cable Flyes',
+        'Reverse Pec Deck Flyes',
+        'Face Pulls (Rope)',
+        'Dumbbell Front Raises'
+      ],
+      Legs: [
+        'Barbell Back Squat',
+        'Leg Press',
+        'Romanian Deadlift (RDL)',
+        'Lying / Seated Leg Curl',
+        'Leg Extension',
+        'Bulgarian Split Squats',
+        'Standing / Seated Calf Raises'
+      ],
+      Core: [
+        'Cable Rope Crunch',
+        'Hanging Knee / Leg Raises',
+        'Ab Wheel Rollout',
+        'Weighted Plank (Seconds)',
+        'Russian Twists'
+      ]
+    };
+
+    const DAY_ORDER = [
+      { key: 'sun', short: 'Sun', label: 'Sunday — Weigh-In & Review' },
+      { key: 'mon', short: 'Mon', label: 'Monday — Chest & Triceps' },
+      { key: 'tue', short: 'Tue', label: 'Tuesday — Back & Biceps' },
+      { key: 'wed', short: 'Wed', label: 'Wednesday — Shoulders' },
+      { key: 'thu', short: 'Thu', label: 'Thursday — Chest & Triceps' },
+      { key: 'fri', short: 'Fri', label: 'Friday — Legs & Core' }
+    ];
+
+    function getRecommendedRestForExercise(name = '') {
+      const n = String(name || '').toLowerCase();
+      if (!n) return { sec: 60, label: 'Standard Manual Workout Rest (1:00)' };
+      if (/(flat.*bench|barbell bench|close-grip|squat|deadlift|romanian)/.test(n)) {
+        return { sec: 180, label: `${name} Rest (3:00 Heavy Compound)` };
+      }
+      if (/(incline|overhead press|shoulder press|lat pulldown|barbell.*row|t-bar|dips|skullcrusher|leg press)/.test(n)) {
+        return { sec: 105, label: `${name} Rest (1:45 Compound)` };
+      }
+      if (/(cable row|dumbbell row|flat dumbbell|leg curl|leg extension|split squat)/.test(n)) {
+        return { sec: 90, label: `${name} Rest (1:30 Hypertrophy)` };
+      }
+      if (/(plank|crunch|leg raises|ab wheel|russian twist|calf)/.test(n)) {
+        return { sec: 45, label: `${name} Rest (0:45 Core / Calves)` };
+      }
+      return { sec: 60, label: `${name} Rest (1:00 Isolation)` };
+    }
+
+    const DEFAULT_STATE = {
+      activeDay: 'mon',
+      hasUnsavedChanges: false,
+      lastWeighInDate: '',
+      lastWeekArchiveSunday: '',
+      sundayCoachingSummary: '',
+      lastSundayCoachingSummary: '',
+      lastArchivedWeekSnapshot: null,
+      inclineUnlockedBarbell: false,
+      goals: {
+        startWeight: 258.8,
+        latestWeight: 255.6,
+        targetWeight: 199.00,
+        targetDate: '2027-12-06',
+        benchBest: '145 × 3',
+        benchGoal: '225 × 3'
+      },
+      macros: {
+        kcal: 2299,
+        protein: 195,
+        carbs: 211,
+        fat: 75
+      },
+      loggedTodayMacros: {
+        kcal: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0
+      },
+      dailyMacrosByDay: {
+        sun: { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+        mon: { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+        tue: { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+        wed: { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+        thu: { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+        fri: { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+      },
+      lastDailyMacroReview: '',
+      pendingMacroScreenshot: '',
+      prescriptions: {
+        sun: {
+          name: 'Sunday — Weigh-In & Weekly Coaching Review',
+          prescribed: [],
+          manualNotes: '',
+          manualScreenshot: ''
+        },
+        mon: {
+          name: 'Monday — Chest & Triceps',
+          prescribed: [
+            {
+              id: 'flat_bench',
+              label: 'Flat Barbell Bench Press',
+              sets: 4,
+              targetWeight: 145,
+              targetReps: '4–5',
+              cue: ''
+            },
+            {
+              id: 'incline_db',
+              label: 'Incline Dumbbell Press',
+              sets: 3,
+              targetWeight: 40,
+              targetReps: '8–10',
+              cue: ''
+            }
+          ],
+          manualNotes: '',
+          manualScreenshot: ''
+        },
+        tue: {
+          name: 'Tuesday — Back & Biceps',
+          prescribed: [],
+          manualNotes: '',
+          manualScreenshot: ''
+        },
+        wed: {
+          name: 'Wednesday — Shoulders',
+          prescribed: [],
+          manualNotes: '',
+          manualScreenshot: ''
+        },
+        thu: {
+          name: 'Thursday — Chest & Triceps',
+          prescribed: [
+            {
+              id: 'flat_bench',
+              label: 'Flat Barbell Bench Press',
+              sets: 4,
+              targetWeight: 145,
+              targetReps: '5–6',
+              cue: ''
+            },
+            {
+              id: 'incline_db',
+              label: 'Incline Dumbbell Press',
+              sets: 3,
+              targetWeight: 40,
+              targetReps: '8–12',
+              cue: ''
+            }
+          ],
+          manualNotes: '',
+          manualScreenshot: ''
+        },
+        fri: {
+          name: 'Friday — Legs & Core',
+          prescribed: [],
+          manualNotes: '',
+          manualScreenshot: ''
+        }
+      },
+      customWorkouts: {
+        sun: [],
+        mon: [],
+        tue: [],
+        wed: [],
+        thu: [],
+        fri: []
+      },
+      currentSets: {},
+      lastAnalysis: '',
+      weighIns: [
+        { date: '2026-12-06', weight: 258.8, kcal: 2299, protein: 195, carbs: 211, fat: 75, note: 'Baseline start', screenshot: '' },
+        { date: '2026-12-14', weight: 255.6, kcal: 2280, protein: 198, carbs: 205, fat: 74, note: 'Mid-December check-in', screenshot: '' }
+      ],
+      history: [
+        {
+          date: 'Week 1 Archive',
+          summary: 'Prior workout history preserved — Flat Bench best 145 × 3, logged accessory sets & weigh-ins retained.',
+          screenshot: '',
+          weekDetails: {
+            archivedOn: '2026-12-13',
+            completedDaysCount: 5,
+            avgFeel: 4.2,
+            avgKcal: 2299,
+            avgProtein: 195,
+            days: [
+              {
+                dayKey: 'mon',
+                dayName: 'Monday — Chest & Triceps',
+                prescribed: [
+                  {
+                    label: 'Flat Barbell Bench Press',
+                    sets: [
+                      { weight: 135, reps: 6, feel: 5, done: true },
+                      { weight: 140, reps: 5, feel: 4, done: true },
+                      { weight: 145, reps: 3, feel: 4, done: true }
+                    ]
+                  },
+                  {
+                    label: 'Incline Dumbbell Press',
+                    sets: [
+                      { weight: 40, reps: 10, feel: 4, done: true },
+                      { weight: 40, reps: 9, feel: 4, done: true },
+                      { weight: 40, reps: 8, feel: 4, done: true }
+                    ]
+                  }
+                ],
+                manualNotes: 'Cable Tricep Pulldown & Leaning Overhead Cable Tricep Extension logged.',
+                screenshot: ''
+              }
+            ]
+          }
+        }
+      ]
+    };
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, tone = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden', 'bg-neutral-900', 'border-red-500/80', 'border-white/50', 'bg-red-950/90', 'border-red-500', 'text-white');
+      if (tone === 'success') {
+        banner.classList.add('bg-neutral-900', 'border-white/60', 'text-white');
+      } else if (tone === 'error') {
+        banner.classList.add('bg-red-950/90', 'border-red-500', 'text-white');
+      } else {
+        banner.classList.add('bg-neutral-900', 'border-red-500/80', 'text-white');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const merged = structuredClone(DEFAULT_STATE);
+        Object.assign(merged, parsed);
+        merged.goals = { ...DEFAULT_STATE.goals, ...(parsed.goals || {}) };
+        merged.macros = { ...DEFAULT_STATE.macros, ...(parsed.macros || {}) };
+        merged.loggedTodayMacros = { ...DEFAULT_STATE.loggedTodayMacros, ...(parsed.loggedTodayMacros || {}) };
+        merged.dailyMacrosByDay = {
+          ...DEFAULT_STATE.dailyMacrosByDay,
+          ...(parsed.dailyMacrosByDay || {})
+        };
+        merged.customWorkouts = {
+          sun: [],
+          mon: [],
+          tue: [],
+          wed: [],
+          thu: [],
+          fri: [],
+          ...(parsed.customWorkouts || {})
+        };
+        if (parsed.prescriptions) {
+          ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'].forEach(k => {
+            if (parsed.prescriptions[k]) {
+              const cleanedPrescribed = (parsed.prescriptions[k].prescribed || DEFAULT_STATE.prescriptions[k].prescribed).map(item => ({
+                ...item,
+                label: String(item.label || '')
+                  .replace(/\s*\(Fast & Safe\)/gi, '')
+                  .replace(/\s*\(Volume \/ Speed\)/gi, '')
+                  .trim(),
+                cue: ''
+              }));
+              merged.prescriptions[k] = {
+                ...DEFAULT_STATE.prescriptions[k],
+                ...parsed.prescriptions[k],
+                prescribed: cleanedPrescribed
+              };
+            }
+          });
+        }
+        return merged;
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState(markDirty = true) {
+      if (markDirty) state.hasUnsavedChanges = true;
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        showToast('Browser storage is full — save a Google Drive backup file to preserve large screenshots.', 'error');
+      }
+      renderUnsavedBanner();
+      if (markDirty && typeof window.pushStateToCloud === 'function') {
+        window.pushStateToCloud();
+      }
+    }
+
+    function renderUnsavedBanner() {
+      const banner = document.getElementById('unsavedBanner');
+      if (!banner) return;
+      if (state.hasUnsavedChanges) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function compressImageFile(file, maxWidth = 1100, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read image file.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function parseMacrosFromMfpText(rawText) {
+      const text = String(rawText || '');
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+
+      // 1. Extract Calories (e.g., "1,821 cal / 2,410" or "Calories 1,821")
+      const calMatch =
+        text.match(/(\d[\d,]{2,4})\s*(?:cal|kcal)\b/i) ||
+        text.match(/calories[^\d]{0,18}(\d[\d,]{2,4})/i);
+      if (calMatch) {
+        const val = Number(calMatch[1].replace(/,/g, ''));
+        if (val >= 400 && val <= 8000) result.kcal = val;
+      }
+
+      // 2. Check for MyFitnessPal's 3-column horizontal summary card:
+      // Line A: "Carbs   Fat   Protein"
+      // Line B: "142 g / 301   51 g / 80   194 g / 121"
+      for (let i = 0; i < lines.length; i++) {
+        if (/carbs/i.test(lines[i]) && /fat/i.test(lines[i]) && /protein/i.test(lines[i])) {
+          const valLine = lines[i + 1] || '';
+          const slashPairs = [...valLine.matchAll(/(\d{1,4})\s*(?:g\b)?\s*\/\s*(\d{2,3})/gi)];
+          if (slashPairs.length >= 3) {
+            const cleanMacroNum = (rawVal) => {
+              const s = String(rawVal);
+              // Fix OCR misreading "51 g / 80" as "519 / 80"
+              if (s.length === 3 && s.endsWith('9') && Number(s) > 250) {
+                return Number(s.slice(0, 2));
+              }
+              return Number(s);
+            };
+            result.carbs = cleanMacroNum(slashPairs[0][1]);
+            result.fat = cleanMacroNum(slashPairs[1][1]);
+            result.protein = cleanMacroNum(slashPairs[2][1]);
+            return result;
+          }
+        }
+      }
+
+      // 3. Fallback line-by-line Nutrition table matcher
+      lines.forEach((line, idx) => {
+        const nextLine = lines[idx + 1] || '';
+        if (!result.carbs && /\b(?:carbohydrates|carbs)\b/i.test(line)) {
+          const m = line.match(/(\d{1,3})\s*g\b/i) || nextLine.match(/^(\d{1,3})\s*g?\b/i);
+          if (m) result.carbs = Number(m[1]);
+        }
+        if (!result.fat && /\bfat\b/i.test(line) && !/(saturated|trans|poly|mono)/i.test(line)) {
+          const m = line.match(/(\d{1,3})\s*g\b/i) || nextLine.match(/^(\d{1,3})\s*g?\b/i);
+          if (m) result.fat = Number(m[1]);
+        }
+        if (!result.protein && /\bprotein\b/i.test(line)) {
+          const m = line.match(/(\d{1,3})\s*g\b/i) || nextLine.match(/^(\d{1,3})\s*g?\b/i);
+          if (m) result.protein = Number(m[1]);
+        }
+      });
+
+      return result;
+    }
+
+    async function extractMacrosFromScreenshot(file) {
+      if (!window.Tesseract) return null;
+      try {
+        const { data } = await window.Tesseract.recognize(file, 'eng');
+        return parseMacrosFromMfpText(data?.text || '');
+      } catch {
+        return null;
+      }
+    }
+
+    function renderKPIs() {
+      const grid = document.getElementById('kpiGrid');
+      if (!grid) return;
+
+      const startW = Number(state.goals.startWeight || 258.8);
+      const latestW = Number(state.goals.latestWeight || 255.6);
+      const targetW = Number(state.goals.targetWeight || 199.0);
+      const totalToLose = Math.max(0.1, startW - targetW);
+      const lostSoFar = Math.max(0, startW - latestW);
+      const pct = Math.min(100, Math.max(0, Math.round((lostSoFar / totalToLose) * 100)));
+
+      const badge = document.getElementById('unlockStatusBadge');
+      if (badge) {
+        if (state.inclineUnlockedBarbell) badge.classList.remove('hidden');
+        else badge.classList.add('hidden');
+      }
+
+      grid.innerHTML = `
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-neutral-400">
+            <span>Body Weight Target</span>
+            <span class="text-red-400">${pct}% Complete</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="text-2xl font-extrabold text-white">${latestW.toFixed(1)} <span class="text-xs font-semibold text-neutral-400">lbs</span></div>
+            <div class="text-xs font-bold text-red-400">Goal: ${targetW.toFixed(2)} lbs</div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-black border border-white/15 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-red-600 to-white rounded-full" style="width:${pct}%"></div>
+          </div>
+          <div class="text-[11px] text-neutral-400">Start ${startW.toFixed(1)} lbs • Target Date ${escapeHtml(state.goals.targetDate)}</div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-neutral-400">
+            <span>Bench Press Goal</span>
+            <span class="text-white">Fast &amp; Safe</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="text-2xl font-extrabold text-white">${escapeHtml(state.goals.benchBest)}</div>
+            <div class="text-xs font-bold text-red-400">Target: ${escapeHtml(state.goals.benchGoal)}</div>
+          </div>
+          <div class="text-[11px] text-neutral-400">Mon &amp; Thu Flat Barbell + Incline DB Progression</div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-neutral-400">
+            <span>Weekly Macro Targets</span>
+            <span class="text-red-400">${Number(state.macros.kcal).toLocaleString()} kcal</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-0.5 text-center">
+            <div class="rounded-xl bg-black/80 border border-white/15 py-1.5">
+              <div class="text-[10px] text-neutral-400 uppercase font-bold">Protein</div>
+              <div class="text-sm font-extrabold text-white">${state.macros.protein}g</div>
+            </div>
+            <div class="rounded-xl bg-black/80 border border-white/15 py-1.5">
+              <div class="text-[10px] text-neutral-400 uppercase font-bold">Carbs</div>
+              <div class="text-sm font-extrabold text-white">${state.macros.carbs}g</div>
+            </div>
+            <div class="rounded-xl bg-black/80 border border-white/15 py-1.5">
+              <div class="text-[10px] text-neutral-400 uppercase font-bold">Fat</div>
+              <div class="text-sm font-extrabold text-white">${state.macros.fat}g</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMacroBars() {
+      const container = document.getElementById('macroBarsContainer');
+      const headerLabel = document.getElementById('macroGoalHeaderLabel');
+      if (headerLabel) headerLabel.textContent = `${Number(state.macros.kcal || 2299).toLocaleString()} kcal Goal`;
+      if (!container) return;
+
+      const activeDay = state.activeDay || 'mon';
+      const dayMacros = (state.dailyMacrosByDay && state.dailyMacrosByDay[activeDay]) || { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+      state.loggedTodayMacros = { ...dayMacros };
+
+      // Sync input fields to the selected day's logged values (or clear them if 0)
+      const kcalEl = document.getElementById('macroKcalInput');
+      const protEl = document.getElementById('macroProteinInput');
+      const carbEl = document.getElementById('macroCarbsInput');
+      const fatEl = document.getElementById('macroFatInput');
+      if (kcalEl) kcalEl.value = dayMacros.kcal ? String(dayMacros.kcal) : '';
+      if (protEl) protEl.value = dayMacros.protein ? String(dayMacros.protein) : '';
+      if (carbEl) carbEl.value = dayMacros.carbs ? String(dayMacros.carbs) : '';
+      if (fatEl) fatEl.value = dayMacros.fat ? String(dayMacros.fat) : '';
+
+      const items = [
+        { label: 'Calories', cur: Number(dayMacros.kcal || 0), goal: Number(state.macros.kcal || 2299), unit: 'kcal', color: 'bg-red-500' },
+        { label: 'Protein', cur: Number(dayMacros.protein || 0), goal: Number(state.macros.protein || 195), unit: 'g', color: 'bg-white' },
+        { label: 'Carbs', cur: Number(dayMacros.carbs || 0), goal: Number(state.macros.carbs || 211), unit: 'g', color: 'bg-red-400' },
+        { label: 'Fat', cur: Number(dayMacros.fat || 0), goal: Number(state.macros.fat || 75), unit: 'g', color: 'bg-neutral-400' }
+      ];
+
+      container.innerHTML = items.map(it => {
+        const pct = Math.min(100, Math.round((it.cur / Math.max(1, it.goal)) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span class="text-neutral-300 uppercase tracking-wider">${it.label} (${activeDay.toUpperCase()})</span>
+              <span class="text-white">${it.cur} / ${it.goal} ${it.unit}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-neutral-900 overflow-hidden">
+              <div class="h-full ${it.color} rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const reviewBox = document.getElementById('dailyMacroBreakdownBox');
+      if (reviewBox) {
+        if (state.lastDailyMacroReview) {
+          reviewBox.innerHTML = state.lastDailyMacroReview;
+          reviewBox.classList.remove('hidden');
+        } else {
+          reviewBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById('dayTabs');
+      if (!tabsEl) return;
+      tabsEl.innerHTML = DAY_ORDER.map(d => {
+        const active = state.activeDay === d.key;
+        return `
+          <button type="button" data-day-key="${d.key}"
+            class="day-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+              active
+                ? 'btn-primary-neon'
+                : 'bg-neutral-900/90 hover:bg-neutral-800 border border-white/20 text-neutral-200'
+            }">
+            ${d.short}
+          </button>
+        `;
+      }).join('');
+
+      tabsEl.querySelectorAll('.day-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeDay = btn.getAttribute('data-day-key') || 'mon';
+          saveState(false);
+          renderTabs();
+          renderDayWorkspace();
+          renderMacroBars();
+        });
+      });
+    }
+
+    function getSetRowData(dayKey, liftId, setIdx, defaultWeight = '', defaultReps = '') {
+      const key = `${dayKey}_${liftId}_${setIdx}`;
+      if (!state.currentSets[key]) {
+        state.currentSets[key] = {
+          weight: defaultWeight,
+          reps: defaultReps,
+          feel: 4,
+          done: false
+        };
+      }
+      return state.currentSets[key];
+    }
+
+    function generateSundayCoachingReview(newWeight = null, note = '') {
+      const latestW = Number(newWeight || state.goals.latestWeight || 255.6);
+      const startW = Number(state.goals.startWeight || 258.8);
+      const lost = (startW - latestW).toFixed(1);
+      return `Sunday Weigh-In Check-In: Current weight ${latestW.toFixed(1)} lbs (${lost >= 0 ? `-${lost} lbs` : `+${Math.abs(lost)} lbs`} from ${startW.toFixed(1)} lbs start). Bench best: ${state.goals.benchBest} toward ${state.goals.benchGoal}.${note ? ` Note: ${note}` : ''}`;
+    }
+
+    function checkSundayWeeklyRollover() {
+      const now = new Date();
+      if (now.getDay() !== 0) return;
+      const todayStr = getLocalDateStr(now);
+      if (state.lastWeekArchiveSunday === todayStr) return;
+      state.lastWeekArchiveSunday = todayStr;
+      saveState(false);
+    }
+
+    function renderDayWorkspace() {
+      const wrap = document.getElementById('dayWorkspace');
+      if (!wrap) return;
+      const dayKey = state.activeDay || 'mon';
+      const dayData = state.prescriptions[dayKey] || { name: dayKey.toUpperCase(), prescribed: [], manualNotes: '' };
+
+      if (dayKey === 'sun') {
+        wrap.innerHTML = `
+          <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">${escapeHtml(dayData.name)}</h2>
+              <span class="neon-cyan-badge text-xs font-bold px-2.5 py-1 rounded-full">Weekly Check-In</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="sundayWeightInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1">Sunday Morning Weight (lbs)</label>
+                <input id="sundayWeightInput" type="number" step="0.1" value="${Number(state.goals.latestWeight || 255.6)}"
+                  class="w-full rounded-xl bg-black border border-white/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div>
+                <label for="sundayBenchBestInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1">Current Best Flat Bench</label>
+                <input id="sundayBenchBestInput" type="text" value="${escapeHtml(state.goals.benchBest)}"
+                  class="w-full rounded-xl bg-black border border-white/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
+              </div>
+            </div>
+
+            <button id="saveSundayCheckInBtn" type="button" class="btn-primary-neon px-5 py-2.5 rounded-xl text-sm cursor-pointer">
+              Save Sunday Weigh-In &amp; Update Goals
+            </button>
+
+            ${state.sundayCoachingSummary ? `
+              <div class="rounded-xl bg-black/85 border border-red-500/50 p-4 text-xs sm:text-sm text-neutral-200 leading-relaxed">
+                ${escapeHtml(state.sundayCoachingSummary)}
+              </div>
+            ` : ''}
+          </section>
+        `;
+
+        document.getElementById('saveSundayCheckInBtn')?.addEventListener('click', () => {
+          const wVal = Number(document.getElementById('sundayWeightInput')?.value || 0);
+          const bVal = String(document.getElementById('sundayBenchBestInput')?.value || '').trim();
+          if (wVal > 0) {
+            state.goals.latestWeight = wVal;
+            state.lastWeighInDate = getLocalDateStr();
+            state.weighIns.unshift({
+              date: `${getLocalDateStr()} (SUN Weigh-In)`,
+              weight: wVal,
+              kcal: 0,
+              protein: 0,
+              carbs: 0,
+              fat: 0,
+              note: 'Sunday weigh-in check-in',
+              screenshot: ''
+            });
+          }
+          if (bVal) state.goals.benchBest = bVal;
+          state.sundayCoachingSummary = generateSundayCoachingReview(wVal || null, '');
+          saveState();
+          renderAll();
+          showToast('Sunday weigh-in & bench progress updated!', 'success');
+        });
+        return;
+      }
+
+      const prescribedHtml = (dayData.prescribed || []).map(lift => {
+        const restInfo = getRecommendedRestForExercise(lift.label);
+        const rowsHtml = Array.from({ length: lift.sets }, (_, i) => {
+          const s = getSetRowData(dayKey, lift.id, i, lift.targetWeight, '');
+          return `
+            <div class="grid grid-cols-12 items-center gap-2 rounded-xl bg-black/85 border ${s.done ? 'border-red-500/70' : 'border-white/15'} p-2.5 text-xs">
+              <div class="col-span-3 sm:col-span-2 flex items-center gap-1.5 font-extrabold text-white">
+                <span>S${i + 1}</span>
+                <button type="button" data-timer-sec="${restInfo.sec}" data-timer-label="${escapeHtml(restInfo.label)}"
+                  title="Start ${formatTimerSeconds(restInfo.sec)} rest timer"
+                  class="start-set-timer-btn px-2 py-1 rounded-lg bg-neutral-900 hover:bg-red-600/30 border border-white/25 hover:border-red-500 text-white cursor-pointer">
+                  ⏱
+                </button>
+              </div>
+              <div class="col-span-3 sm:col-span-3">
+                <input type="number" step="2.5" placeholder="${lift.targetWeight} lbs" value="${escapeHtml(s.weight)}"
+                  data-set-field="weight" data-day="${dayKey}" data-lift="${lift.id}" data-idx="${i}"
+                  class="set-input w-full rounded-lg bg-neutral-950 border border-white/20 px-2.5 py-1.5 text-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div class="col-span-2 sm:col-span-2">
+                <input type="number" placeholder="${escapeHtml(lift.targetReps)}" value="${escapeHtml(s.reps)}"
+                  data-set-field="reps" data-day="${dayKey}" data-lift="${lift.id}" data-idx="${i}"
+                  class="set-input w-full rounded-lg bg-neutral-950 border border-white/20 px-2.5 py-1.5 text-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div class="col-span-2 sm:col-span-2">
+                <select data-set-field="feel" data-day="${dayKey}" data-lift="${lift.id}" data-idx="${i}"
+                  class="set-input w-full rounded-lg bg-neutral-950 border border-white/20 px-1.5 py-1.5 text-white focus:outline-none focus:border-red-500">
+                  ${[5, 4, 3, 2, 1].map(f => `<option value="${f}" ${Number(s.feel) === f ? 'selected' : ''}>Feel ${f}</option>`).join('')}
+                </select>
+              </div>
+              <div class="col-span-2 sm:col-span-3 flex items-center justify-end gap-1.5">
+                <button type="button" data-day="${dayKey}" data-lift="${lift.id}" data-idx="${i}"
+                  class="toggle-set-done-btn px-2.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${
+                    s.done ? 'bg-red-600 text-white' : 'bg-neutral-900 border border-white/25 text-neutral-300 hover:text-white'
+                  }">
+                  ✓
+                </button>
+                <button type="button" data-day="${dayKey}" data-lift="${lift.id}" data-idx="${i}"
+                  title="Clear set & stop timer"
+                  class="clear-set-btn px-2 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-950 border border-white/20 text-neutral-400 hover:text-red-400 font-bold cursor-pointer">
+                  ✕
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl bg-neutral-950/90 border border-white/20 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-white">${escapeHtml(lift.label)}</h3>
+              <span class="text-xs font-bold text-red-400">${lift.sets} Sets • Target ${lift.targetWeight} lbs × ${escapeHtml(lift.targetReps)} • Rest ${formatTimerSeconds(restInfo.sec)}</span>
+            </div>
+            <div class="space-y-2">${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const customList = state.customWorkouts[dayKey] || [];
+      const customHtml = customList.map((cw, cIdx) => {
+        const cwRestSec = Number(cw.restSec || getRecommendedRestForExercise(cw.name).sec);
+        const cwRestLabel = `${cw.name} Rest (${formatTimerSeconds(cwRestSec)})`;
+        const rows = (cw.sets || []).map((s, sIdx) => `
+          <div class="grid grid-cols-12 items-center gap-2 rounded-xl bg-black/85 border ${s.done ? 'border-red-500/70' : 'border-white/15'} p-2.5 text-xs">
+            <div class="col-span-3 sm:col-span-2 flex items-center gap-1.5 font-extrabold text-white">
+              <span>Set ${sIdx + 1}</span>
+              <button type="button" data-timer-sec="${cwRestSec}" data-timer-label="${escapeHtml(cwRestLabel)}"
+                title="Start ${formatTimerSeconds(cwRestSec)} rest timer"
+                class="start-set-timer-btn px-2 py-1 rounded-lg bg-neutral-900 hover:bg-red-600/30 border border-white/25 hover:border-red-500 text-white cursor-pointer">
+                ⏱
+              </button>
+            </div>
+            <div class="col-span-3 sm:col-span-3">
+              <input type="number" step="2.5" placeholder="lbs" value="${escapeHtml(s.weight)}"
+                data-cw-idx="${cIdx}" data-s-idx="${sIdx}" data-cw-field="weight"
+                class="cw-set-input w-full rounded-lg bg-neutral-950 border border-white/20 px-2.5 py-1.5 text-white focus:outline-none focus:border-red-500" />
+            </div>
+            <div class="col-span-2 sm:col-span-2">
+              <input type="number" placeholder="reps" value="${escapeHtml(s.reps)}"
+                data-cw-idx="${cIdx}" data-s-idx="${sIdx}" data-cw-field="reps"
+                class="cw-set-input w-full rounded-lg bg-neutral-950 border border-white/20 px-2.5 py-1.5 text-white focus:outline-none focus:border-red-500" />
+            </div>
+            <div class="col-span-2 sm:col-span-2">
+              <select data-cw-idx="${cIdx}" data-s-idx="${sIdx}" data-cw-field="feel"
+                class="cw-set-input w-full rounded-lg bg-neutral-950 border border-white/20 px-1.5 py-1.5 text-white focus:outline-none focus:border-red-500">
+                ${[5, 4, 3, 2, 1].map(f => `<option value="${f}" ${Number(s.feel || 4) === f ? 'selected' : ''}>Feel ${f}</option>`).join('')}
+              </select>
+            </div>
+            <div class="col-span-2 sm:col-span-3 flex items-center justify-end gap-1.5">
+              <button type="button" data-cw-idx="${cIdx}" data-s-idx="${sIdx}"
+                class="cw-done-btn px-2.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${
+                  s.done ? 'bg-red-600 text-white' : 'bg-neutral-900 border border-white/25 text-neutral-300 hover:text-white'
+                }">
+                ✓
+              </button>
+              <button type="button" data-cw-idx="${cIdx}" data-s-idx="${sIdx}"
+                title="Clear set & stop timer"
+                class="cw-clear-btn px-2 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-950 border border-white/20 text-neutral-400 hover:text-red-400 font-bold cursor-pointer">
+                ✕
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="rounded-2xl bg-neutral-950/90 border border-white/20 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">${escapeHtml(cw.category)} • Rest ${formatTimerSeconds(cwRestSec)}</span>
+                <h3 class="text-base font-extrabold text-white">${escapeHtml(cw.name)}</h3>
+              </div>
+              <button type="button" data-cw-remove-idx="${cIdx}"
+                class="cw-remove-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-neutral-900 hover:bg-red-950 border border-white/20 text-red-400 cursor-pointer">
+                Remove
+              </button>
+            </div>
+            <div class="space-y-2">${rows}</div>
+          </div>
+        `;
+      }).join('');
+
+      const categories = Object.keys(WORKOUT_CATALOG);
+      const defaultCat = categories[0];
+
+      wrap.innerHTML = `
+        <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">${escapeHtml(dayData.name)}</h2>
+          </div>
+
+          <div class="space-y-4">
+            ${prescribedHtml}
+            ${customHtml}
+          </div>
+
+          <!-- Add Workout by Muscle Category -->
+          <div class="rounded-2xl bg-black/80 border border-white/20 p-4 space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-red-400">Add Exercise</div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-4">
+                <label for="muscleCategorySelect" class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Muscle Group</label>
+                <select id="muscleCategorySelect" class="w-full rounded-xl bg-neutral-950 border border-white/25 px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-red-500">
+                  ${categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="sm:col-span-5">
+                <label for="workoutChoiceSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Choose Workout</label>
+                <select id="workoutChoiceSelect" class="w-full rounded-xl bg-neutral-950 border border-white/25 px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-red-500">
+                  ${WORKOUT_CATALOG[defaultCat].map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="workoutRestSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Rest Timer</label>
+                <select id="workoutRestSelect" class="w-full rounded-xl bg-neutral-950 border border-white/25 px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-red-500">
+                  <option value="180" selected>3:00 (180s)</option>
+                  <option value="105">1:45 (105s)</option>
+                  <option value="90">1:30 (90s)</option>
+                  <option value="60">1:00 (60s)</option>
+                  <option value="45">0:45 (45s)</option>
+                </select>
+              </div>
+            </div>
+            <button id="addCustomWorkoutBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+              + Add Workout (3 Sets)
+            </button>
+          </div>
+        </section>
+      `;
+
+      // Bind prescribed set inputs
+      wrap.querySelectorAll('.set-input').forEach(el => {
+        el.addEventListener('change', () => {
+          const d = el.getAttribute('data-day');
+          const l = el.getAttribute('data-lift');
+          const idx = Number(el.getAttribute('data-idx'));
+          const field = el.getAttribute('data-set-field');
+          const row = getSetRowData(d, l, idx);
+          row[field] = field === 'feel' ? Number(el.value) : el.value;
+          saveState();
+        });
+      });
+
+      wrap.querySelectorAll('.toggle-set-done-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.getAttribute('data-day');
+          const l = btn.getAttribute('data-lift');
+          const idx = Number(btn.getAttribute('data-idx'));
+          const row = getSetRowData(d, l, idx);
+          row.done = !row.done;
+          saveState();
+          renderDayWorkspace();
+        });
+      });
+
+      wrap.querySelectorAll('.clear-set-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.getAttribute('data-day');
+          const l = btn.getAttribute('data-lift');
+          const idx = Number(btn.getAttribute('data-idx'));
+          const row = getSetRowData(d, l, idx);
+          row.weight = '';
+          row.reps = '';
+          row.done = false;
+          resetRestTimer();
+          saveState();
+          renderDayWorkspace();
+        });
+      });
+
+      // Bind clock buttons next to set labels
+      wrap.querySelectorAll('.start-set-timer-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sec = Number(btn.getAttribute('data-timer-sec') || 60);
+          const label = btn.getAttribute('data-timer-label') || 'Rest Timer';
+          startRestTimer(sec, label, true);
+        });
+      });
+
+      // Category & workout dropdowns -> auto-update rest timer selector & top timer display
+      const catSelect = document.getElementById('muscleCategorySelect');
+      const workoutSelect = document.getElementById('workoutChoiceSelect');
+      const restSelect = document.getElementById('workoutRestSelect');
+
+      function syncSelectedWorkoutRest() {
+        const chosen = workoutSelect?.value || '';
+        const rec = getRecommendedRestForExercise(chosen);
+        if (restSelect) restSelect.value = String(rec.sec);
+        stopRestTimerInterval();
+        restTimerState.defaultSec = rec.sec;
+        restTimerState.remainingSec = rec.sec;
+        restTimerState.label = rec.label;
+        renderRestTimerUI();
+      }
+
+      catSelect?.addEventListener('change', () => {
+        const cat = catSelect.value;
+        const list = WORKOUT_CATALOG[cat] || [];
+        if (workoutSelect) {
+          workoutSelect.innerHTML = list.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+          syncSelectedWorkoutRest();
+        }
+      });
+
+      workoutSelect?.addEventListener('change', syncSelectedWorkoutRest);
+      restSelect?.addEventListener('change', () => {
+        const sec = Number(restSelect.value || 60);
+        const chosen = workoutSelect?.value || 'Selected Workout';
+        stopRestTimerInterval();
+        restTimerState.defaultSec = sec;
+        restTimerState.remainingSec = sec;
+        restTimerState.label = `${chosen} Rest (${formatTimerSeconds(sec)})`;
+        renderRestTimerUI();
+      });
+
+      document.getElementById('addCustomWorkoutBtn')?.addEventListener('click', () => {
+        const category = catSelect?.value || 'Chest';
+        const name = workoutSelect?.value || 'Custom Lift';
+        const restSec = Number(restSelect?.value || getRecommendedRestForExercise(name).sec);
+        state.customWorkouts[dayKey] = state.customWorkouts[dayKey] || [];
+        state.customWorkouts[dayKey].push({
+          category,
+          name,
+          restSec,
+          sets: [
+            { weight: '', reps: '', feel: 4, done: false },
+            { weight: '', reps: '', feel: 4, done: false },
+            { weight: '', reps: '', feel: 4, done: false }
+          ]
+        });
+        saveState();
+        renderDayWorkspace();
+      });
+
+      // Custom workout set handlers
+      wrap.querySelectorAll('.cw-set-input').forEach(el => {
+        el.addEventListener('change', () => {
+          const cIdx = Number(el.getAttribute('data-cw-idx'));
+          const sIdx = Number(el.getAttribute('data-s-idx'));
+          const field = el.getAttribute('data-cw-field');
+          const cw = state.customWorkouts[dayKey]?.[cIdx];
+          if (cw && cw.sets[sIdx]) {
+            cw.sets[sIdx][field] = field === 'feel' ? Number(el.value) : el.value;
+            saveState();
+          }
+        });
+      });
+
+      wrap.querySelectorAll('.cw-done-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cIdx = Number(btn.getAttribute('data-cw-idx'));
+          const sIdx = Number(btn.getAttribute('data-s-idx'));
+          const cw = state.customWorkouts[dayKey]?.[cIdx];
+          if (cw && cw.sets[sIdx]) {
+            cw.sets[sIdx].done = !cw.sets[sIdx].done;
+            saveState();
+            renderDayWorkspace();
+          }
+        });
+      });
+
+      wrap.querySelectorAll('.cw-clear-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cIdx = Number(btn.getAttribute('data-cw-idx'));
+          const sIdx = Number(btn.getAttribute('data-s-idx'));
+          const cw = state.customWorkouts[dayKey]?.[cIdx];
+          if (cw && cw.sets[sIdx]) {
+            cw.sets[sIdx].weight = '';
+            cw.sets[sIdx].reps = '';
+            cw.sets[sIdx].done = false;
+            resetRestTimer();
+            saveState();
+            renderDayWorkspace();
+          }
+        });
+      });
+
+      wrap.querySelectorAll('.cw-remove-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cIdx = Number(btn.getAttribute('data-cw-remove-idx'));
+          if (state.customWorkouts[dayKey]) {
+            state.customWorkouts[dayKey].splice(cIdx, 1);
+            saveState();
+            renderDayWorkspace();
+          }
+        });
+      });
+    }
+
+    function generateDailyMacroBreakdown(logged, goals) {
+      const kcal = Number(logged.kcal || 0);
+      const protein = Number(logged.protein || 0);
+      const carbs = Number(logged.carbs || 0);
+      const fat = Number(logged.fat || 0);
+
+      const gKcal = Number(goals.kcal || 2299);
+      const gProt = Number(goals.protein || 195);
+      const gCarbs = Number(goals.carbs || 211);
+      const gFat = Number(goals.fat || 75);
+
+      const good = [];
+      const adjust = [];
+
+      // Protein evaluation
+      const protDiff = protein - gProt;
+      if (protein >= gProt - 10) {
+        good.push(`Protein dialed in at ${protein}g (${protDiff >= 0 ? `+${protDiff}g over` : `${Math.abs(protDiff)}g shy of`} ${gProt}g goal) — protects lean muscle and supports your 225 × 3 bench progression.`);
+      } else {
+        adjust.push(`Protein finished at ${protein}g (${Math.abs(protDiff)}g below your ${gProt}g target) — add 1–2 lean protein servings (whey scoop, Greek yogurt, or 6–8 oz chicken breast) tomorrow.`);
+      }
+
+      // Calories evaluation
+      const kcalDiff = kcal - gKcal;
+      if (kcal >= gKcal - 200 && kcal <= gKcal + 100) {
+        good.push(`Total calories (${kcal.toLocaleString()} kcal) landed right in your sweet spot vs. ${gKcal.toLocaleString()} kcal goal for steady fat loss toward 199.00 lbs.`);
+      } else if (kcal < gKcal - 200) {
+        good.push(`Calories came in under target at ${kcal.toLocaleString()} kcal (${Math.abs(kcalDiff).toLocaleString()} kcal deficit buffer).`);
+        adjust.push(`Don't under-eat by too much (${Math.abs(kcalDiff).toLocaleString()} kcal below ${gKcal.toLocaleString()} kcal) on lifting days — keep enough fuel so Flat & Incline Bench bar speed stays explosive.`);
+      } else {
+        adjust.push(`Calories ran ${kcalDiff.toLocaleString()} kcal over your ${gKcal.toLocaleString()} kcal target — trim portion sizes slightly on carbs/fats tomorrow to keep weekly fat loss on pace.`);
+      }
+
+      // Carbs evaluation
+      const carbDiff = carbs - gCarbs;
+      if (Math.abs(carbDiff) <= 30) {
+        good.push(`Carbs (${carbs}g vs. ${gCarbs}g goal) stayed well balanced to fuel gym performance without excess spillover.`);
+      } else if (carbDiff < -30) {
+        adjust.push(`Carbs were ${Math.abs(carbDiff)}g under your ${gCarbs}g target (${carbs}g logged) — add clean pre- or post-workout carbs (rice, oats, fruit) if pressing energy dips.`);
+      } else {
+        adjust.push(`Carbs ran ${carbDiff}g over your ${gCarbs}g target (${carbs}g logged) — swap refined carbs for higher-volume veggies or lean protein tomorrow.`);
+      }
+
+      // Fat evaluation
+      const fatDiff = fat - gFat;
+      if (fat <= gFat + 8 && fat >= gFat - 25) {
+        good.push(`Dietary fat (${fat}g vs. ${gFat}g cap) stayed controlled for hormone support while keeping calories in check.`);
+      } else if (fat > gFat + 8) {
+        adjust.push(`Fat came in ${fatDiff}g over your ${gFat}g cap (${fat}g logged) — watch cooking oils, dressings, or higher-fat meats tomorrow since fat packs 9 kcal/g.`);
+      } else {
+        adjust.push(`Fat was quite low at ${fat}g (${Math.abs(fatDiff)}g below ${gFat}g) — include healthy fats (eggs, avocado, olive oil) for recovery and satiety.`);
+      }
+
+      if (!good.length) {
+        good.push(`Consistent tracking logged (${kcal.toLocaleString()} kcal • ${protein}P / ${carbs}C / ${fat}F) — staying accountable every day is what drives long-term results.`);
+      }
+      if (!adjust.length) {
+        adjust.push(`Nothing major to change — repeat this exact macro distribution tomorrow and keep hydrating well!`);
+      }
+
+      return `
+        <div class="font-extrabold uppercase tracking-wider text-red-400 text-[11px]">Today's Macro Coaching Breakdown</div>
+        <div class="space-y-1">
+          <div class="font-bold text-white">What Went Good:</div>
+          <ul class="list-disc pl-4 space-y-1 text-neutral-200">
+            ${good.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="space-y-1 pt-1">
+          <div class="font-bold text-red-300">What to Adjust / Do Differently:</div>
+          <ul class="list-disc pl-4 space-y-1 text-neutral-300">
+            ${adjust.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderWeighIns() {
+      const list = document.getElementById('weighInList');
+      if (!list) return;
+      list.innerHTML = (state.weighIns || []).slice(0, 12).map((w, idx) => `
+        <div class="py-2.5 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-red-400">${escapeHtml(w.date)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-white font-semibold">
+                ${Number(w.weight) > 0 ? `${Number(w.weight).toFixed(1)} lbs` : ''}
+                ${Number(w.kcal) > 0 ? `• ${w.kcal} kcal (${w.protein || 0}P/${w.carbs || 0}C/${w.fat || 0}F)` : ''}
+              </span>
+              <button type="button" data-delete-entry-idx="${idx}" title="Delete this logged day"
+                class="delete-weighin-entry-btn px-2 py-0.5 rounded-md text-[11px] font-semibold bg-neutral-900 hover:bg-red-950 border border-white/20 hover:border-red-500/60 text-red-400 hover:text-red-300 cursor-pointer transition">
+                Delete Day
+              </button>
+            </div>
+          </div>
+          ${w.note ? `<p class="text-neutral-400">${escapeHtml(w.note)}</p>` : ''}
+          ${w.screenshot ? `
+            <img src="${w.screenshot}" data-weighin-shot-idx="${idx}" title="Click to view full size" alt="MyFitnessPal screenshot" class="weighin-shot-thumb w-full max-h-36 object-contain rounded-lg border border-white/20 hover:border-red-500 bg-black cursor-zoom-in transition" />
+          ` : ''}
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.weighin-shot-thumb').forEach(img => {
+        img.addEventListener('click', () => {
+          const idx = Number(img.getAttribute('data-weighin-shot-idx'));
+          const entry = (state.weighIns || [])[idx];
+          if (entry?.screenshot) {
+            openScreenshotLightbox(entry.screenshot);
+          }
+        });
+      });
+
+      list.querySelectorAll('.delete-weighin-entry-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-delete-entry-idx'));
+          if (state.weighIns && state.weighIns[idx]) {
+            const removed = state.weighIns.splice(idx, 1)[0];
+            // Also reset the matching day's macro bars if the deleted entry belongs to a day tab
+            const dayMatch = String(removed?.date || '').match(/\((SUN|MON|TUE|WED|THU|FRI)\)/i);
+            if (dayMatch) {
+              const dKey = dayMatch[1].toLowerCase();
+              if (state.dailyMacrosByDay && state.dailyMacrosByDay[dKey]) {
+                state.dailyMacrosByDay[dKey] = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+              }
+              if (state.activeDay === dKey) {
+                state.loggedTodayMacros = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+                renderMacroBars();
+              }
+            }
+            saveState();
+            renderWeighIns();
+            showToast(`Deleted logged entry for ${removed.date}.`, 'info');
+          }
+        });
+      });
+    }
+
+    function openScreenshotLightbox(src) {
+      const modal = document.getElementById('screenshotLightboxModal');
+      const img = document.getElementById('screenshotLightboxImg');
+      if (!modal || !img || !src) return;
+      img.src = src;
+      modal.classList.remove('hidden');
+    }
+
+    function openArchiveModal(index) {
+      const entry = (state.history || [])[index];
+      if (!entry) return;
+
+      const modal = document.getElementById('archiveModal');
+      const titleEl = document.getElementById('archiveModalTitle');
+      const subEl = document.getElementById('archiveModalSubtitle');
+      const bodyEl = document.getElementById('archiveModalBody');
+      if (!modal || !titleEl || !subEl || !bodyEl) return;
+
+      titleEl.textContent = entry.date || 'Archived Week';
+      const details = entry.weekDetails;
+
+      if (details && Array.isArray(details.days) && details.days.length) {
+        const metaParts = [`${details.completedDaysCount || details.days.length} day(s) logged`];
+        if (details.avgFeel != null) metaParts.push(`Avg Feel ${Number(details.avgFeel).toFixed(1)}/5`);
+        if (details.avgKcal != null) metaParts.push(`Avg ${details.avgKcal} kcal / ${details.avgProtein || 0}g P`);
+        subEl.textContent = metaParts.join(' • ');
+
+        bodyEl.innerHTML = details.days.map(d => {
+          const liftsHtml = (d.prescribed || []).map(l => `
+            <div class="rounded-xl bg-black/85 border border-white/15 p-3 space-y-1.5">
+              <div class="font-bold text-red-400">${escapeHtml(l.label)}</div>
+              <div class="flex flex-wrap gap-2">
+                ${(l.sets || []).map((s, idx) => `
+                  <span class="px-2.5 py-1 rounded-lg bg-neutral-900 border border-white/20 text-xs text-white">
+                    S${idx + 1}: <strong>${s.weight} lbs</strong> × <strong>${s.reps}</strong> (Feel ${s.feel}/5)
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          `).join('');
+
+          return `
+            <div class="rounded-2xl bg-neutral-900/95 border border-white/20 p-4 space-y-3">
+              <div class="font-extrabold text-white text-sm">${escapeHtml(d.dayName || d.dayKey.toUpperCase())}</div>
+              ${liftsHtml}
+              ${d.manualNotes ? `
+                <div class="rounded-xl bg-black/85 border border-white/15 p-3">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-red-400 mb-1">Manual Workouts &amp; Notes</div>
+                  <p class="text-neutral-200 whitespace-pre-line">${escapeHtml(d.manualNotes)}</p>
+                </div>
+              ` : ''}
+              ${d.screenshot ? `
+                <img src="${d.screenshot}" alt="Archived workout screenshot" class="w-full max-h-64 object-contain rounded-xl border border-white/25 bg-black" />
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        subEl.textContent = 'Archived Workout Summary';
+        bodyEl.innerHTML = `
+          <div class="rounded-2xl bg-neutral-900/95 border border-white/20 p-4 space-y-3">
+            <p class="text-neutral-200 leading-relaxed whitespace-pre-line">${escapeHtml(entry.summary || 'No details recorded.')}</p>
+            ${entry.screenshot ? `<img src="${entry.screenshot}" alt="Archived workout screenshot" class="w-full max-h-64 object-contain rounded-xl border border-white/25 bg-black" />` : ''}
+          </div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      const badge = document.getElementById('historyCountBadge');
+      if (badge) badge.textContent = String((state.history || []).length);
+      if (!list) return;
+
+      list.innerHTML = (state.history || []).map((h, idx) => `
+        <button type="button" data-history-idx="${idx}"
+          class="history-entry-btn w-full text-left py-2.5 px-2 rounded-xl hover:bg-white/10 transition space-y-1.5 text-xs cursor-pointer block">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-red-400">${escapeHtml(h.date)}</span>
+            <span class="text-[11px] font-semibold text-white">View Week →</span>
+          </div>
+          <p class="text-neutral-300 leading-relaxed line-clamp-2">${escapeHtml(h.summary)}</p>
+          ${h.screenshot ? `<img src="${h.screenshot}" alt="Workout screenshot" class="w-full max-h-36 object-contain rounded-lg border border-white/20 bg-black" />` : ''}
+        </button>
+      `).join('');
+
+      list.querySelectorAll('.history-entry-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-history-idx'));
+          openArchiveModal(idx);
+        });
+      });
+    }
+
+    // --- WORKING SAVE TO GOOGLE DRIVE ACTIONS ---
+    window.buildDriveBackupPayload = function () {
+      const payload = {
+        ...state,
+        hasUnsavedChanges: false,
+        exportedAt: new Date().toISOString()
+      };
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const fileName = `hernandez-workout-plan-${stamp}.json`;
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      return { fileName, jsonStr, blob };
+    };
+
+    window.handleDriveNativeShare = async function (e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const { jsonStr, fileName } = window.buildDriveBackupPayload();
+      const txtFileName = fileName.replace(/\.json$/i, '.txt');
+
+      // Save state cleanly without triggering a browser file download prompt
+      state.hasUnsavedChanges = false;
+      saveState(false);
+
+      // Use native share sheet (e.g. Save to Drive on mobile) without downloading a duplicate file
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: txtFileName,
+            text: jsonStr
+          });
+          showToast(`Sent ${txtFileName} to Google Drive — tap Save on the popup!`, 'success');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      showToast('Workout progress saved cleanly (no duplicate file download).', 'success');
+    };
+
+    window.copyBackupToClipboard = function () {
+      const { jsonStr } = window.buildDriveBackupPayload();
+      const ta = document.createElement('textarea');
+      ta.value = jsonStr;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        state.hasUnsavedChanges = false;
+        saveState(false);
+        window.closeDriveSaveModal();
+        showToast('Workout backup JSON copied! Paste it into a Google Doc.', 'success');
+      } catch {
+        showToast('Could not copy automatically — use Option 2 to download the backup file.', 'error');
+      }
+      ta.remove();
+    };
+
+    const restTimerState = {
+      defaultSec: 180,
+      remainingSec: 180,
+      label: 'Flat Bench Rest (Recommended: 2.5–3.5 min)',
+      running: false,
+      endTimeMs: 0,
+      intervalId: null,
+      audioCtx: null,
+      tenSecWarned: false
+    };
+
+    function formatTimerSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mins = String(Math.floor(s / 60)).padStart(2, '0');
+      const rem = String(s % 60).padStart(2, '0');
+      return `${mins}:${rem}`;
+    }
+
+    function unlockTimerAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (navigator.audioSession && navigator.audioSession.type !== 'ambient') {
+        try {
+          navigator.audioSession.type = 'ambient';
+        } catch {}
+      }
+      if (!restTimerState.audioCtx) {
+        restTimerState.audioCtx = new AudioContextClass();
+      }
+      if (restTimerState.audioCtx.state === 'suspended') {
+        restTimerState.audioCtx.resume().catch(() => {});
+      }
+      try {
+        const buffer = restTimerState.audioCtx.createBuffer(1, 1, 22050);
+        const source = restTimerState.audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(restTimerState.audioCtx.destination);
+        source.start(0);
+      } catch {}
+    }
+
+    function playTenSecondWarningChime() {
+      try {
+        unlockTimerAudio();
+        const ctx = restTimerState.audioCtx;
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        [0.0, 0.15, 0.30].forEach(offset => {
+          const start = now + offset;
+          const dur = 0.11;
+
+          [920, 1380, 2080].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx === 0 ? 'triangle' : 'square';
+            osc.frequency.setValueAtTime(freq, start);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.74, start + dur);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.55 / (idx + 1), start + 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + dur + 0.01);
+          });
+        });
+      } catch {}
+    }
+
+    function playRestCompleteChime() {
+      try {
+        unlockTimerAudio();
+        const ctx = restTimerState.audioCtx;
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const dur = 0.62;
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const master = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2850, now);
+
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(34, now);
+        lfoGain.gain.setValueAtTime(140, now);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.exponentialRampToValueAtTime(0.42, now + 0.02);
+        master.gain.setValueAtTime(0.40, now + dur * 0.82);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(master);
+        master.connect(ctx.destination);
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + dur + 0.02);
+        lfo.stop(now + dur + 0.02);
+      } catch {}
+    }
+
+    function renderRestTimerUI() {
+      const displayEl = document.getElementById('restTimerDisplay');
+      const labelEl = document.getElementById('restTimerLabel');
+      const toggleBtn = document.getElementById('restTimerToggleBtn');
+      const panelEl = document.getElementById('restTimerPanel');
+      if (!displayEl || !labelEl || !toggleBtn || !panelEl) return;
+
+      displayEl.textContent = formatTimerSeconds(restTimerState.remainingSec);
+      labelEl.textContent = restTimerState.label;
+      toggleBtn.textContent = restTimerState.running ? 'Pause' : 'Start Timer';
+
+      displayEl.classList.remove('text-white', 'text-red-400', 'text-red-500');
+      panelEl.classList.remove('border-white/30', 'border-red-500', 'border-white');
+
+      // Smoothly interpolate from pure white (255, 255, 255) at start to dark red (136, 8, 8) at 00:00
+      const total = Math.max(1, restTimerState.defaultSec || 180);
+      const elapsedRatio = Math.min(1, Math.max(0, 1 - (restTimerState.remainingSec / total)));
+
+      let r, g, b;
+      if (elapsedRatio <= 0.65) {
+        // Phase 1: White (255, 255, 255) -> Bright Red (239, 68, 68)
+        const t = elapsedRatio / 0.65;
+        r = Math.round(255 + (239 - 255) * t);
+        g = Math.round(255 + (68 - 255) * t);
+        b = Math.round(255 + (68 - 255) * t);
+      } else {
+        // Phase 2: Bright Red (239, 68, 68) -> Deep Dark Red (136, 8, 8)
+        const t = (elapsedRatio - 0.65) / 0.35;
+        r = Math.round(239 + (136 - 239) * t);
+        g = Math.round(68 + (8 - 68) * t);
+        b = Math.round(68 + (8 - 68) * t);
+      }
+
+      displayEl.style.color = `rgb(${r}, ${g}, ${b})`;
+
+      if (restTimerState.remainingSec === 0) {
+        panelEl.style.borderColor = 'rgb(153, 27, 27)';
+      } else if (restTimerState.running) {
+        panelEl.style.borderColor = `rgba(${r}, ${g}, ${b}, 0.75)`;
+      } else {
+        panelEl.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+      }
+    }
+
+    function stopRestTimerInterval() {
+      if (restTimerState.intervalId) {
+        clearInterval(restTimerState.intervalId);
+        restTimerState.intervalId = null;
+      }
+      restTimerState.running = false;
+    }
+
+    function startRestTimer(seconds = null, label = null, scrollToTimer = false) {
+      unlockTimerAudio();
+      if (seconds != null) {
+        restTimerState.defaultSec = seconds;
+        restTimerState.remainingSec = seconds;
+      } else if (restTimerState.remainingSec <= 0) {
+        restTimerState.remainingSec = restTimerState.defaultSec;
+      }
+      if (label) {
+        restTimerState.label = label;
+      }
+
+      stopRestTimerInterval();
+      restTimerState.running = true;
+      restTimerState.tenSecWarned = restTimerState.remainingSec <= 10;
+      restTimerState.endTimeMs = Date.now() + restTimerState.remainingSec * 1000;
+      renderRestTimerUI();
+
+      if (scrollToTimer) {
+        requestAnimationFrame(() => {
+          const panelEl = document.getElementById('restTimerPanel');
+          if (panelEl) {
+            const topY = panelEl.getBoundingClientRect().top + window.scrollY - 16;
+            window.scrollTo({ top: Math.max(0, topY), behavior: 'smooth' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      }
+
+      restTimerState.intervalId = setInterval(() => {
+        const left = Math.ceil((restTimerState.endTimeMs - Date.now()) / 1000);
+        if (left <= 10 && left > 0 && !restTimerState.tenSecWarned) {
+          restTimerState.tenSecWarned = true;
+          playTenSecondWarningChime();
+          showToast('10 seconds left — get set on the bench!', 'info');
+        }
+        if (left <= 0) {
+          restTimerState.remainingSec = 0;
+          stopRestTimerInterval();
+          renderRestTimerUI();
+          playRestCompleteChime();
+          showToast(`Rest complete (${restTimerState.label}) — ready for your next fast, crisp set!`, 'success');
+        } else {
+          restTimerState.remainingSec = left;
+          renderRestTimerUI();
+        }
+      }, 200);
+    }
+
+    function toggleRestTimer() {
+      if (restTimerState.running) {
+        stopRestTimerInterval();
+        renderRestTimerUI();
+      } else {
+        startRestTimer(null, null);
+      }
+    }
+
+    function resetRestTimer() {
+      stopRestTimerInterval();
+      restTimerState.remainingSec = restTimerState.defaultSec;
+      renderRestTimerUI();
+    }
+
+    function renderAll() {
+      renderUnsavedBanner();
+      renderRestTimerUI();
+      renderKPIs();
+      renderTabs();
+      renderDayWorkspace();
+      renderMacroBars();
+      renderWeighIns();
+      renderHistory();
+    }
+
+    function initDashboard() {
+      try {
+        ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+          document.addEventListener(evt, unlockTimerAudio, { once: true, passive: true });
+        });
+
+        document.getElementById('saveDriveBtn')?.addEventListener('click', window.handleDriveNativeShare);
+        document.getElementById('quickDriveSaveBtn')?.addEventListener('click', window.handleDriveNativeShare);
+        document.getElementById('restTimerToggleBtn')?.addEventListener('click', toggleRestTimer);
+        document.getElementById('restTimerResetBtn')?.addEventListener('click', resetRestTimer);
+        document.getElementById('restTimerSoundTestBtn')?.addEventListener('click', () => {
+          playRestCompleteChime();
+          showToast('Coach Whistle played — make sure your device sound is turned up.', 'info');
+        });
+        document.querySelectorAll('.rest-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sec = Number(btn.getAttribute('data-rest-sec') || 180);
+            const label = btn.getAttribute('data-rest-name') || 'Rest Timer';
+            startRestTimer(sec, label);
+          });
+        });
+        document.getElementById('toastCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('toastBanner')?.classList.add('hidden');
+        });
+        document.getElementById('closeArchiveModalBtn')?.addEventListener('click', () => {
+          document.getElementById('archiveModal')?.classList.add('hidden');
+        });
+        document.getElementById('archiveModal')?.addEventListener('click', e => {
+          if (e.target.id === 'archiveModal') {
+            document.getElementById('archiveModal')?.classList.add('hidden');
+          }
+        });
+        document.getElementById('closeScreenshotLightboxBtn')?.addEventListener('click', () => {
+          document.getElementById('screenshotLightboxModal')?.classList.add('hidden');
+        });
+        document.getElementById('screenshotLightboxModal')?.addEventListener('click', e => {
+          if (e.target.id === 'screenshotLightboxModal') {
+            document.getElementById('screenshotLightboxModal')?.classList.add('hidden');
+          }
+        });
+        document.getElementById('macroScreenshotImg')?.addEventListener('click', () => {
+          if (state.pendingMacroScreenshot) {
+            openScreenshotLightbox(state.pendingMacroScreenshot);
+          }
+        });
+
+        document.getElementById('importJsonInput')?.addEventListener('change', e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              const merged = structuredClone(DEFAULT_STATE);
+              Object.assign(merged, parsed);
+              merged.goals = { ...DEFAULT_STATE.goals, ...(parsed.goals || {}) };
+              merged.macros = { ...DEFAULT_STATE.macros, ...(parsed.macros || {}) };
+              merged.loggedTodayMacros = { ...DEFAULT_STATE.loggedTodayMacros, ...(parsed.loggedTodayMacros || {}) };
+              if (parsed.prescriptions) {
+                ['mon', 'tue', 'wed', 'thu', 'fri'].forEach(k => {
+                  if (parsed.prescriptions[k]) {
+                    merged.prescriptions[k] = {
+                      ...DEFAULT_STATE.prescriptions[k],
+                      ...parsed.prescriptions[k],
+                      prescribed: parsed.prescriptions[k].prescribed || DEFAULT_STATE.prescriptions[k].prescribed
+                    };
+                  }
+                });
+              }
+              state = merged;
+              state.sundayCoachingSummary = generateSundayCoachingReview(null, null);
+              state.hasUnsavedChanges = false;
+              saveState(false);
+              renderAll();
+              showToast('Loaded your saved workout data and updated Sunday summary.', 'success');
+            } catch {
+              showToast('Could not parse the selected JSON backup file.', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('macroScreenshotInput')?.addEventListener('change', async e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const statusEl = document.getElementById('macroOcrStatus');
+          try {
+            const dataUrl = await compressImageFile(file);
+            state.pendingMacroScreenshot = dataUrl;
+            const prevWrap = document.getElementById('macroScreenshotPreview');
+            const prevImg = document.getElementById('macroScreenshotImg');
+            if (prevImg) prevImg.src = dataUrl;
+            if (prevWrap) prevWrap.classList.remove('hidden');
+
+            if (statusEl) {
+              statusEl.textContent = 'Scanning MyFitnessPal screenshot for Calories & Macros...';
+              statusEl.classList.remove('hidden');
+            }
+
+            const parsed = await extractMacrosFromScreenshot(file);
+            if (parsed && (parsed.kcal || parsed.protein || parsed.carbs || parsed.fat)) {
+              const kcalEl = document.getElementById('macroKcalInput');
+              const protEl = document.getElementById('macroProteinInput');
+              const carbEl = document.getElementById('macroCarbsInput');
+              const fatEl = document.getElementById('macroFatInput');
+              if (kcalEl && parsed.kcal) kcalEl.value = parsed.kcal;
+              if (protEl && parsed.protein) protEl.value = parsed.protein;
+              if (carbEl && parsed.carbs) carbEl.value = parsed.carbs;
+              if (fatEl && parsed.fat) fatEl.value = parsed.fat;
+
+              if (statusEl) {
+                statusEl.textContent = `Detected: ${parsed.kcal || 0} kcal • ${parsed.protein || 0}P / ${parsed.carbs || 0}C / ${parsed.fat || 0}F (verify & click Save Daily Macros)`;
+              }
+              showToast('Macros read from MyFitnessPal screenshot! Click Save Daily Macros to apply.', 'success');
+            } else {
+              if (statusEl) {
+                statusEl.textContent = 'Screenshot attached — enter or verify Calories, Protein, Carbs & Fat above, then click Save.';
+              }
+              showToast('Screenshot attached — verify your macro numbers above and click Save Daily Macros.', 'info');
+            }
+          } catch (err) {
+            if (statusEl) statusEl.classList.add('hidden');
+            showToast(err.message || 'Could not load screenshot.', 'error');
+          }
+        });
+
+        document.getElementById('removeMacroScreenshotBtn')?.addEventListener('click', () => {
+          state.pendingMacroScreenshot = '';
+          document.getElementById('macroScreenshotPreview')?.classList.add('hidden');
+          document.getElementById('macroOcrStatus')?.classList.add('hidden');
+        });
+
+        document.getElementById('saveWeighInBtn')?.addEventListener('click', () => {
+          const kcal = Number(document.getElementById('macroKcalInput')?.value || 0);
+          const protein = Number(document.getElementById('macroProteinInput')?.value || 0);
+          const carbs = Number(document.getElementById('macroCarbsInput')?.value || 0);
+          const fat = Number(document.getElementById('macroFatInput')?.value || 0);
+          const shot = state.pendingMacroScreenshot || '';
+
+          if (!kcal && !protein && !carbs && !fat && !shot) {
+            showToast('Enter macro numbers or attach a MyFitnessPal screenshot first.', 'error');
+            return;
+          }
+
+          if (kcal || protein || carbs || fat) {
+            const activeDayKey = state.activeDay || 'mon';
+            state.dailyMacrosByDay = state.dailyMacrosByDay || {};
+            const prevDayMacros = state.dailyMacrosByDay[activeDayKey] || { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+            const updatedMacros = {
+              kcal: kcal || prevDayMacros.kcal || 0,
+              protein: protein || prevDayMacros.protein || 0,
+              carbs: carbs || prevDayMacros.carbs || 0,
+              fat: fat || prevDayMacros.fat || 0
+            };
+            state.dailyMacrosByDay[activeDayKey] = updatedMacros;
+            state.loggedTodayMacros = { ...updatedMacros };
+            state.lastDailyMacroReview = generateDailyMacroBreakdown(updatedMacros, state.macros);
+          }
+          state.weighIns.unshift({
+            date: `${getLocalDateStr()} (${(state.activeDay || 'mon').toUpperCase()})`,
+            weight: 0,
+            kcal: state.loggedTodayMacros.kcal,
+            protein: state.loggedTodayMacros.protein,
+            carbs: state.loggedTodayMacros.carbs,
+            fat: state.loggedTodayMacros.fat,
+            note: 'Daily MyFitnessPal macro log',
+            screenshot: shot
+          });
+
+          state.pendingMacroScreenshot = '';
+          document.getElementById('macroScreenshotPreview')?.classList.add('hidden');
+          document.getElementById('macroOcrStatus')?.classList.add('hidden');
+
+          if (state.activeDay === 'sun') {
+            state.sundayCoachingSummary = generateSundayCoachingReview(null, null);
+          }
+
+          saveState();
+          renderAll();
+          showToast('Daily macros & MyFitnessPal screenshot saved.', 'success');
+        });
+
+        checkSundayWeeklyRollover();
+        renderAll();
+        if (typeof window.initCloudSync === 'function') {
+          window.initCloudSync();
+        }
+      } catch (err) {
+        console.error('Dashboard init error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initDashboard);
+    } else {
+      initDashboard();
+    }
+    window.addEventListener('load', () => {
+      if (!document.getElementById('dayTabs')?.children.length) {
+        initDashboard();
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let unsubDoc = null;
+    let isApplyingRemote = false;
+    let syncDebounceTimer = null;
+
+    function parseConfigInput(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return null;
+      // Extract object literal if user pasted full `const firebaseConfig = { ... };`
+      const start = trimmed.indexOf('{');
+      const end = trimmed.lastIndexOf('}');
+      if (start === -1 || end === -1) return null;
+      const objStr = trimmed.slice(start, end + 1)
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, '}');
+      return JSON.parse(objStr);
+    }
+
+    function updateCloudBadge(status, labelText) {
+      const dot = document.getElementById('cloudSyncDot');
+      const label = document.getElementById('cloudSyncBtnLabel');
+      if (label) label.textContent = labelText;
+      if (dot) {
+        dot.className = 'inline-block w-2 h-2 rounded-full ' + (
+          status === 'synced' ? 'bg-emerald-400' :
+          status === 'syncing' ? 'bg-amber-400 animate-pulse' :
+          status === 'ready' ? 'bg-red-400' : 'bg-neutral-500'
+        );
+      }
+    }
+
+    function startRealtimeListener(user) {
+      if (unsubDoc) {
+        unsubDoc();
+        unsubDoc = null;
+      }
+      if (!fbDb || !user) return;
+      const userDocRef = doc(fbDb, 'users', user.uid, 'workout_data', 'current_plan');
+
+      unsubDoc = onSnapshot(userDocRef, (snap) => {
+        if (!snap.exists()) {
+          // First time signing in on this account: push local state up
+          window.pushStateToCloud(true);
+          return;
+        }
+        const remoteData = snap.data()?.payload;
+        if (!remoteData) return;
+        const remoteUpdated = Number(remoteData.updatedAt || 0);
+        const localUpdated = Number(state.updatedAt || 0);
+
+        if (remoteUpdated > localUpdated) {
+          isApplyingRemote = true;
+          try {
+            const merged = structuredClone(DEFAULT_STATE);
+            Object.assign(merged, remoteData);
+            merged.goals = { ...DEFAULT_STATE.goals, ...(remoteData.goals || {}) };
+            merged.macros = { ...DEFAULT_STATE.macros, ...(remoteData.macros || {}) };
+            merged.loggedTodayMacros = { ...DEFAULT_STATE.loggedTodayMacros, ...(remoteData.loggedTodayMacros || {}) };
+            merged.dailyMacrosByDay = { ...DEFAULT_STATE.dailyMacrosByDay, ...(remoteData.dailyMacrosByDay || {}) };
+            state = merged;
+            state.hasUnsavedChanges = false;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            const syncedText = document.getElementById('cloudLastSyncedText');
+            if (syncedText) syncedText.textContent = `Synced live at ${new Date().toLocaleTimeString()}`;
+            updateCloudBadge('synced', 'Cloud Sync: Live');
+          } finally {
+            isApplyingRemote = false;
+          }
+        } else {
+          updateCloudBadge('synced', 'Cloud Sync: Live');
+        }
+      }, (err) => {
+        console.error('Firestore listener error:', err);
+        updateCloudBadge('ready', 'Cloud Sync: Check Rules');
+      });
+    }
+
+    window.pushStateToCloud = function (immediate = false) {
+      if (isApplyingRemote || !fbDb || !currentUser) return;
+      clearTimeout(syncDebounceTimer);
+      updateCloudBadge('syncing', 'Syncing...');
+      syncDebounceTimer = setTimeout(async () => {
+        try {
+          const userDocRef = doc(fbDb, 'users', currentUser.uid, 'workout_data', 'current_plan');
+          const cleanPayload = JSON.parse(JSON.stringify({ ...state, hasUnsavedChanges: false }));
+          await setDoc(userDocRef, {
+            payload: cleanPayload,
+            updatedAt: cleanPayload.updatedAt || Date.now()
+          }, { merge: true });
+          state.hasUnsavedChanges = false;
+          renderUnsavedBanner();
+          updateCloudBadge('synced', 'Cloud Sync: Live');
+          const syncedText = document.getElementById('cloudLastSyncedText');
+          if (syncedText) syncedText.textContent = `Synced live at ${new Date().toLocaleTimeString()}`;
+        } catch (err) {
+          console.error('Cloud push error:', err);
+          updateCloudBadge('ready', 'Sync Error');
+        }
+      }, immediate ? 50 : 600);
+    };
+
+    window.initCloudSync = function () {
+      const savedRaw = localStorage.getItem(CLOUD_CONFIG_KEY);
+      const textarea = document.getElementById('firebaseConfigTextarea');
+      if (textarea && savedRaw) textarea.value = savedRaw;
+
+      if (!savedRaw) {
+        updateCloudBadge('off', 'Cloud Sync: Off');
+        return;
+      }
+
+      try {
+        const cfg = JSON.parse(savedRaw);
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fbAuth = getAuth(app);
+        fbDb = getFirestore(app);
+        updateCloudBadge('ready', 'Cloud Sync: Sign In');
+        document.getElementById('cloudSignInActionWrap')?.classList.remove('hidden');
+
+        onAuthStateChanged(fbAuth, (user) => {
+          currentUser = user;
+          const signedInBar = document.getElementById('cloudSignedInBar');
+          const signInWrap = document.getElementById('cloudSignInActionWrap');
+          const emailEl = document.getElementById('cloudUserEmail');
+
+          if (user) {
+            signedInBar?.classList.remove('hidden');
+            signInWrap?.classList.add('hidden');
+            if (emailEl) emailEl.textContent = `Signed in as ${user.email || user.displayName || 'Google User'}`;
+            updateCloudBadge('synced', 'Cloud Sync: Live');
+            startRealtimeListener(user);
+          } else {
+            signedInBar?.classList.add('hidden');
+            signInWrap?.classList.remove('hidden');
+            updateCloudBadge('ready', 'Cloud Sync: Sign In');
+            if (unsubDoc) {
+              unsubDoc();
+              unsubDoc = null;
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        updateCloudBadge('off', 'Cloud Sync: Invalid Config');
+      }
+    };
+
+    document.getElementById('cloudSyncSetupBtn')?.addEventListener('click', () => {
+      document.getElementById('cloudSyncModal')?.classList.remove('hidden');
+    });
+    document.getElementById('closeCloudSyncModalBtn')?.addEventListener('click', () => {
+      document.getElementById('cloudSyncModal')?.classList.add('hidden');
+    });
+    document.getElementById('cloudSyncModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'cloudSyncModal') {
+        document.getElementById('cloudSyncModal')?.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('saveFirebaseConfigBtn')?.addEventListener('click', () => {
+      try {
+        const raw = document.getElementById('firebaseConfigTextarea')?.value || '';
+        const parsed = parseConfigInput(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          showToast('Paste a valid Firebase config containing apiKey and projectId.', 'error');
+          return;
+        }
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(parsed, null, 2));
+        window.initCloudSync();
+        showToast('Firebase config saved! Click "Sign in with Google" to activate live sync.', 'success');
+      } catch {
+        showToast('Could not parse Firebase config — check brackets/quotes and try again.', 'error');
+      }
+    });
+
+    document.getElementById('clearFirebaseConfigBtn')?.addEventListener('click', () => {
+      localStorage.removeItem(CLOUD_CONFIG_KEY);
+      currentUser = null;
+      if (unsubDoc) unsubDoc();
+      document.getElementById('cloudSignedInBar')?.classList.add('hidden');
+      document.getElementById('cloudSignInActionWrap')?.classList.add('hidden');
+      const textarea = document.getElementById('firebaseConfigTextarea');
+      if (textarea) textarea.value = '';
+      updateCloudBadge('off', 'Cloud Sync: Off');
+      showToast('Cloud sync disconnected.', 'info');
+    });
+
+    document.getElementById('cloudGoogleSignInBtn')?.addEventListener('click', async () => {
+      if (!fbAuth) return;
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(fbAuth, provider);
+        showToast('Signed in with Google — live sync active across your Z Fold 7 and Mac mini!', 'success');
+      } catch (err) {
+        showToast(err?.message || 'Google Sign-In popup blocked or cancelled.', 'error');
+      }
+    });
+
+    document.getElementById('cloudSignOutBtn')?.addEventListener('click', async () => {
+      if (!fbAuth) return;
+      await signOut(fbAuth);
+      showToast('Signed out of cloud sync.', 'info');
+    });
+
+    document.getElementById('cloudForcePushBtn')?.addEventListener('click', () => {
+      window.pushStateToCloud(true);
+      showToast('Synced latest workout data to the cloud.', 'success');
+    });
+  </script>
+</body>
+</html>
