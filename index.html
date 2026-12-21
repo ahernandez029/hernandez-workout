@@ -428,6 +428,7 @@
       getAuth,
       GoogleAuthProvider,
       signInWithCredential,
+      signInWithPopup,
       signOut as firebaseSignOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -458,6 +459,7 @@
       appId: "hernandez-workout",
       GoogleAuthProvider: GoogleAuthProvider,
       signInWithCredential: signInWithCredential,
+      signInWithPopup: signInWithPopup,
       firebaseSignOut: firebaseSignOut,
       onAuthStateChanged: onAuthStateChanged,
       doc: doc,
@@ -2253,9 +2255,17 @@
             const userCred = await fb.signInWithCredential(fb.auth, credential);
             currentFirebaseUser = userCred.user;
           } catch (err) {
-            console.error('Firebase Google sign-in error:', err);
-            showToast('Firebase sign-in error: check Firebase Authorized Domains.');
-            return;
+            console.warn('Credential audience mismatch, falling back to Firebase Google popup:', err);
+            try {
+              const provider = new fb.GoogleAuthProvider();
+              provider.setCustomParameters({ prompt: 'select_account', login_hint: cleanEmail });
+              const popupCred = await fb.signInWithPopup(fb.auth, provider);
+              currentFirebaseUser = popupCred.user;
+            } catch (popupErr) {
+              console.error('Firebase Google sign-in error:', popupErr);
+              showToast('Firebase error (' + (popupErr && popupErr.code ? popupErr.code : 'auth') + '): enable Google under Firebase Authentication -> Sign-in method.');
+              return;
+            }
           }
         }
 
