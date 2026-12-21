@@ -408,34 +408,7 @@
       </div>
 
       <!-- Real Google Identity Services Button Mount -->
-      <div id="googleGsiButtonContainer" class="hidden flex flex-col items-center justify-center py-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"></div>
-
-      <!-- Setup Notice when Google OAuth Client ID is not configured yet -->
-      <div id="googleOAuthSetupNotice" class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-2.5 text-xs text-slate-700">
-        <div class="font-extrabold text-amber-900">Google OAuth Client ID Required</div>
-        <p class="leading-relaxed">
-          To force real Gmail login on your domain (<span id="currentOriginLabel" class="font-mono font-bold text-slate-900"></span>), Google requires a free OAuth Web Client ID:
-        </p>
-        <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-600">
-          <li>Open <strong>console.cloud.google.com</strong> → <strong>APIs &amp; Services → Credentials</strong>.</li>
-          <li>Click <strong>Create Credentials → OAuth client ID → Web application</strong>.</li>
-          <li>Add <span id="currentOriginStepLabel" class="font-mono font-semibold text-slate-900"></span> under <strong>Authorized JavaScript origins</strong>.</li>
-          <li>Paste your Client ID below and click <strong>Connect Google Login</strong>.</li>
-        </ol>
-      </div>
-
-      <!-- Google OAuth Client ID Configuration -->
-      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
-        <label for="googleOAuthClientIdInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-          Google OAuth Web Client ID
-        </label>
-        <div class="flex gap-2">
-          <input id="googleOAuthClientIdInput" type="text" placeholder="123456789-abc.apps.googleusercontent.com" class="flex-1 rounded-lg bg-white border border-slate-300 px-2.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500" />
-          <button id="saveGoogleClientIdBtn" type="button" class="btn-primary-neon px-3.5 py-2 rounded-lg text-xs cursor-pointer shrink-0">
-            Connect
-          </button>
-        </div>
-      </div>
+      <div id="googleGsiButtonContainer" class="flex flex-col items-center justify-center py-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"></div>
 
       <div id="signOutSection" class="pt-1 hidden">
         <button id="signOutBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 cursor-pointer">
@@ -2138,8 +2111,7 @@
         // Placeholder for local/cloud persistence hook
       }
 
-      const GOOGLE_CLIENT_ID_STORAGE_KEY = 'hernandez_google_oauth_client_id';
-      const DEFAULT_GOOGLE_OAUTH_CLIENT_ID = '';
+      const DEFAULT_GOOGLE_OAUTH_CLIENT_ID = '324865717151-4er7e94ebg7l2nahu6t19npml06638qp.apps.googleusercontent.com';
 
       function parseJwtPayload(token) {
         try {
@@ -2179,49 +2151,21 @@
         showToast(`Authenticated with Google: ${cleanEmail}`);
       }
 
-      function getConfiguredGoogleClientId() {
-        let stored = '';
-        try {
-          stored = localStorage.getItem(GOOGLE_CLIENT_ID_STORAGE_KEY) || '';
-        } catch {}
-        return (stored || DEFAULT_GOOGLE_OAUTH_CLIENT_ID || '').trim();
-      }
-
-      function initGoogleOAuthIfConfigured() {
-        const clientId = getConfiguredGoogleClientId();
-        const clientInput = document.getElementById('googleOAuthClientIdInput');
-        if (clientInput && clientId) clientInput.value = clientId;
-
-        const originText = window.location.origin || 'https://yourdomain.com';
-        const originLabel = document.getElementById('currentOriginLabel');
-        const originStepLabel = document.getElementById('currentOriginStepLabel');
-        if (originLabel) originLabel.textContent = originText;
-        if (originStepLabel) originStepLabel.textContent = originText;
-
+      function initGoogleOAuth() {
         const gsiContainer = document.getElementById('googleGsiButtonContainer');
-        const setupNotice = document.getElementById('googleOAuthSetupNotice');
         const signOutSection = document.getElementById('signOutSection');
         if (signOutSection) signOutSection.classList.toggle('hidden', !isSignedIn);
         if (!gsiContainer) return;
 
-        if (!clientId) {
-          gsiContainer.classList.add('hidden');
-          setupNotice?.classList.remove('hidden');
-          return;
-        }
-
-        setupNotice?.classList.add('hidden');
-        gsiContainer.classList.remove('hidden');
-
         if (!window.google?.accounts?.id) {
           gsiContainer.innerHTML = `<div class="text-xs font-semibold text-slate-600 py-2">Loading Google Sign-In...</div>`;
-          setTimeout(initGoogleOAuthIfConfigured, 350);
+          setTimeout(initGoogleOAuth, 350);
           return;
         }
 
         gsiContainer.innerHTML = '';
         window.google.accounts.id.initialize({
-          client_id: clientId,
+          client_id: DEFAULT_GOOGLE_OAUTH_CLIENT_ID,
           auto_select: false,
           cancel_on_tap_outside: false,
           callback: (response) => {
@@ -2245,7 +2189,7 @@
 
       function openGoogleSignInModal() {
         document.getElementById('cloudSyncModal')?.classList.remove('hidden');
-        initGoogleOAuthIfConfigured();
+        initGoogleOAuth();
       }
 
       document.getElementById('headerProfileBtn')?.addEventListener('click', openOnboardingModal);
@@ -2265,19 +2209,6 @@
       });
       document.getElementById('closeCloudModalBtn')?.addEventListener('click', () => {
         document.getElementById('cloudSyncModal')?.classList.add('hidden');
-      });
-      document.getElementById('saveGoogleClientIdBtn')?.addEventListener('click', () => {
-        const val = (document.getElementById('googleOAuthClientIdInput')?.value || '').trim();
-        if (val && !val.endsWith('.apps.googleusercontent.com')) {
-          showToast('Client ID should end with .apps.googleusercontent.com');
-          return;
-        }
-        try {
-          if (val) localStorage.setItem(GOOGLE_CLIENT_ID_STORAGE_KEY, val);
-          else localStorage.removeItem(GOOGLE_CLIENT_ID_STORAGE_KEY);
-        } catch {}
-        initGoogleOAuthIfConfigured();
-        showToast(val ? 'Google OAuth Client ID connected — click Sign in with Google above.' : 'Google OAuth Client ID cleared.');
       });
       document.getElementById('signOutBtn')?.addEventListener('click', () => {
         if (window.google?.accounts?.id) {
