@@ -284,11 +284,11 @@
     </div>
   </nav>
 
-  <!-- Profile & Goals Modal (Copied verbatim from supplied code) -->
-  <div id="onboardingModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Profile & Goals Modal -->
+  <div id="onboardingModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <!-- Top Bar -->
-      <div class="relative px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white overflow-hidden">
+      <div class="shrink-0 relative px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1200&q=75"
           onerror="this.onerror=null;this.src='https://placehold.co/1200x260/0f172a/f8fafc?text=MEMBER+SETUP';"
@@ -301,7 +301,7 @@
           <h3 class="text-base sm:text-lg font-extrabold text-white mt-1">Profile &amp; Goals</h3>
           <p class="text-xs text-slate-200">Minimum 3 workouts per training day + auto-calculated macros.</p>
         </div>
-        <div class="relative z-10 flex items-center gap-2">
+        <div class="relative z-10 flex items-center gap-2 shrink-0">
           <button type="button" data-action="clear-profile" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 border border-red-300 text-red-700 cursor-pointer">
             Clear
           </button>
@@ -315,7 +315,7 @@
       </div>
 
       <!-- Modal Body -->
-      <div class="p-5 space-y-4 overflow-y-auto custom-scroll flex-1 text-xs sm:text-sm">
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto custom-scroll flex-1 min-h-0 text-xs sm:text-sm">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label for="profileNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Member Name</label>
@@ -456,26 +456,7 @@
             </div>
           </div>
           <div id="equipmentChecklistGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-          <div id="dumbbellOptionsContainer" class="hidden rounded-xl bg-white border border-red-200 p-3 space-y-2">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Adjustable Dumbbell Range &amp; Increments</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label for="profileDumbbellRangeSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Weight Range</label>
-                <select id="profileDumbbellRangeSelect" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-900">
-                  <option value="0-50">0–50 lbs</option>
-                  <option value="50-100">50–100 lbs</option>
-                  <option value="0-100">0–100 lbs (Full Set)</option>
-                </select>
-              </div>
-              <div>
-                <label for="profileDumbbellStepSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Weight Increments</label>
-                <select id="profileDumbbellStepSelect" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-900">
-                  <option value="5">By 5s (5, 10, 15, 20...)</option>
-                  <option value="10">By 10s (10, 20, 30, 40...)</option>
-                </select>
-              </div>
-            </div>
-          </div>
+
           <div class="pt-1">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Regular Activities</div>
             <div id="regularActivitiesChecklistGrid" class="flex flex-wrap gap-2"></div>
@@ -492,7 +473,7 @@
       </div>
 
       <!-- Bottom Bar -->
-      <div class="px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2 bg-slate-50">
+      <div class="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 flex items-center justify-end gap-2 bg-slate-50">
         <button type="button" data-action="clear-profile" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 border border-red-300 text-red-700 cursor-pointer">
           Clear
         </button>
@@ -553,7 +534,9 @@
     import {
       getFirestore,
       doc,
+      getDoc,
       setDoc,
+      collection,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -581,13 +564,24 @@
       firebaseSignOut: firebaseSignOut,
       onAuthStateChanged: onAuthStateChanged,
       doc: doc,
+      getDoc: getDoc,
       setDoc: setDoc,
+      collection: collection,
       onSnapshot: onSnapshot
     };
   </script>
 
   <script>
     (function () {
+      const ADMIN_EMAIL = 'alexhernandez03@gmail.com';
+      let clubMembersList = [];
+      let unsubscribeMembersDirectory = null;
+
+      function isAdminUser() {
+        const email = String(state.memberEmail || currentFirebaseUser?.email || '').trim().toLowerCase();
+        return isSignedIn && email === ADMIN_EMAIL;
+      }
+
       const EMPTY_SIGNED_OUT_STATE = {
         activeDay: 'profile',
         selectedTrainDay: 'mon',
@@ -632,8 +626,8 @@
           activityMult: 1.52,
           workoutDurationMin: 45,
           equipmentList: ['barbell', 'dumbbell', 'bench', 'cable', 'latPulldown', 'treadmill'],
-          dumbbellRange: '0-50',
-          dumbbellStep: 5,
+          adjustableDumbbellRange: '0-50',
+          adjustableDumbbellStep: 5,
           regularActivities: ['golf', 'basketball']
         },
         nutrition: { calories: 2299, proteinGrams: 195, carbsGrams: 211, fatGrams: 75 },
@@ -760,7 +754,6 @@
         ]
       };
 
-      // Profile & Goals Modal Equipment & Regular Activities (Copied verbatim from supplied code)
       const EQUIPMENT_ITEMS = [
         { key: 'barbell', label: 'Barbell & Rack', category: 'Benches & Racks' },
         { key: 'bench', label: 'Flat / Adjustable Bench', category: 'Benches & Racks' },
@@ -768,7 +761,8 @@
         { key: 'squatRack', label: 'Squat Rack / Power Cage', category: 'Benches & Racks' },
         { key: 'smithMachine', label: 'Smith Machine', category: 'Benches & Racks' },
         { key: 'pullupBar', label: 'Pull-Up / Dip Station', category: 'Benches & Racks' },
-        { key: 'dumbbell', label: 'Dumbbells', category: 'Free Weights' },
+        { key: 'dumbbell', label: 'Dumbbells (Fixed / Full Rack)', category: 'Free Weights' },
+        { key: 'adjustableDumbbell', label: 'Adjustable Dumbbells', category: 'Free Weights' },
         { key: 'kettlebell', label: 'Kettlebells', category: 'Free Weights' },
         { key: 'ezBar', label: 'EZ-Curl Bar', category: 'Free Weights' },
         { key: 'trapBar', label: 'Trap / Hex Bar', category: 'Free Weights' },
@@ -843,6 +837,45 @@
         ]
       };
 
+      function getAdjustableDumbbellConfig(overrideProfile) {
+        const prof = overrideProfile || state.profile || {};
+        const equipList = Array.isArray(prof.equipmentList) ? prof.equipmentList : [];
+        const hasAdj = equipList.includes('adjustableDumbbell');
+        const range = hasAdj ? (prof.adjustableDumbbellRange || '0-50') : 'standard';
+        const step = Number(prof.adjustableDumbbellStep) === 10 ? 10 : 5;
+        if (range === '0-50') {
+          return { enabled: true, range, min: step === 10 ? 10 : 5, max: 50, step };
+        }
+        if (range === '50-100') {
+          return { enabled: true, range, min: 50, max: 100, step };
+        }
+        return { enabled: false, range: 'standard', min: 5, max: 150, step: 5 };
+      }
+
+      function snapDumbbellWeightValue(rawWeight, overrideProfile) {
+        const num = parseFloat(rawWeight);
+        if (Number.isNaN(num) || num <= 0) return rawWeight;
+        const cfg = getAdjustableDumbbellConfig(overrideProfile);
+        if (!cfg.enabled) {
+          return String(Math.max(5, Math.round(num / 5) * 5));
+        }
+        const clamped = Math.min(cfg.max, Math.max(cfg.min, num));
+        const offset = clamped - cfg.min;
+        const snapped = cfg.min + Math.round(offset / cfg.step) * cfg.step;
+        return String(Math.min(cfg.max, Math.max(cfg.min, snapped)));
+      }
+
+      function isDumbbellLiftName(name) {
+        return /\b(dumbbell|goblet|lateral raises|hammer curls|incline dumbbell)\b/i.test(String(name || ''));
+      }
+
+      function syncAdjustableDumbbellPanel() {
+        const adjCb = document.querySelector('.onboard-equip-cb[value="adjustableDumbbell"]');
+        const panel = document.getElementById('adjustableDumbbellOptionsPanel');
+        if (!panel) return;
+        panel.classList.toggle('hidden', !adjCb?.checked);
+      }
+
       function syncMuscleSubGoalSection() {
         const splitVal = document.getElementById('profileSplitSelect')?.value || '';
         const container = document.getElementById('muscleSubGoalContainer');
@@ -867,19 +900,14 @@
         container.classList.remove('hidden');
       }
 
-      function syncDumbbellOptionsSection() {
-        const dbCheckbox = document.querySelector('.onboard-equip-cb[value="dumbbell"]');
-        const dbContainer = document.getElementById('dumbbellOptionsContainer');
-        if (!dbContainer) return;
-        const isChecked = Boolean(dbCheckbox && dbCheckbox.checked);
-        dbContainer.classList.toggle('hidden', !isChecked);
-      }
-
       function renderOnboardingChecklists(selectedEquip = [], selectedActivities = []) {
         const eqGrid = document.getElementById('equipmentChecklistGrid');
         const actGrid = document.getElementById('regularActivitiesChecklistGrid');
         const eqSet = new Set(selectedEquip || []);
         const actSet = new Set(selectedActivities || []);
+        const prof = state.profile || {};
+        const curRange = document.getElementById('profileAdjDumbbellRangeSelect')?.value || prof.adjustableDumbbellRange || '0-50';
+        const curStep = document.getElementById('profileAdjDumbbellStepSelect')?.value || String(prof.adjustableDumbbellStep || 5);
 
         if (eqGrid) {
           eqGrid.className = 'space-y-3';
@@ -891,6 +919,32 @@
                 <span class="leading-tight">${item.label}</span>
               </label>
             `).join('');
+
+            const adjSubBox = category === 'Free Weights' ? `
+              <div id="adjustableDumbbellOptionsPanel" class="${eqSet.has('adjustableDumbbell') ? '' : 'hidden'} rounded-xl bg-red-50/70 border border-red-200 p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-700">Adjustable Dumbbells Setup</span>
+                  <span class="text-[10px] font-semibold text-slate-500">Auto-scales dumbbell weights</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="profileAdjDumbbellRangeSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Weight Range</label>
+                    <select id="profileAdjDumbbellRangeSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                      <option value="0-50" ${curRange === '0-50' ? 'selected' : ''}>0–50 lbs</option>
+                      <option value="50-100" ${curRange === '50-100' ? 'selected' : ''}>50–100 lbs</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="profileAdjDumbbellStepSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Weight Increments</label>
+                    <select id="profileAdjDumbbellStepSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                      <option value="5" ${curStep === '5' ? 'selected' : ''}>By 5's (5, 10, 15...)</option>
+                      <option value="10" ${curStep === '10' ? 'selected' : ''}>By 10's (10, 20, 30...)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ` : '';
+
             return `
               <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
                 <div class="flex items-center justify-between">
@@ -898,14 +952,27 @@
                   <span class="text-[10px] text-slate-400">${items.length} items</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cards}</div>
+                ${adjSubBox}
               </div>
             `;
           }).join('');
+
           eqGrid.querySelectorAll('.onboard-equip-cb').forEach(cb => {
-            cb.addEventListener('change', syncDumbbellOptionsSection);
+            cb.addEventListener('change', (e) => {
+              const lbl = e.target.closest('label');
+              if (lbl) {
+                lbl.classList.toggle('border-red-500', e.target.checked);
+                lbl.classList.toggle('text-slate-900', e.target.checked);
+                lbl.classList.toggle('bg-red-50/40', e.target.checked);
+                lbl.classList.toggle('border-slate-200', !e.target.checked);
+                lbl.classList.toggle('text-slate-700', !e.target.checked);
+              }
+              if (e.target.value === 'adjustableDumbbell') {
+                syncAdjustableDumbbellPanel();
+              }
+            });
           });
         }
-        syncDumbbellOptionsSection();
         if (actGrid) {
           const categories = ['Sports', 'Classes', 'Endurance'];
           actGrid.className = 'space-y-3';
@@ -977,21 +1044,15 @@
         return { kcal, protein, carbs, fat };
       }
 
-      function buildPrescribedWorkoutsForSplit(splitName, perDay, durationMin, equipmentList) {
+      function buildPrescribedWorkoutsForSplit(splitName, perDay, durationMin, equipmentList, overrideProfile) {
         const targetCount = Math.max(3, Math.min(12, Number(perDay || 3)));
         const setsCount = durationMin <= 30 ? 2 : durationMin >= 75 ? 4 : 3;
         const equipSet = new Set(equipmentList || []);
+        const hasAnyDumbbell = equipSet.has('dumbbell') || equipSet.has('adjustableDumbbell');
         const hasCheckedEquipment = equipSet.size > 0;
         const bodyWeight = Math.max(110, Number(state.goals?.latestWeight || state.goals?.startWeight || 185));
-        const dbRange = state.profile?.dumbbellRange || '0-50';
-        const dbStep = Number(state.profile?.dumbbellStep || 5) === 10 ? 10 : 5;
         const roundToFive = (val) => Math.max(5, Math.round(val / 5) * 5);
-        const snapDumbbellWeight = (val) => {
-          const minW = dbRange === '50-100' ? 50 : dbStep;
-          const maxW = dbRange === '0-50' ? 50 : 100;
-          const snapped = Math.round(val / dbStep) * dbStep;
-          return Math.min(maxW, Math.max(minW, snapped));
-        };
+        const roundDb = (val) => snapDumbbellWeightValue(val, overrideProfile || { ...(state.profile || {}), equipmentList });
 
         const getSuggestedTarget = (name, isBodyweight) => {
           const n = String(name || '').toLowerCase();
@@ -1005,23 +1066,22 @@
           if (/back squat/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.72)), reps: '5–8' };
           if (/leg press/.test(n)) return { weight: String(roundToFive(bodyWeight * 1.15)), reps: '8–12' };
           if (/romanian deadlift|rdl/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.58)), reps: '8–10' };
-          if (/goblet squat/.test(n)) return { weight: String(snapDumbbellWeight(bodyWeight * 0.24)), reps: '10–12' };
+          if (/goblet squat/.test(n)) return { weight: roundDb(bodyWeight * 0.24), reps: '10–12' };
           if (/flat barbell bench/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.56)), reps: '4–6' };
           if (/incline barbell bench|incline barbell press/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.48)), reps: '5–8' };
           if (/decline barbell bench/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.52)), reps: '6–8' };
-          if (/incline dumbbell press/.test(n)) return { weight: String(snapDumbbellWeight(bodyWeight * 0.17)), reps: '8–10' };
+          if (/incline dumbbell press/.test(n)) return { weight: roundDb(bodyWeight * 0.17), reps: '8–10' };
           if (/overhead press/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.36)), reps: '6–8' };
-          if (/shoulder press/.test(n)) return { weight: String(snapDumbbellWeight(bodyWeight * 0.18)), reps: '8–12' };
+          if (/shoulder press/.test(n)) return { weight: isDumbbellLiftName(n) ? roundDb(bodyWeight * 0.18) : String(roundToFive(bodyWeight * 0.18)), reps: '8–12' };
           if (/bent-over row/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.46)), reps: '6–8' };
-          if (/single-arm dumbbell row/.test(n)) return { weight: String(snapDumbbellWeight(bodyWeight * 0.22)), reps: '8–12' };
+          if (/single-arm dumbbell row/.test(n)) return { weight: roundDb(bodyWeight * 0.22), reps: '8–12' };
           if (/lat pulldown/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.46)), reps: '8–12' };
           if (/seated cable row/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.42)), reps: '10–12' };
           if (/close-grip/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.45)), reps: '6–8' };
-          if (/skullcrusher|curl/.test(n)) return { weight: String(/dumbbell|hammer/.test(n) ? snapDumbbellWeight(bodyWeight * 0.14) : roundToFive(bodyWeight * 0.24)), reps: '10–12' };
-          if (/dumbbell overhead/.test(n)) return { weight: String(snapDumbbellWeight(bodyWeight * 0.18)), reps: '10–12' };
-          if (/pushdown|extension|fly|face pull|calf/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.22)), reps: '12–15' };
-          if (/lateral raise|rear delt/.test(n)) return { weight: String(snapDumbbellWeight(bodyWeight * 0.08)), reps: '15–20' };
-          return { weight: String(roundToFive(bodyWeight * 0.25)), reps: '10–12' };
+          if (/skullcrusher|curl/.test(n)) return { weight: isDumbbellLiftName(n) ? roundDb(bodyWeight * 0.14) : String(roundToFive(bodyWeight * 0.24)), reps: '10–12' };
+          if (/pushdown|extension|fly|face pull|calf/.test(n)) return { weight: isDumbbellLiftName(n) ? roundDb(bodyWeight * 0.15) : String(roundToFive(bodyWeight * 0.22)), reps: '12–15' };
+          if (/lateral raise|rear delt/.test(n)) return { weight: isDumbbellLiftName(n) ? roundDb(bodyWeight * 0.08) : String(roundToFive(bodyWeight * 0.08)), reps: '15–20' };
+          return { weight: isDumbbellLiftName(n) ? roundDb(bodyWeight * 0.2) : String(roundToFive(bodyWeight * 0.25)), reps: '10–12' };
         };
 
         const isExerciseAllowed = (name) => {
@@ -1037,7 +1097,7 @@
           if (/\b(cable|pushdown|woodchopper)\b/.test(n) && !equipSet.has('cable')) return false;
           if (/\b(barbell|bench press|back squat|deadlift|bent-over row|overhead press)\b/.test(n) && !equipSet.has('barbell') && !equipSet.has('squatRack') && !equipSet.has('smithMachine')) return false;
           if (/\b(ez-bar|ez bar|skullcrusher)\b/.test(n) && !equipSet.has('ezBar') && !equipSet.has('barbell')) return false;
-          if (/\b(dumbbell|goblet|lateral raises|hammer curls|incline dumbbell)\b/.test(n) && !equipSet.has('dumbbell')) return false;
+          if (/\b(dumbbell|goblet|lateral raises|hammer curls|incline dumbbell)\b/.test(n) && !hasAnyDumbbell) return false;
           if (/\b(kettlebell)\b/.test(n) && !equipSet.has('kettlebell')) return false;
           return true;
         };
@@ -1496,9 +1556,12 @@
         document.getElementById('profileMuscleTargetMaxInput').value = prof.muscleTargetMax || '';
         document.getElementById('profileMuscleGoalDateInput').value = prof.muscleGoalDate || goals.targetDate || '2027-12-06';
         document.getElementById('profileWorkoutDurationSelect').value = String(prof.workoutDurationMin || 45);
-        document.getElementById('profileDumbbellRangeSelect').value = prof.dumbbellRange || '0-50';
-        document.getElementById('profileDumbbellStepSelect').value = String(prof.dumbbellStep || 5);
         renderOnboardingChecklists(prof.equipmentList || [], prof.regularActivities || []);
+        const rangeSel = document.getElementById('profileAdjDumbbellRangeSelect');
+        const stepSel = document.getElementById('profileAdjDumbbellStepSelect');
+        if (rangeSel) rangeSel.value = prof.adjustableDumbbellRange || '0-50';
+        if (stepSel) stepSel.value = String(prof.adjustableDumbbellStep || 5);
+        syncAdjustableDumbbellPanel();
         syncMuscleSubGoalSection();
         calculateOnboardingMacros();
         document.getElementById('onboardingModal')?.classList.remove('hidden');
@@ -1519,6 +1582,11 @@
         document.getElementById('profileWorkoutsPerDayInput').value = '3';
         document.getElementById('profileWorkoutDurationSelect').value = '45';
         renderOnboardingChecklists([], []);
+        const rangeSel = document.getElementById('profileAdjDumbbellRangeSelect');
+        const stepSel = document.getElementById('profileAdjDumbbellStepSelect');
+        if (rangeSel) rangeSel.value = '0-50';
+        if (stepSel) stepSel.value = '5';
+        syncAdjustableDumbbellPanel();
         syncMuscleSubGoalSection();
         calculateOnboardingMacros();
         showToast('Profile fields cleared.');
@@ -1537,9 +1605,14 @@
         const calc = calculateOnboardingMacros();
 
         const selectedEquipment = Array.from(document.querySelectorAll('.onboard-equip-cb:checked')).map(cb => cb.value);
+        const hasAdjDumbbell = selectedEquipment.includes('adjustableDumbbell');
+        const adjustableDumbbellRange = hasAdjDumbbell
+          ? (document.getElementById('profileAdjDumbbellRangeSelect')?.value || '0-50')
+          : 'standard';
+        const adjustableDumbbellStep = hasAdjDumbbell
+          ? (Number(document.getElementById('profileAdjDumbbellStepSelect')?.value) === 10 ? 10 : 5)
+          : 5;
         const selectedActivities = Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(cb => cb.value);
-        const dumbbellRange = document.getElementById('profileDumbbellRangeSelect')?.value || '0-50';
-        const dumbbellStep = Number(document.getElementById('profileDumbbellStepSelect')?.value || 5) === 10 ? 10 : 5;
         const startWeight = Number(document.getElementById('profileStartWeightInput')?.value || state.goals?.latestWeight || 255.6);
         const goalWeight = Number(document.getElementById('profileGoalWeightInput')?.value || state.goals?.targetWeight || 199);
         const targetDate = document.getElementById('profileTargetDateInput')?.value || '2027-12-06';
@@ -1562,7 +1635,7 @@
           targetDate,
           weightHistory: existingWeightHist
         };
-        state.profile = {
+        const updatedProfile = {
           ...(state.profile || {}),
           age: Math.min(95, Math.max(14, Number(document.getElementById('profileAgeInput')?.value || 32))),
           sex: document.getElementById('profileSexSelect')?.value || 'male',
@@ -1571,32 +1644,97 @@
           activityMult: Number(document.getElementById('profileActivitySelect')?.value || 1.52),
           workoutDurationMin: durationMin,
           equipmentList: selectedEquipment,
-          dumbbellRange,
-          dumbbellStep,
+          adjustableDumbbellRange,
+          adjustableDumbbellStep,
           regularActivities: selectedActivities,
           muscleSubGoal,
           muscleCurrentMax,
           muscleTargetMax,
           muscleGoalDate
         };
+        state.profile = updatedProfile;
         state.nutrition = {
           ...(state.nutrition || {}),
+          activeWeekKey: state.nutrition?.activeWeekKey || getCurrentWeekKey(),
           calories: calc.kcal,
           proteinGrams: calc.protein,
           carbsGrams: calc.carbs,
-          fatGrams: calc.fat
+          fatGrams: calc.fat,
+          dailyLogs: { ...(state.nutrition?.dailyLogs || {}) },
+          macroHistory: Array.isArray(state.nutrition?.macroHistory) ? [...state.nutrition.macroHistory] : [],
+          logged: { ...(state.nutrition?.logged || { kcal: 0, protein: 0, carbs: 0, fat: 0 }) }
         };
 
         if (splitName !== 'Keep Current Schedule') {
           state.splitName = splitName;
-          state.days = buildPrescribedWorkoutsForSplit(splitName, perDay, durationMin, selectedEquipment);
+          const generatedDays = buildPrescribedWorkoutsForSplit(splitName, perDay, durationMin, selectedEquipment, updatedProfile);
+          const preservedDays = {};
+
+          DAYS.forEach(d => {
+            const existingLifts = Array.isArray(state.days?.[d.key]?.prescribed) ? state.days[d.key].prescribed : [];
+            const newLifts = Array.isArray(generatedDays[d.key]?.prescribed) ? generatedDays[d.key].prescribed : [];
+
+            const hasLoggedProgress = (lift) => {
+              if (!lift) return false;
+              if (lift.done) return true;
+              if (Array.isArray(lift.completedSets) && lift.completedSets.some(Boolean)) return true;
+              if (Array.isArray(lift.setWeights) && lift.setWeights.some(w => String(w || '').trim() !== '')) return true;
+              if (Array.isArray(lift.setReps) && lift.setReps.some(r => String(r || '').trim() !== '')) return true;
+              if (String(lift.weight || '').trim() !== '') return true;
+              return false;
+            };
+
+            const loggedExisting = existingLifts.filter(hasLoggedProgress);
+            loggedExisting.forEach(lift => {
+              if (isDumbbellLiftName(lift.name)) {
+                if (lift.defaultWeight && lift.defaultWeight !== 'BW') {
+                  lift.defaultWeight = snapDumbbellWeightValue(lift.defaultWeight, updatedProfile);
+                }
+                if (lift.weight && lift.weight !== 'BW') {
+                  lift.weight = snapDumbbellWeightValue(lift.weight, updatedProfile);
+                }
+                if (Array.isArray(lift.setWeights)) {
+                  lift.setWeights = lift.setWeights.map(w => (w && w !== 'BW') ? snapDumbbellWeightValue(w, updatedProfile) : w);
+                }
+              }
+            });
+
+            const loggedNames = new Set(loggedExisting.map(l => String(l.name || '').toLowerCase()));
+            const remainingSlots = Math.max(0, perDay - loggedExisting.length);
+            const freshAdditions = newLifts
+              .filter(l => !loggedNames.has(String(l.name || '').toLowerCase()))
+              .slice(0, remainingSlots);
+
+            preservedDays[d.key] = {
+              ...(state.days?.[d.key] || {}),
+              prescribed: [...loggedExisting, ...freshAdditions]
+            };
+          });
+
+          state.days = preservedDays;
         } else {
           DAYS.forEach(d => {
             const dayObj = state.days?.[d.key] || { prescribed: [] };
             const current = Array.isArray(dayObj.prescribed) ? dayObj.prescribed : [];
+            current.forEach(lift => {
+              if (isDumbbellLiftName(lift.name)) {
+                if (lift.defaultWeight && lift.defaultWeight !== 'BW') {
+                  lift.defaultWeight = snapDumbbellWeightValue(lift.defaultWeight, updatedProfile);
+                }
+                if (lift.weight && lift.weight !== 'BW') {
+                  lift.weight = snapDumbbellWeightValue(lift.weight, updatedProfile);
+                }
+                if (Array.isArray(lift.setWeights)) {
+                  lift.setWeights = lift.setWeights.map(w => (w && w !== 'BW') ? snapDumbbellWeightValue(w, updatedProfile) : w);
+                }
+              }
+            });
             if (current.length < perDay) {
-              const generated = buildPrescribedWorkoutsForSplit(state.splitName || 'Upper / Lower Athletic', perDay, durationMin, selectedEquipment);
-              const extra = (generated[d.key]?.prescribed || []).slice(current.length);
+              const generated = buildPrescribedWorkoutsForSplit(state.splitName || 'Upper / Lower Athletic', perDay, durationMin, selectedEquipment, updatedProfile);
+              const existingNames = new Set(current.map(l => String(l.name || '').toLowerCase()));
+              const extra = (generated[d.key]?.prescribed || [])
+                .filter(l => !existingNames.has(String(l.name || '').toLowerCase()))
+                .slice(0, perDay - current.length);
               dayObj.prescribed = [...current, ...extra];
             }
             state.days[d.key] = dayObj;
@@ -1613,7 +1751,7 @@
         saveState();
         closeOnboardingModal();
         renderAll();
-        showToast('Profile and schedule updated.');
+        showToast('Profile updated — your weekly workout and nutrition progress was preserved.');
       }
 
       function evaluateAndAdjustFollowingDays(dayKey) {
@@ -1637,7 +1775,10 @@
               l.sets = Math.max(2, Number(l.sets || 3) - 1);
               const targetW = parseFloat(l.weight || l.defaultWeight);
               if (!Number.isNaN(targetW) && targetW > 0) {
-                const reduced = String(Math.max(5, Math.round((targetW * 0.95) / 5) * 5));
+                const rawReduced = targetW * 0.95;
+                const reduced = isDumbbellLiftName(l.name)
+                  ? snapDumbbellWeightValue(rawReduced)
+                  : String(Math.max(5, Math.round(rawReduced / 5) * 5));
                 if (l.weight) l.weight = reduced;
                 else l.defaultWeight = reduced;
               }
@@ -1650,22 +1791,23 @@
             nextLifts.forEach(l => {
               const targetW = parseFloat(l.weight || l.defaultWeight);
               if (!Number.isNaN(targetW) && targetW > 0) {
-                const bump = targetW >= 95 ? 5 : 2.5;
-                const increased = String(targetW + bump);
+                const isDb = isDumbbellLiftName(l.name);
+                const adjCfg = getAdjustableDumbbellConfig();
+                const bump = isDb && adjCfg.enabled ? adjCfg.step : (targetW >= 95 ? 5 : 2.5);
+                const increased = isDb
+                  ? snapDumbbellWeightValue(targetW + bump)
+                  : String(targetW + bump);
                 if (l.weight) l.weight = increased;
                 else l.defaultWeight = increased;
               }
             });
           });
-          adjustmentNote = `Strong crisp session (${avgFeel.toFixed(1)}/5 avg feel): bumped upcoming weighted lifts (+2.5 to +5 lbs).`;
+          adjustmentNote = `Strong crisp session (${avgFeel.toFixed(1)}/5 avg feel): bumped upcoming weighted lifts within your equipment increments.`;
         } else {
           adjustmentNote = `Solid effort (${avgFeel.toFixed(1)}/5 avg feel): kept upcoming sets and weights balanced.`;
         }
 
         const dayObj = DAYS.find(d => d.key === dayKey);
-        if (state.days?.[dayKey]) {
-          state.days[dayKey].completed = true;
-        }
         state.lastDayEvaluation = {
           dayKey,
           dayLabel: dayObj?.label || dayKey.toUpperCase(),
@@ -1707,6 +1849,7 @@
           const actLabels = REGULAR_ACTIVITY_OPTIONS
             .filter(item => (state.profile?.regularActivities || []).includes(item.key))
             .map(item => item.label);
+          const showAdminDirectory = isAdminUser();
 
           workspace.innerHTML = `
             <div class="space-y-4 md:space-y-6">
@@ -1747,6 +1890,41 @@
                       ${actLabels.map(lbl => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">${lbl}</span>`).join('')}
                     </div>
                   ` : ''}
+                </section>
+              ` : ''}
+
+              ${showAdminDirectory ? `
+                <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5 border border-red-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Admin Directory · Private to ${ADMIN_EMAIL}</span>
+                      <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Signed-Up Google Members</h3>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-red-50 border border-red-200 text-red-700">
+                      ${clubMembersList.length} Total Member${clubMembersList.length === 1 ? '' : 's'}
+                    </span>
+                  </div>
+
+                  ${clubMembersList.length ? `
+                    <div class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1">
+                      ${clubMembersList.map(m => `
+                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs">
+                          <div class="min-w-0">
+                            <div class="font-extrabold text-slate-900 truncate">${m.name || 'Member'}</div>
+                            <div class="text-[11px] text-slate-500 truncate">${m.email || '—'}</div>
+                          </div>
+                          <div class="text-right text-[11px] text-slate-600 shrink-0">
+                            <div>Signed Up: <strong class="text-slate-900">${m.signedUpLabel || '—'}</strong></div>
+                            <div>Last Active: <strong>${m.lastActiveLabel || '—'}</strong></div>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+                      No Google member check-ins recorded yet. Once users sign in with Google, their name, email, and sign-up date appear here automatically.
+                    </p>
+                  `}
                 </section>
               ` : ''}
 
@@ -2487,22 +2665,15 @@
             <section class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-200 pb-3.5">
                 <div class="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                  ${DAYS.map(d => {
-                    const isCompleted = Boolean(state.days?.[d.key]?.completed);
-                    const isSelected = d.key === selectedKey;
-                    const dayBtnClass = isCompleted
-                      ? (isSelected
-                          ? 'bg-emerald-600 text-white border border-emerald-700 ring-2 ring-emerald-300 shadow-sm'
-                          : 'bg-emerald-500 hover:bg-emerald-600 text-white border border-emerald-600 shadow-sm')
-                      : (isSelected
-                          ? 'bg-red-600 text-white border border-red-500 shadow-sm'
-                          : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700');
-                    return `
-                    <button type="button" data-train-day="${d.key}" class="px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center cursor-pointer ${dayBtnClass}">
-                      ${d.label}${isCompleted ? ' ✓' : ''}
+                  ${DAYS.map(d => `
+                    <button type="button" data-train-day="${d.key}" class="px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center cursor-pointer ${
+                      d.key === selectedKey
+                        ? 'bg-red-600 text-white border border-red-500 shadow-sm'
+                        : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700'
+                    }">
+                      ${d.label}
                     </button>
-                  `;
-                  }).join('')}
+                  `).join('')}
                 </div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   ${currentDayObj.focus}
@@ -2525,9 +2696,13 @@
                     ? lift.setFeels
                     : Array.from({ length: setCount }, () => Number(lift.feel || 4));
                   const restRec = getRecommendedRestForLift(lift);
-                  const suggestedHint = lift.defaultWeight && lift.defaultWeight !== 'BW'
-                    ? `${lift.defaultWeight} lbs`
-                    : (lift.defaultWeight || 'lbs');
+                  const rawTargetW = lift.defaultWeight || lift.weight || 'BW';
+                  const displayTargetW = isDumbbellLiftName(lift.name) && rawTargetW !== 'BW'
+                    ? snapDumbbellWeightValue(rawTargetW)
+                    : rawTargetW;
+                  const suggestedHint = displayTargetW && displayTargetW !== 'BW'
+                    ? `${displayTargetW} lbs`
+                    : (displayTargetW || 'lbs');
                   const setRows = Array.from({ length: setCount }, (_, sIdx) => {
                     const isSetDone = Boolean(completedSets[sIdx]);
                     const curWeightVal = setWeights[sIdx] ?? lift.weight ?? '';
@@ -2535,35 +2710,34 @@
                     const curFeelVal = Number(setFeels[sIdx] ?? lift.feel ?? 4);
                     return `
                     <div class="grid grid-cols-12 items-center gap-1.5 sm:gap-2 rounded-xl bg-white border ${isSetDone ? 'border-red-400 bg-red-50/45' : 'border-slate-200'} p-2 sm:p-2.5 text-xs">
-                      <div class="col-span-3 sm:col-span-3 flex items-center gap-1.5 font-extrabold text-slate-900">
+                      <div class="col-span-4 sm:col-span-3 flex items-center gap-1.5 font-extrabold text-slate-900">
                         <span>Set ${sIdx + 1}</span>
                         <button type="button" data-set-timer="${restRec.seconds}" data-timer-label="${restRec.label.replace(/"/g, '&quot;')}" title="Start ${restRec.formatted} rest timer" class="set-timer-btn px-1.5 sm:px-2 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-300 hover:border-red-400 text-slate-800 cursor-pointer flex items-center gap-1">
                           <span>⏱</span>
                           <span class="text-[10px] font-mono">${restRec.formatted}</span>
                         </button>
                       </div>
-                      <div class="col-span-3 sm:col-span-2">
+                      <div class="col-span-3 sm:col-span-3">
                         <input type="text" data-weight-lift="${lift.id}" data-weight-set="${sIdx}" value="${String(curWeightVal).replace(/"/g, '&quot;')}" placeholder="${suggestedHint}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 sm:px-2.5 py-1.5 text-slate-900 font-semibold placeholder:text-slate-400 placeholder:font-normal" />
                       </div>
-                      <div class="col-span-3 sm:col-span-3 flex items-center gap-1">
-                        <input type="text" data-reps-lift="${lift.id}" data-reps-set="${sIdx}" value="${String(curRepsVal).replace(/"/g, '&quot;')}" placeholder="${lift.reps || '8–10'}" class="w-full min-w-0 rounded-lg bg-slate-50 border border-slate-300 px-2 sm:px-2.5 py-1.5 text-slate-900 font-semibold placeholder:text-slate-400 placeholder:font-normal" />
-                        <span class="text-[11px] font-bold text-slate-500 shrink-0">reps</span>
+                      <div class="col-span-2 sm:col-span-2">
+                        <input type="text" data-reps-lift="${lift.id}" data-reps-set="${sIdx}" value="${String(curRepsVal).replace(/"/g, '&quot;')}" placeholder="${lift.reps || 'reps'}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 sm:px-2.5 py-1.5 text-slate-900 font-semibold placeholder:text-slate-400 placeholder:font-normal" />
                       </div>
                       <div class="col-span-3 sm:col-span-2 flex items-center gap-1">
                         <select data-feel-lift="${lift.id}" data-feel-set="${sIdx}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-1 sm:px-1.5 py-1.5 text-slate-900 font-semibold">
                           ${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${curFeelVal === n ? 'selected' : ''}>Feel ${n}</option>`).join('')}
                         </select>
                         <button type="button" data-toggle-set-lift="${lift.id}" data-toggle-set-idx="${sIdx}" title="Toggle Set ${sIdx + 1} complete" class="sm:hidden px-2 py-1.5 rounded-lg font-extrabold cursor-pointer shrink-0 ${
-                          isSetDone ? 'bg-red-600 text-white text-[10px]' : 'bg-slate-100 border border-slate-300 text-slate-600'
+                          isSetDone ? 'bg-red-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-600'
                         }">
-                          ${isSetDone ? 'Completed' : '✓'}
+                          ✓
                         </button>
                       </div>
                       <div class="hidden sm:flex sm:col-span-2 items-center justify-end gap-1.5">
                         <button type="button" data-toggle-set-lift="${lift.id}" data-toggle-set-idx="${sIdx}" title="Toggle Set ${sIdx + 1} complete" class="px-2.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${
-                          isSetDone ? 'bg-red-600 text-white text-[11px]' : 'bg-slate-100 border border-slate-300 text-slate-700 hover:text-slate-900'
+                          isSetDone ? 'bg-red-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-700 hover:text-slate-900'
                         }">
-                          ${isSetDone ? 'Completed' : '✓'}
+                          ✓
                         </button>
                       </div>
                     </div>
@@ -2576,7 +2750,7 @@
                     <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 sm:p-4 space-y-3">
                       <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                          <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Lift ${idx + 1} • Target ${lift.defaultWeight || lift.weight || 'BW'} × ${lift.reps} • Rest ${restRec.formatted}</span>
+                          <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Lift ${idx + 1} • Target ${displayTargetW} × ${lift.reps} • Rest ${restRec.formatted}</span>
                           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${lift.name}</h3>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -2678,8 +2852,7 @@
         });
 
         workspace.querySelectorAll('[data-weight-lift]').forEach(inp => {
-          let saveTimer = null;
-          inp.addEventListener('input', () => {
+          const syncWeight = () => {
             const id = inp.getAttribute('data-weight-lift');
             const setIdx = Number(inp.getAttribute('data-weight-set'));
             const target = lifts.find(l => l.id === id);
@@ -2691,15 +2864,17 @@
               while (target.setWeights.length < total) target.setWeights.push('');
               target.setWeights[setIdx] = inp.value.trim();
               target.weight = target.setWeights.find(w => String(w).trim() !== '') || '';
-              clearTimeout(saveTimer);
-              saveTimer = setTimeout(() => saveState(), 600);
             }
+          };
+          inp.addEventListener('input', syncWeight);
+          inp.addEventListener('change', () => {
+            syncWeight();
+            saveState();
           });
         });
 
         workspace.querySelectorAll('[data-reps-lift]').forEach(inp => {
-          let saveTimer = null;
-          inp.addEventListener('input', () => {
+          const syncReps = () => {
             const id = inp.getAttribute('data-reps-lift');
             const setIdx = Number(inp.getAttribute('data-reps-set'));
             const target = lifts.find(l => l.id === id);
@@ -2710,9 +2885,12 @@
               }
               while (target.setReps.length < total) target.setReps.push('');
               target.setReps[setIdx] = inp.value.trim();
-              clearTimeout(saveTimer);
-              saveTimer = setTimeout(() => saveState(), 600);
             }
+          };
+          inp.addEventListener('input', syncReps);
+          inp.addEventListener('change', () => {
+            syncReps();
+            saveState();
           });
         });
 
@@ -2759,28 +2937,10 @@
               while (target.completedSets.length < total) {
                 target.completedSets.push(false);
               }
-              const becomingCompleted = !target.completedSets[setIdx];
-              target.completedSets[setIdx] = becomingCompleted;
+              target.completedSets[setIdx] = !target.completedSets[setIdx];
               target.done = target.completedSets.slice(0, total).every(Boolean);
               saveState();
               renderDayWorkspace();
-
-              if (becomingCompleted) {
-                const restRec = getRecommendedRestForLift(target);
-                warningPlayedForRun = false;
-                timerSeconds = restRec.seconds;
-                timerLabelText = restRec.label;
-                renderTimer();
-                const isMobileView = window.innerWidth < 768;
-                const toggleBtn = document.getElementById(isMobileView ? 'mobileTimerToggleBtn' : 'timerToggleBtn');
-                startCountdownInterval(toggleBtn);
-                const timerEl = document.getElementById(isMobileView ? 'mobileFloatingTimerBar' : 'restTimerPanel');
-                if (timerEl) {
-                  timerEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                } else {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-              }
             }
           });
         });
@@ -2812,12 +2972,16 @@
           const sets = Math.max(1, parseInt(document.getElementById('newLiftSets')?.value || '3', 10) || 3);
           const reps = (document.getElementById('newLiftReps')?.value || '8–10').trim();
           if (!name) return;
+          const bodyWeight = Math.max(110, Number(state.goals?.latestWeight || state.goals?.startWeight || 185));
+          const defaultWeight = isDumbbellLiftName(name)
+            ? snapDumbbellWeightValue(bodyWeight * 0.16)
+            : 'BW';
           state.days[selectedKey].prescribed.push({
             id: `${selectedKey}-${Date.now()}`,
             name,
             sets,
             reps,
-            defaultWeight: 'BW',
+            defaultWeight,
             weight: '',
             feel: 4,
             done: false
@@ -2829,17 +2993,8 @@
         });
       }
 
-      function syncDesktopTabPills(activeTab) {
-        document.querySelectorAll('[data-quick-tab]').forEach(b => {
-          if (b.hasAttribute('data-mobile-tab')) return;
-          const active = b.getAttribute('data-quick-tab') === activeTab;
-          b.className = `${active ? 'tab-pill-active' : 'tab-pill-idle'} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer`;
-        });
-      }
-
       function renderAll() {
         const didWeeklyReset = applySaturdayWeeklyResetIfNeeded();
-        syncDesktopTabPills(state.activeDay || 'profile');
         syncHeaderForTab();
         renderDashboardOverview();
         renderTimer();
@@ -2866,6 +3021,60 @@
         });
       }
 
+      async function recordMemberCheckIn(user) {
+        const fb = window.__HERN_FIREBASE__;
+        if (!fb || !user || !user.uid) return;
+        try {
+          const memberDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'members', user.uid);
+          const nowMs = Date.now();
+          const nowDateStr = new Date(nowMs).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+          const existingSnap = await fb.getDoc(memberDocRef);
+          const existingData = existingSnap.exists() ? (existingSnap.data() || {}) : {};
+
+          await fb.setDoc(memberDocRef, {
+            uid: user.uid,
+            name: user.displayName || state.memberName || (user.email || '').split('@')[0] || 'Member',
+            email: (user.email || state.memberEmail || '').trim(),
+            createdAt: existingData.createdAt || nowMs,
+            signedUpLabel: existingData.signedUpLabel || nowDateStr,
+            lastActiveAt: nowMs,
+            lastActiveLabel: nowDateStr
+          }, { merge: true });
+        } catch (err) {
+          console.warn('Member directory check-in skipped:', err);
+        }
+      }
+
+      function attachAdminMembersDirectoryListener(user) {
+        const fb = window.__HERN_FIREBASE__;
+        if (unsubscribeMembersDirectory) {
+          unsubscribeMembersDirectory();
+          unsubscribeMembersDirectory = null;
+        }
+        clubMembersList = [];
+        const userEmail = String(user?.email || state.memberEmail || '').trim().toLowerCase();
+        if (!fb || !user || userEmail !== ADMIN_EMAIL) return;
+
+        const membersColRef = fb.collection(fb.db, 'artifacts', fb.appId, 'public', 'data', 'members');
+        unsubscribeMembersDirectory = fb.onSnapshot(
+          membersColRef,
+          function (querySnap) {
+            const rows = [];
+            querySnap.forEach(docSnap => {
+              rows.push(docSnap.data() || {});
+            });
+            rows.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+            clubMembersList = rows;
+            if (state.activeDay === 'profile') {
+              renderDayWorkspace();
+            }
+          },
+          function (err) {
+            console.warn('Admin member directory listener blocked by rules:', err);
+          }
+        );
+      }
+
       function attachFirestoreRealtimeSync(user) {
         const fb = window.__HERN_FIREBASE__;
         if (!fb || !user) return;
@@ -2874,11 +3083,13 @@
           unsubscribeFirestore = null;
         }
 
+        recordMemberCheckIn(user);
+        attachAdminMembersDirectoryListener(user);
+
         const userDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'users', user.uid, 'profileData', 'state');
         unsubscribeFirestore = fb.onSnapshot(
           userDocRef,
           function (snap) {
-            if (snap.metadata && snap.metadata.hasPendingWrites) return;
             if (snap.exists()) {
               const remoteData = snap.data() || {};
               isApplyingRemoteSnapshot = true;
@@ -3019,6 +3230,11 @@
           unsubscribeFirestore();
           unsubscribeFirestore = null;
         }
+        if (unsubscribeMembersDirectory) {
+          unsubscribeMembersDirectory();
+          unsubscribeMembersDirectory = null;
+        }
+        clubMembersList = [];
         const fb = window.__HERN_FIREBASE__;
         if (fb && fb.auth) {
           try {
@@ -3106,9 +3322,18 @@
       document.getElementById('profileSplitSelect')?.addEventListener('change', syncMuscleSubGoalSection);
       document.querySelectorAll('[data-action="clear-profile"]').forEach((b) => b.addEventListener('click', clearOnboardingFields));
       document.querySelectorAll('[data-action="submit-profile"]').forEach((b) => b.addEventListener('click', submitOnboardingFields));
-      document.getElementById('equipPresetBodyweightBtn')?.addEventListener('click', () => renderOnboardingChecklists([], Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(c => c.value)));
-      document.getElementById('equipPresetHomeDbBtn')?.addEventListener('click', () => renderOnboardingChecklists(['dumbbell', 'bench'], Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(c => c.value)));
-      document.getElementById('equipPresetFullGymBtn')?.addEventListener('click', () => renderOnboardingChecklists(EQUIPMENT_ITEMS.map(i => i.key), Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(c => c.value)));
+      document.getElementById('equipPresetBodyweightBtn')?.addEventListener('click', () => {
+        renderOnboardingChecklists([], Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(c => c.value));
+        syncAdjustableDumbbellPanel();
+      });
+      document.getElementById('equipPresetHomeDbBtn')?.addEventListener('click', () => {
+        renderOnboardingChecklists(['adjustableDumbbell', 'bench'], Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(c => c.value));
+        syncAdjustableDumbbellPanel();
+      });
+      document.getElementById('equipPresetFullGymBtn')?.addEventListener('click', () => {
+        renderOnboardingChecklists(EQUIPMENT_ITEMS.map(i => i.key).filter(k => k !== 'adjustableDumbbell'), Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(c => c.value));
+        syncAdjustableDumbbellPanel();
+      });
       ['profileAgeInput', 'profileSexSelect', 'profileHeightFtInput', 'profileHeightInInput', 'profileActivitySelect', 'profileStartWeightInput', 'profileGoalWeightInput', 'profileTargetDateInput'].forEach(id => {
         document.getElementById(id)?.addEventListener('input', calculateOnboardingMacros);
         document.getElementById(id)?.addEventListener('change', calculateOnboardingMacros);
