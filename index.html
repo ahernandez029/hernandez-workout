@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Hernandez Workout Plan — Club Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,6 +21,11 @@
       --muted: #64748b;
       --accent: #dc2626;
       --accent-dark: #b91c1c;
+    }
+    @media (max-width: 767px) {
+      html {
+        font-size: 16.5px;
+      }
     }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -46,11 +54,6 @@
       transform: translateY(-1px);
       box-shadow: 0 10px 22px rgba(220, 38, 38, 0.3);
     }
-    .neon-cyan-badge {
-      background: rgba(220, 38, 38, 0.1);
-      color: #b91c1c;
-      border: 1px solid rgba(220, 38, 38, 0.35);
-    }
     .tab-pill-active {
       background: linear-gradient(135deg, #ef4444, #dc2626);
       color: #ffffff;
@@ -59,6 +62,11 @@
       background: #ffffff;
       color: #334155;
       border: 1px solid #e2e8f0;
+    }
+    .mobile-timer-pill {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(239, 68, 68, 0.25);
     }
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
@@ -70,10 +78,68 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased">
-  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
-    <!-- Top Club Header Matching Header Background Image Per Tab_2.html -->
-    <header id="clubHeader" class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 relative overflow-hidden min-h-[144px] bg-slate-900 text-white border border-slate-200">
+<body class="min-h-screen flex flex-col antialiased pb-24 md:pb-0">
+  <!-- Native Mobile App Header (< 768px) -->
+  <div id="mobileAppHeader" class="md:hidden relative overflow-hidden bg-slate-900 text-white min-h-[168px] flex flex-col justify-end">
+    <img
+      id="mobileHeaderBgImg"
+      src="./image_2643db.png?v=2643db"
+      onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80';"
+      alt="Hernandez Workout mobile header"
+      class="absolute inset-0 w-full h-full object-cover opacity-70 transition-all duration-300"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/45 to-slate-950/90"></div>
+    <div class="relative z-10 px-4 pt-4 pb-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div id="mobileHeaderTitle" class="text-base font-extrabold tracking-tight truncate">Hernandez Workout</div>
+          <div id="mobileHeaderSubtitle" class="text-xs text-slate-200 truncate">Member Club · v2.6</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="mobileHeaderProfileBtn" type="button" title="Profile & Goals" class="hidden w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button id="mobileHeaderAuthBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-red-700 shadow-sm cursor-pointer">
+          Sign In
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Floating Rest Timer Pill (Shown below header on Train tab) -->
+  <div id="mobileFloatingTimerBar" class="md:hidden hidden px-3.5 pt-2.5 pb-1">
+    <div class="mobile-timer-pill rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-white">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="text-red-400 text-lg shrink-0">⏱</span>
+        <div class="min-w-0">
+          <div id="mobileTimerDisplay" class="font-mono text-2xl font-extrabold tracking-wider tabular-nums leading-none">03:00</div>
+          <div id="mobileTimerLabel" class="text-xs text-slate-300 truncate mt-1">Flat Bench Rest (3:00)</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="mobileTimerToggleBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-red-600 hover:bg-red-500 text-white cursor-pointer">
+          Start
+        </button>
+        <button id="mobileTimerResetBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-slate-100 cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-2 pb-4 md:py-6 space-y-0 md:space-y-6 flex-1">
+    <!-- Full Browser Top Club Header (>= 768px) -->
+    <header id="clubHeader" class="hidden md:flex glass-panel rounded-2xl p-5 sm:p-6 flex-col lg:flex-row lg:items-center lg:justify-between gap-4 relative overflow-hidden min-h-[144px] bg-slate-900 text-white border border-slate-200">
       <img
         id="headerBgImg"
         src="./image_2643db.png?v=2643db"
@@ -107,8 +173,8 @@
       </div>
     </header>
 
-    <!-- Rest Timer Bar (Shown on Train Tab) -->
-    <section id="restTimerPanel" class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border border-slate-200 hidden">
+    <!-- Desktop Rest Timer Bar (Shown on Train Tab >= 768px) -->
+    <section id="restTimerPanel" class="hidden glass-panel rounded-2xl p-4 sm:p-5 flex-col md:flex-row md:items-center md:justify-between gap-4 border border-slate-200">
       <div class="flex items-center gap-3">
         <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Timer</span>
         <div id="restTimerDisplay" class="text-3xl sm:text-4xl font-extrabold font-mono tracking-wider text-slate-900 tabular-nums">
@@ -130,8 +196,8 @@
       </div>
     </section>
 
-    <!-- Compact Club Dashboard Overview Bar (Hidden compatibility anchors) -->
-    <section id="dashboardOverviewBar" class="glass-panel rounded-2xl p-4 sm:p-5">
+    <!-- Desktop Club Dashboard Overview Bar (>= 768px) -->
+    <section id="dashboardOverviewBar" class="hidden md:block glass-panel rounded-2xl p-4 sm:p-5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
           <div class="text-[11px] font-extrabold uppercase tracking-widest text-red-600">Club Dashboard</div>
@@ -159,9 +225,9 @@
       <div id="dashboardSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4"></div>
     </section>
 
-    <!-- Main Dashboard Grid Matching Header Background Image Per Tab_2.html -->
-    <div id="mainDashboardGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div id="mainWorkspaceCol" class="lg:col-span-12 space-y-6">
+    <!-- Main Dashboard Grid -->
+    <div id="mainDashboardGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-start">
+      <div id="mainWorkspaceCol" class="lg:col-span-12 space-y-5 md:space-y-6">
         <div id="dayWorkspace"></div>
 
         <section id="preservedHistorySection" class="glass-panel rounded-2xl p-5 hidden">
@@ -175,7 +241,7 @@
         </section>
       </div>
 
-      <!-- Right Sidebar: Regular Activities & Recovery Timer on Train Tab -->
+      <!-- Right Sidebar: Regular Activities on Train Tab -->
       <aside id="workoutRightSidebar" class="lg:col-span-4 space-y-5 hidden">
         <section id="regularActivitiesSection" class="glass-panel rounded-2xl p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
@@ -195,7 +261,33 @@
     </div>
   </div>
 
-  <!-- Profile & Goals Modal (Top & Bottom Submit + Clear) -->
+  <!-- Native Fixed Bottom Tab Bar (< 768px) -->
+  <nav id="mobileBottomNav" aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_20px_rgba(15,23,42,0.08)]">
+    <div class="grid grid-cols-3 h-16 max-w-md mx-auto">
+      <button type="button" data-quick-tab="profile" data-mobile-tab="profile" class="flex flex-col items-center justify-center gap-1 text-red-600 font-extrabold text-[11px] cursor-pointer">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+        </svg>
+        <span>Profile</span>
+      </button>
+
+      <button type="button" data-quick-tab="train" data-mobile-tab="train" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-bold text-[11px] cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+        </svg>
+        <span>Train</span>
+      </button>
+
+      <button type="button" data-quick-tab="nutrition" data-mobile-tab="nutrition" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-bold text-[11px] cursor-pointer">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M16.5 6.5c-1.1 0-2.1.5-2.8 1.2-.6-.7-1.6-1.2-2.7-1.2-2.4 0-4.2 2-4.2 4.7 0 3.7 3.2 7.8 5.4 7.8.7 0 1.2-.3 1.6-.3s.9.3 1.6.3c2.2 0 5.4-4.1 5.4-7.8 0-2.7-1.9-4.7-4.3-4.7zM14.2 5.2c.8-.9 1.2-2 1.1-3.2-1 .1-2.2.7-2.9 1.6-.7.8-1.2 1.9-1.1 3.1 1.1.1 2.2-.6 2.9-1.5z" />
+        </svg>
+        <span>Nutrition</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Profile & Goals Modal (Copied verbatim from supplied code) -->
   <div id="onboardingModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <!-- Top Bar -->
@@ -407,19 +499,28 @@
         </button>
       </div>
 
-      <!-- Real Google Identity Services Button Mount -->
       <div id="googleGsiButtonContainer" class="flex flex-col items-center justify-center py-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"></div>
+
+      <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2">
+        <div class="text-[11px] font-bold text-amber-900">Testing in Preview Mode?</div>
+        <p class="text-[11px] text-amber-800 leading-relaxed">
+          Embedded preview windows block Google OAuth popups. Use Quick Test Sign-In below to unlock all tabs right here before uploading to your live domain.
+        </p>
+        <button id="previewDemoSignInBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
+          Preview Mode: Quick Test Sign-In
+        </button>
+      </div>
 
       <div id="signOutSection" class="pt-1 hidden">
         <button id="signOutBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 cursor-pointer">
-          Sign Out of Google
+          Sign Out
         </button>
       </div>
     </div>
   </div>
 
   <!-- Toast Banner -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+  <div id="toastBanner" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
 
   <!-- Firebase SDK Module (Hernandez Workout Project) -->
   <script type="module">
@@ -477,7 +578,7 @@
         memberEmail: '',
         splitName: 'Upper / Lower Athletic',
         workoutsPerDay: 3,
-        nutrition: { calories: 0, proteinGrams: 0 },
+        nutrition: { calories: 0, proteinGrams: 0, carbsGrams: 0, fatGrams: 0 },
         days: {
           mon: { prescribed: [] },
           tue: { prescribed: [] },
@@ -491,10 +592,15 @@
       const DEMO_SIGNED_IN_STATE = {
         activeDay: 'profile',
         selectedTrainDay: 'mon',
-        memberName: 'Hernandez',
-        memberEmail: '',
+        memberName: 'Alexander',
+        memberEmail: 'alexander@hernandezfit.com',
         splitName: 'Upper / Lower Athletic',
         workoutsPerDay: 3,
+        goals: {
+          latestWeight: 255.6,
+          targetWeight: 199.0,
+          targetDate: '2027-12-06'
+        },
         profile: {
           age: 32,
           sex: 'male',
@@ -502,44 +608,44 @@
           heightIn: 10,
           activityMult: 1.52,
           workoutDurationMin: 45,
-          equipmentList: [],
-          regularActivities: []
+          equipmentList: ['barbell', 'dumbbell', 'bench', 'cable', 'latPulldown', 'treadmill'],
+          regularActivities: ['golf', 'basketball']
         },
-        nutrition: { calories: 2299, proteinGrams: 195 },
+        nutrition: { calories: 2299, proteinGrams: 195, carbsGrams: 211, fatGrams: 75 },
         days: {
           mon: {
             prescribed: [
-              { id: 'mon-1', name: 'Flat Barbell Bench Press', sets: 3, reps: '5–6', weight: '145', feel: 4, done: false },
-              { id: 'mon-2', name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', weight: '40', feel: 4, done: false },
-              { id: 'mon-3', name: 'Cable Tricep Pushdowns (Rope)', sets: 3, reps: '10–15', weight: '55', feel: 4, done: false }
+              { id: 'mon-1', name: 'Flat Barbell Bench Press', sets: 3, reps: '5–6', defaultWeight: '145', weight: '', feel: 4, done: false },
+              { id: 'mon-2', name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', defaultWeight: '40', weight: '', feel: 4, done: false },
+              { id: 'mon-3', name: 'Cable Tricep Pushdowns (Rope)', sets: 3, reps: '10–15', defaultWeight: '55', weight: '', feel: 4, done: false }
             ]
           },
           tue: {
             prescribed: [
-              { id: 'tue-1', name: 'Lat Pulldown (Wide Overhand)', sets: 3, reps: '8–12', weight: '120', feel: 4, done: false },
-              { id: 'tue-2', name: 'Seated Cable Row (V-Bar)', sets: 3, reps: '8–12', weight: '110', feel: 4, done: false },
-              { id: 'tue-3', name: 'EZ-Bar Bicep Curls', sets: 3, reps: '8–12', weight: '65', feel: 4, done: false }
+              { id: 'tue-1', name: 'Lat Pulldown (Wide Overhand)', sets: 3, reps: '8–12', defaultWeight: '120', weight: '', feel: 4, done: false },
+              { id: 'tue-2', name: 'Seated Cable Row (V-Bar)', sets: 3, reps: '8–12', defaultWeight: '110', weight: '', feel: 4, done: false },
+              { id: 'tue-3', name: 'EZ-Bar Bicep Curls', sets: 3, reps: '8–12', defaultWeight: '65', weight: '', feel: 4, done: false }
             ]
           },
           wed: {
             prescribed: [
-              { id: 'wed-1', name: 'Seated Dumbbell Shoulder Press', sets: 3, reps: '8–12', weight: '45', feel: 4, done: false },
-              { id: 'wed-2', name: 'Dumbbell Lateral Raises', sets: 3, reps: '12–15', weight: '20', feel: 4, done: false },
-              { id: 'wed-3', name: 'Face Pulls (Rope)', sets: 3, reps: '12–15', weight: '40', feel: 4, done: false }
+              { id: 'wed-1', name: 'Seated Dumbbell Shoulder Press', sets: 3, reps: '8–12', defaultWeight: '45', weight: '', feel: 4, done: false },
+              { id: 'wed-2', name: 'Dumbbell Lateral Raises', sets: 3, reps: '12–15', defaultWeight: '20', weight: '', feel: 4, done: false },
+              { id: 'wed-3', name: 'Face Pulls (Rope)', sets: 3, reps: '12–15', defaultWeight: '40', weight: '', feel: 4, done: false }
             ]
           },
           thu: {
             prescribed: [
-              { id: 'thu-1', name: 'Flat Barbell Bench Press', sets: 3, reps: '5–6', weight: '145', feel: 4, done: false },
-              { id: 'thu-2', name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', weight: '40', feel: 4, done: false },
-              { id: 'thu-3', name: 'Leaning Overhead Cable Tricep Extension', sets: 3, reps: '10–15', weight: '45', feel: 4, done: false }
+              { id: 'thu-1', name: 'Flat Barbell Bench Press', sets: 3, reps: '5–6', defaultWeight: '145', weight: '', feel: 4, done: false },
+              { id: 'thu-2', name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', defaultWeight: '40', weight: '', feel: 4, done: false },
+              { id: 'thu-3', name: 'Leaning Overhead Cable Tricep Extension', sets: 3, reps: '10–15', defaultWeight: '45', weight: '', feel: 4, done: false }
             ]
           },
           fri: {
             prescribed: [
-              { id: 'fri-1', name: 'Barbell Back Squat', sets: 3, reps: '6–8', weight: '185', feel: 4, done: false },
-              { id: 'fri-2', name: 'Romanian Deadlift (RDL)', sets: 3, reps: '8–10', weight: '155', feel: 4, done: false },
-              { id: 'fri-3', name: 'Cable Rope Crunch', sets: 3, reps: '12–15', weight: '60', feel: 4, done: false }
+              { id: 'fri-1', name: 'Barbell Back Squat', sets: 3, reps: '6–8', defaultWeight: '185', weight: '', feel: 4, done: false },
+              { id: 'fri-2', name: 'Romanian Deadlift (RDL)', sets: 3, reps: '8–10', defaultWeight: '155', weight: '', feel: 4, done: false },
+              { id: 'fri-3', name: 'Cable Rope Crunch', sets: 3, reps: '12–15', defaultWeight: '60', weight: '', feel: 4, done: false }
             ]
           }
         },
@@ -627,6 +733,7 @@
         ]
       };
 
+      // Profile & Goals Modal Equipment & Regular Activities (Copied verbatim from supplied code)
       const EQUIPMENT_ITEMS = [
         { key: 'barbell', label: 'Barbell & Rack', category: 'Benches & Racks' },
         { key: 'bench', label: 'Flat / Adjustable Bench', category: 'Benches & Racks' },
@@ -799,7 +906,6 @@
         const bmr = Math.round(10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'female' ? -161 : 5));
         const tdee = Math.round(bmr * mult);
 
-        // IIFYM goal adjustment: ~-20% cut (capped), maintenance, or +12% lean gain
         const weightDiff = goalW - curW;
         let goalMult = 1.0;
         let goalLabel = 'Maintenance (IIFYM)';
@@ -819,7 +925,6 @@
         }
 
         const kcal = Math.max(sex === 'female' ? 1200 : 1450, Math.min(4500, Math.round(tdee * goalMult)));
-        // IIFYM macro allocation: protein & fat first (anchored to goal/body weight with guardrails), carbs fill remainder
         const refWeight = weightDiff < -1 ? goalW : curW;
         const protein = Math.round(Math.min(260, Math.max(90, refWeight * 0.85)));
         const fat = Math.round(Math.min(140, Math.max(45, Math.max(refWeight * 0.35, (kcal * 0.25) / 9))));
@@ -968,7 +1073,8 @@
                 name: pick,
                 sets: setsCount,
                 reps: target.reps,
-                weight: target.weight,
+                defaultWeight: target.weight,
+                weight: '',
                 feel: 4,
                 done: false
               });
@@ -991,7 +1097,6 @@
 
       function getCurrentWeekKey(date = new Date()) {
         const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-        // Roll weeks on Saturday so each week ends at the close of Saturday
         const dayOffsetFromSat = (d.getDay() + 1) % 7;
         const weekStart = new Date(d);
         weekStart.setDate(d.getDate() - dayOffsetFromSat);
@@ -1007,7 +1112,6 @@
         const nutrition = state.nutrition || {};
         const lastWeekKey = nutrition.activeWeekKey;
 
-        // If we are on Saturday and haven't reset for this Saturday cycle yet, or a new week started
         if (lastWeekKey && lastWeekKey !== currentWeekKey) {
           state.nutrition = {
             ...nutrition,
@@ -1108,7 +1212,11 @@
       function startCountdownInterval(toggleBtn) {
         clearInterval(timerInterval);
         timerInterval = null;
-        if (toggleBtn) toggleBtn.textContent = 'Pause';
+        const deskBtn = document.getElementById('timerToggleBtn');
+        const mobBtn = document.getElementById('mobileTimerToggleBtn');
+        if (toggleBtn) toggleBtn.textContent = toggleBtn.id === 'mobileTimerToggleBtn' ? 'Pause' : 'Pause';
+        if (deskBtn) deskBtn.textContent = 'Pause';
+        if (mobBtn) mobBtn.textContent = 'Pause';
         timerInterval = setInterval(() => {
           if (timerSeconds > 0) {
             timerSeconds -= 1;
@@ -1122,7 +1230,8 @@
           if (timerSeconds <= 0) {
             clearInterval(timerInterval);
             timerInterval = null;
-            if (toggleBtn) toggleBtn.textContent = 'Start Timer';
+            if (deskBtn) deskBtn.textContent = 'Start Timer';
+            if (mobBtn) mobBtn.textContent = 'Start';
             playRefereeWhistle();
             showToast('Rest complete — referee whistle!');
           }
@@ -1146,7 +1255,6 @@
           category = 'Isolation / Core Rest';
         }
 
-        // Evaluate feel rating to dynamically adjust rest interval
         if (feel <= 2) {
           baseSec += 30;
           category = `${category} (+30s fatigue)`;
@@ -1172,16 +1280,48 @@
 
       function syncHeaderForTab() {
         const headerImg = document.getElementById('headerBgImg');
+        const mobileHeaderImg = document.getElementById('mobileHeaderBgImg');
+        const mobileTitle = document.getElementById('mobileHeaderTitle');
+        const mobileSub = document.getElementById('mobileHeaderSubtitle');
+        const mobileFloatingTimer = document.getElementById('mobileFloatingTimerBar');
         const label = document.getElementById('headerTabLabel');
         const sub = document.getElementById('headerSubtitle');
         const tab = state.activeDay || 'profile';
         const imgUrl = HEADER_PHOTOS[tab] || HEADER_PHOTOS.profile;
+
         if (headerImg) {
           headerImg.onerror = () => {
             headerImg.onerror = null;
             headerImg.src = 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1400&q=80';
           };
           headerImg.src = imgUrl;
+        }
+        if (mobileHeaderImg) {
+          mobileHeaderImg.onerror = () => {
+            mobileHeaderImg.onerror = null;
+            mobileHeaderImg.src = 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80';
+          };
+          mobileHeaderImg.src = tab === 'train'
+            ? (DAY_PHOTOS[state.selectedTrainDay || 'mon'] || HEADER_PHOTOS.train)
+            : imgUrl;
+        }
+        if (mobileFloatingTimer) {
+          mobileFloatingTimer.classList.toggle('hidden', tab !== 'train');
+        }
+        if (mobileTitle) {
+          mobileTitle.textContent = tab === 'profile'
+            ? (isSignedIn ? `Hello, ${state.memberName || 'Member'}` : 'Hernandez Workout')
+            : 'Hernandez Workout';
+        }
+        if (mobileSub) {
+          if (tab === 'train') {
+            const dObj = DAYS.find(d => d.key === (state.selectedTrainDay || 'mon')) || DAYS[0];
+            mobileSub.textContent = `${dObj.label} · ${dObj.focus}`;
+          } else if (tab === 'nutrition') {
+            mobileSub.textContent = 'Nutrition & Daily Macros';
+          } else {
+            mobileSub.textContent = isSignedIn ? `${state.memberName || 'Member'} · Member v2.6` : 'Sign in to load profile';
+          }
         }
         if (label) {
           label.textContent = tab === 'train' ? 'Train' : tab === 'nutrition' ? 'Nutrition' : 'Profile';
@@ -1195,6 +1335,13 @@
             sub.textContent = 'Weekly check-ins, body-composition milestones, and personalized coaching.';
           }
         }
+
+        document.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
+          const isActive = btn.getAttribute('data-mobile-tab') === tab;
+          btn.className = `flex flex-col items-center justify-center gap-1 text-[11px] cursor-pointer ${
+            isActive ? 'text-red-600 font-extrabold' : 'text-slate-500 font-bold'
+          }`;
+        });
       }
 
       function renderDashboardOverview() {
@@ -1204,10 +1351,11 @@
         const authBtn = document.getElementById('dashboardAuthActionBtn');
         const headerAuthBtn = document.getElementById('headerAuthBtn');
         const headerProfileBtn = document.getElementById('headerProfileBtn');
+        const mobileAuthBtn = document.getElementById('mobileHeaderAuthBtn');
+        const mobileProfileBtn = document.getElementById('mobileHeaderProfileBtn');
 
-        if (headerProfileBtn) {
-          headerProfileBtn.classList.toggle('hidden', !isSignedIn);
-        }
+        if (headerProfileBtn) headerProfileBtn.classList.toggle('hidden', !isSignedIn);
+        if (mobileProfileBtn) mobileProfileBtn.classList.toggle('hidden', !isSignedIn);
 
         if (greeting) {
           greeting.textContent = isSignedIn && state.memberName
@@ -1219,10 +1367,9 @@
             ? `${state.memberEmail ? `Signed in as ${state.memberEmail} · ` : ''}Your profile, Mon–Fri workouts, and nutrition targets are loaded.`
             : 'Sign in with Google to load your profile, Mon–Fri workouts, and nutrition targets.';
         }
-        if (authBtn) {
-          authBtn.textContent = isSignedIn ? 'Sign Out' : 'Sign In';
-        }
+        if (authBtn) authBtn.textContent = isSignedIn ? 'Sign Out' : 'Sign In';
         if (headerAuthBtn) headerAuthBtn.textContent = isSignedIn ? 'Sign Out' : 'Sign In';
+        if (mobileAuthBtn) mobileAuthBtn.textContent = isSignedIn ? 'Sign Out' : 'Sign In';
         if (cards) {
           const isNutritionTab = state.activeDay === 'nutrition';
           cards.classList.toggle('hidden', isNutritionTab);
@@ -1249,12 +1396,16 @@
 
       function renderTimer() {
         const el = document.getElementById('timerDisplay') || document.getElementById('restTimerDisplay');
+        const mobEl = document.getElementById('mobileTimerDisplay');
         const labelEl = document.getElementById('restTimerLabel');
+        const mobLabelEl = document.getElementById('mobileTimerLabel');
         if (labelEl) labelEl.textContent = timerLabelText;
-        if (!el) return;
+        if (mobLabelEl) mobLabelEl.textContent = timerLabelText;
         const mins = Math.floor(timerSeconds / 60);
         const secs = timerSeconds % 60;
-        el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (el) el.textContent = formatted;
+        if (mobEl) mobEl.textContent = formatted;
       }
 
       function openOnboardingModal() {
@@ -1373,6 +1524,7 @@
 
         state.activeDay = 'train';
         document.querySelectorAll('[data-quick-tab]').forEach(b => {
+          if (b.hasAttribute('data-mobile-tab')) return;
           const active = b.getAttribute('data-quick-tab') === 'train';
           b.className = `${active ? 'tab-pill-active' : 'tab-pill-idle'} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer`;
         });
@@ -1402,9 +1554,11 @@
             const nextLifts = state.days?.[nextKey]?.prescribed || [];
             nextLifts.forEach(l => {
               l.sets = Math.max(2, Number(l.sets || 3) - 1);
-              const numericWeight = parseFloat(l.weight);
+              const numericWeight = parseFloat(l.weight || l.defaultWeight);
               if (!Number.isNaN(numericWeight) && numericWeight > 0) {
-                l.weight = String(Math.max(5, Math.round((numericWeight * 0.95) / 5) * 5));
+                const nextVal = String(Math.max(5, Math.round((numericWeight * 0.95) / 5) * 5));
+                if (l.weight) l.weight = nextVal;
+                else l.defaultWeight = nextVal;
               }
             });
           });
@@ -1413,10 +1567,12 @@
           upcomingKeys.forEach(nextKey => {
             const nextLifts = state.days?.[nextKey]?.prescribed || [];
             nextLifts.forEach(l => {
-              const numericWeight = parseFloat(l.weight);
+              const numericWeight = parseFloat(l.weight || l.defaultWeight);
               if (!Number.isNaN(numericWeight) && numericWeight > 0) {
                 const bump = numericWeight >= 95 ? 5 : 2.5;
-                l.weight = String(numericWeight + bump);
+                const nextVal = String(numericWeight + bump);
+                if (l.weight) l.weight = nextVal;
+                else l.defaultWeight = nextVal;
               }
             });
           });
@@ -1470,16 +1626,73 @@
         const restPanel = document.getElementById('restTimerPanel');
         if (!workspace) return;
 
-        // Dedicated Profile tab: no timer, no exercise cards, no regular activities sidebar
+        // Dedicated Profile tab
         if (state.activeDay === 'profile') {
-          restPanel?.classList.add('hidden');
+          if (restPanel) {
+            restPanel.classList.add('hidden');
+            restPanel.classList.remove('md:flex');
+          }
           sidebar?.classList.add('hidden');
           mainCol?.classList.remove('lg:col-span-8');
           mainCol?.classList.add('lg:col-span-12');
 
+          const curW = Number(state.goals?.latestWeight || 255.6);
+          const goalW = Number(state.goals?.targetWeight || 199.0);
+          const kcalTarget = Number(state.nutrition?.calories || 2299);
+          const pTarget = Number(state.nutrition?.proteinGrams || 195);
+          const cTarget = Number(state.nutrition?.carbsGrams || 211);
+          const fTarget = Number(state.nutrition?.fatGrams || 75);
+          const eqBadges = (state.profile?.equipmentList || [])
+            .map(k => EQUIPMENT_ITEMS.find(i => i.key === k)?.label)
+            .filter(Boolean);
+          const actBadges = (state.profile?.regularActivities || [])
+            .map(k => REGULAR_ACTIVITY_OPTIONS.find(i => i.key === k)?.label)
+            .filter(Boolean);
+
           workspace.innerHTML = `
-            <div class="space-y-6">
-              <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[168px] sm:min-h-[196px] flex items-end bg-slate-900">
+            <div class="space-y-4 md:space-y-6">
+              <!-- Mobile-first Profile Hero Card -->
+              <div class="md:hidden rounded-2xl bg-slate-900 text-white p-4 space-y-3 shadow-md border border-slate-800">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-red-400">${isSignedIn ? `${state.splitName || 'Upper / Lower Athletic'}` : 'Member Profile'}</span>
+                  ${isSignedIn ? `
+                    <button id="mobileProfileEditBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 text-white cursor-pointer">
+                      Edit Goals
+                    </button>
+                  ` : ''}
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <div class="text-[11px] text-slate-400">Current Weight</div>
+                    <div class="text-xl font-extrabold">${isSignedIn ? `${curW.toFixed(1)} lbs` : '—'}</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] text-slate-400">Goal Weight</div>
+                    <div class="text-xl font-extrabold text-red-400">${isSignedIn ? `${goalW.toFixed(1)} lbs` : '—'}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mobile Daily Target Card -->
+              <div class="md:hidden glass-panel rounded-2xl p-4 space-y-1">
+                <div class="text-sm font-extrabold text-slate-900">Daily Target: ${isSignedIn ? `${kcalTarget.toLocaleString()} kcal` : '—'}</div>
+                <div class="text-xs text-slate-500">${isSignedIn ? `${pTarget}g Protein · ${cTarget}g Carbs · ${fTarget}g Fat` : 'Sign in to view personalized macro targets.'}</div>
+              </div>
+
+              <!-- Mobile Equipment & Activities Card -->
+              ${isSignedIn && (eqBadges.length || actBadges.length) ? `
+                <div class="md:hidden glass-panel rounded-2xl p-4 space-y-2.5">
+                  <div class="text-sm font-extrabold text-slate-900">Equipment &amp; Regular Activities</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${[...eqBadges, ...actBadges].map(label => `
+                      <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">${label}</span>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- Desktop Profile Banner (>= 768px) -->
+              <div class="hidden md:flex relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[196px] items-end bg-slate-900">
                 <img
                   src="${TAB_BANNER_PHOTOS.profile}"
                   onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1400&q=80';"
@@ -1487,20 +1700,20 @@
                   class="absolute inset-0 w-full h-full object-cover"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/10"></div>
-                <div class="relative z-10 w-full p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 text-white">
+                <div class="relative z-10 w-full p-6 flex items-end justify-between gap-3 text-white">
                   <div class="space-y-1 max-w-2xl">
                     <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white">
                       Member Homepage
                     </span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                    <h2 class="text-2xl font-extrabold tracking-tight">
                       ${isSignedIn ? (state.memberName || 'Hernandez') : 'Member Profile'}
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-200">
+                    <p class="text-sm text-slate-200">
                       ${isSignedIn && state.memberEmail ? `${state.memberEmail} · ` : ''}Weekly check-ins, split configuration, and nutrition targets.
                     </p>
                   </div>
                   ${isSignedIn ? `
-                    <button id="profileEditGoalsBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer shrink-0">
+                    <button id="profileEditGoalsBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-sm cursor-pointer shrink-0">
                       Edit Profile &amp; Goals
                     </button>
                   ` : ''}
@@ -1510,12 +1723,16 @@
           `;
 
           document.getElementById('profileEditGoalsBtn')?.addEventListener('click', openOnboardingModal);
+          document.getElementById('mobileProfileEditBtn')?.addEventListener('click', openOnboardingModal);
           return;
         }
 
-        // Dedicated Nutrition tab (no Train-tab duplication)
+        // Dedicated Nutrition tab
         if (state.activeDay === 'nutrition') {
-          restPanel?.classList.add('hidden');
+          if (restPanel) {
+            restPanel.classList.add('hidden');
+            restPanel.classList.remove('md:flex');
+          }
           sidebar?.classList.add('hidden');
           mainCol?.classList.remove('lg:col-span-8');
           mainCol?.classList.add('lg:col-span-12');
@@ -1534,10 +1751,15 @@
           const macroHistory = Array.isArray(state.nutrition?.macroHistory) ? state.nutrition.macroHistory : [];
 
           const pct = (val, max) => Math.min(100, Math.max(0, Math.round(((Number(val) || 0) / Math.max(1, Number(max) || 1)) * 100)));
+          const kcalPct = pct(logged.kcal, targetKcal);
+          const kcalRemaining = Math.max(0, targetKcal - Number(logged.kcal || 0));
+          const ringRadius = 56;
+          const ringCirc = Math.round(2 * Math.PI * ringRadius);
+          const ringOffset = Math.round(ringCirc - (kcalPct / 100) * ringCirc);
 
           workspace.innerHTML = `
-            <div class="space-y-6">
-              <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[168px] sm:min-h-[196px] flex items-end bg-slate-900">
+            <div class="space-y-4 md:space-y-6">
+              <div class="hidden md:flex relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[196px] items-end bg-slate-900">
                 <img
                   src="${TAB_BANNER_PHOTOS.nutrition}"
                   onerror="this.onerror=null;this.src='https://placehold.co/1400x420/0f172a/f8fafc?text=NUTRITION+%26+FUEL';"
@@ -1545,19 +1767,19 @@
                   class="absolute inset-0 w-full h-full object-cover"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/10"></div>
-                <div class="relative z-10 w-full p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 text-white">
+                <div class="relative z-10 w-full p-6 flex items-end justify-between gap-3 text-white">
                   <div class="space-y-1 max-w-2xl">
                     <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white">
                       Fuel &amp; Recovery
                     </span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Nutrition &amp; Daily Macros</h2>
-                    <p class="text-xs sm:text-sm text-slate-200">Log your daily intake and keep protein pacing locked toward your goal.</p>
+                    <h2 class="text-2xl font-extrabold tracking-tight">Nutrition &amp; Daily Macros</h2>
+                    <p class="text-sm text-slate-200">Log your daily intake and keep protein pacing locked toward your goal.</p>
                   </div>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <section class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-start">
+                <section class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
                       ${DAYS.map(d => `
@@ -1574,16 +1796,32 @@
                       Reset Log
                     </button>
                   </div>
-                  <h3 class="text-base font-extrabold text-slate-900">Daily Macro Progress (${activeNutDay.toUpperCase()})</h3>
+
+                  <!-- Mobile Circular Calorie Ring -->
+                  <div class="md:hidden flex flex-col items-center justify-center py-2">
+                    <div class="relative w-36 h-36 flex items-center justify-center">
+                      <svg class="w-36 h-36 -rotate-90" viewBox="0 0 132 132">
+                        <circle cx="66" cy="66" r="${ringRadius}" stroke="#e2e8f0" stroke-width="11" fill="none" />
+                        <circle cx="66" cy="66" r="${ringRadius}" stroke="#dc2626" stroke-width="11" stroke-linecap="round" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringOffset}" fill="none" />
+                      </svg>
+                      <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <div class="text-2xl font-extrabold text-slate-900 leading-none">${Number(logged.kcal || 0).toLocaleString()}</div>
+                        <div class="text-[11px] font-semibold text-slate-500 mt-1">/ ${targetKcal.toLocaleString()} kcal</div>
+                        <div class="text-[10px] font-bold text-slate-400 mt-0.5">${kcalRemaining.toLocaleString()} remaining</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <h3 class="hidden md:block text-base font-extrabold text-slate-900">Daily Macro Progress (${activeNutDay.toUpperCase()})</h3>
 
                   <div class="space-y-3 text-xs">
-                    <div>
+                    <div class="hidden md:block">
                       <div class="flex justify-between font-bold mb-1">
                         <span class="text-slate-600">Calories</span>
                         <span class="text-slate-900">${Number(logged.kcal || 0).toLocaleString()} / ${targetKcal.toLocaleString()} kcal</span>
                       </div>
                       <div class="h-2.5 rounded-full bg-slate-200 overflow-hidden">
-                        <div class="h-full bg-red-600 rounded-full" style="width: ${pct(logged.kcal, targetKcal)}%"></div>
+                        <div class="h-full bg-red-600 rounded-full" style="width: ${kcalPct}%"></div>
                       </div>
                     </div>
 
@@ -1619,7 +1857,7 @@
                   </div>
                 </section>
 
-                <section class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-4">
+                <section class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
                   <div>
                     <h3 class="text-base font-extrabold text-slate-900">Log Daily Macros</h3>
                     <p class="text-xs text-slate-500">Enter today's totals to update your progress bars and coaching notes.</p>
@@ -1662,7 +1900,7 @@
                       </div>
                     </div>
 
-                    <button type="submit" class="btn-primary-neon px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+                    <button type="submit" class="btn-primary-neon w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
                       Save Daily Macros
                     </button>
                   </form>
@@ -1728,7 +1966,6 @@
               if (calMatch) kcal = Number(calMatch[1]);
             }
 
-            // MyFitnessPal 3-column macro row: Carbs / Goal   Fat / Goal   Protein / Goal
             const tripleSlash = normalized.match(/\b(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\b/i);
             if (tripleSlash) {
               carbs = Number(tripleSlash[1]);
@@ -1736,7 +1973,6 @@
               protein = Number(tripleSlash[3]);
             }
 
-            // Line-by-line labeled parsing (avoids cross-matching the same number)
             const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             for (const line of lines) {
               const lower = line.toLowerCase();
@@ -1902,8 +2138,11 @@
           return;
         }
 
-        // Train tab (Mon–Fri) matching Header Background Image Per Tab_2.html
-        restPanel?.classList.remove('hidden');
+        // Train tab (Mon–Fri)
+        if (restPanel) {
+          restPanel.classList.add('hidden');
+          restPanel.classList.add('md:flex');
+        }
 
         const selectedActivities = Array.isArray(state.profile?.regularActivities)
           ? state.profile.regularActivities
@@ -1937,8 +2176,8 @@
         const defaultLifts = WORKOUT_CATALOG[defaultCat] || [];
 
         workspace.innerHTML = `
-          <div class="space-y-6">
-            <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[168px] sm:min-h-[196px] flex items-end bg-slate-900">
+          <div class="space-y-4 md:space-y-6">
+            <div class="hidden md:flex relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[196px] items-end bg-slate-900">
               <img
                 src="${dayPhoto}"
                 onerror="this.onerror=null;this.src='https://placehold.co/1400x420/0f172a/f8fafc?text=CLUB+TRAINING';"
@@ -1946,19 +2185,19 @@
                 class="absolute inset-0 w-full h-full object-cover"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/10"></div>
-              <div class="relative z-10 w-full p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 text-white">
+              <div class="relative z-10 w-full p-6 flex items-end justify-between gap-3 text-white">
                 <div class="space-y-1 max-w-2xl">
-                  <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">${currentDayObj.label} — ${currentDayObj.focus}</h2>
-                  <p class="text-xs sm:text-sm text-slate-200">Controlled reps, smart rest intervals, and progressive overload.</p>
+                  <h2 class="text-2xl font-extrabold tracking-tight">${currentDayObj.label} — ${currentDayObj.focus}</h2>
+                  <p class="text-sm text-slate-200">Controlled reps, smart rest intervals, and progressive overload.</p>
                 </div>
               </div>
             </div>
 
-            <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
-                <div class="flex flex-wrap items-center gap-1.5">
+            <section class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4 md:space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-200 pb-3.5">
+                <div class="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5">
                   ${DAYS.map(d => `
-                    <button type="button" data-train-day="${d.key}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider cursor-pointer ${
+                    <button type="button" data-train-day="${d.key}" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider cursor-pointer text-center ${
                       d.key === selectedKey
                         ? 'bg-red-600 text-white border border-red-500'
                         : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700'
@@ -1972,31 +2211,34 @@
                 </span>
               </div>
 
-              <div class="space-y-4">
+              <div class="space-y-3.5">
                 ${lifts.length ? lifts.map((lift, idx) => {
                   const setCount = Math.max(1, Number(lift.sets || 3));
                   const restRec = getRecommendedRestForLift(lift);
+                  const suggestedHint = lift.defaultWeight && lift.defaultWeight !== 'BW'
+                    ? `${lift.defaultWeight} lbs`
+                    : (lift.defaultWeight || 'lbs');
                   const setRows = Array.from({ length: setCount }, (_, sIdx) => `
-                    <div class="grid grid-cols-12 items-center gap-2 rounded-xl bg-white border ${lift.done ? 'border-red-400 bg-red-50/30' : 'border-slate-200'} p-2.5 text-xs">
-                      <div class="col-span-3 sm:col-span-2 flex items-center gap-1.5 font-extrabold text-slate-900">
+                    <div class="grid grid-cols-12 items-center gap-1.5 sm:gap-2 rounded-xl bg-white border ${lift.done ? 'border-red-400 bg-red-50/30' : 'border-slate-200'} p-2 sm:p-2.5 text-xs">
+                      <div class="col-span-4 sm:col-span-3 flex items-center gap-1.5 font-extrabold text-slate-900">
                         <span>Set ${sIdx + 1}</span>
-                        <button type="button" data-set-timer="${restRec.seconds}" data-timer-label="${restRec.label.replace(/"/g, '&quot;')}" title="Start ${restRec.formatted} rest timer" class="set-timer-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-300 hover:border-red-400 text-slate-800 cursor-pointer flex items-center gap-1">
+                        <button type="button" data-set-timer="${restRec.seconds}" data-timer-label="${restRec.label.replace(/"/g, '&quot;')}" title="Start ${restRec.formatted} rest timer" class="set-timer-btn px-1.5 sm:px-2 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-300 hover:border-red-400 text-slate-800 cursor-pointer flex items-center gap-1">
                           <span>⏱</span>
                           <span class="text-[10px] font-mono">${restRec.formatted}</span>
                         </button>
                       </div>
                       <div class="col-span-3 sm:col-span-3">
-                        <input type="text" value="${lift.weight || ''}" placeholder="lbs" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1.5 text-slate-900" />
+                        <input type="text" data-weight-id="${lift.id}" value="${lift.weight || ''}" placeholder="${suggestedHint}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 sm:px-2.5 py-1.5 text-slate-900 font-semibold placeholder:text-slate-400 placeholder:font-normal" />
                       </div>
                       <div class="col-span-2 sm:col-span-2">
-                        <input type="text" value="${lift.reps || ''}" placeholder="reps" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1.5 text-slate-900" />
+                        <input type="text" value="" placeholder="${lift.reps || 'reps'}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 sm:px-2.5 py-1.5 text-slate-900 font-semibold placeholder:text-slate-400 placeholder:font-normal" />
                       </div>
-                      <div class="col-span-2 sm:col-span-2">
-                        <select data-feel-id="${lift.id}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-1.5 py-1.5 text-slate-900 font-semibold">
+                      <div class="col-span-3 sm:col-span-2">
+                        <select data-feel-id="${lift.id}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-1 sm:px-1.5 py-1.5 text-slate-900 font-semibold">
                           ${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${Number(lift.feel) === n ? 'selected' : ''}>Feel ${n}</option>`).join('')}
                         </select>
                       </div>
-                      <div class="col-span-2 sm:col-span-3 flex items-center justify-end gap-1.5">
+                      <div class="hidden sm:flex sm:col-span-2 items-center justify-end gap-1.5">
                         <button type="button" data-toggle-done="${lift.id}" class="px-2.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${
                           lift.done ? 'bg-red-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-700 hover:text-slate-900'
                         }">
@@ -2007,12 +2249,17 @@
                   `).join('');
 
                   return `
-                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-                      <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Lift ${idx + 1} • Target ${lift.weight || 'BW'} × ${lift.reps} • Rest ${restRec.formatted}</span>
-                          <h3 class="text-base font-extrabold text-slate-900">${lift.name}</h3>
+                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 sm:p-4 space-y-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Lift ${idx + 1} • Target ${lift.defaultWeight || lift.weight || 'BW'} × ${lift.reps} • Rest ${restRec.formatted}</span>
+                          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${lift.name}</h3>
                         </div>
+                        <button type="button" data-toggle-done="${lift.id}" class="sm:hidden px-2.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer shrink-0 ${
+                          lift.done ? 'bg-red-600 text-white' : 'bg-white border border-slate-300 text-slate-600'
+                        }">
+                          ✓
+                        </button>
                       </div>
                       <div class="space-y-2">${setRows}</div>
                     </div>
@@ -2049,7 +2296,7 @@
                     </div>
                   </div>
                   <input id="newLiftReps" type="hidden" value="8–10" />
-                  <button type="submit" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+                  <button type="submit" class="btn-primary-neon w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
                     + Add Workout (3 Sets)
                   </button>
                 </form>
@@ -2064,7 +2311,7 @@
                       : `Submit ${currentDayObj.label}'s workout to score your feel ratings and auto-adjust upcoming days.`}
                   </p>
                 </div>
-                <button id="submitDayWorkoutBtn" type="button" class="btn-primary-neon px-5 py-2.5 rounded-xl text-xs sm:text-sm shrink-0 cursor-pointer">
+                <button id="submitDayWorkoutBtn" type="button" class="btn-primary-neon w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm shrink-0 cursor-pointer">
                   Submit ${currentDayObj.label} Workout
                 </button>
               </div>
@@ -2087,7 +2334,6 @@
             timerLabelText = btn.getAttribute('data-timer-label') || 'Rest Timer';
             renderTimer();
             const toggleBtn = document.getElementById('timerToggleBtn');
-            document.getElementById('restTimerPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             startCountdownInterval(toggleBtn);
           });
         });
@@ -2095,7 +2341,19 @@
         workspace.querySelectorAll('[data-train-day]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.selectedTrainDay = btn.getAttribute('data-train-day') || 'mon';
+            syncHeaderForTab();
             renderDayWorkspace();
+          });
+        });
+
+        workspace.querySelectorAll('[data-weight-id]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const id = inp.getAttribute('data-weight-id');
+            const target = lifts.find(l => l.id === id);
+            if (target) {
+              target.weight = inp.value.trim();
+              saveState();
+            }
           });
         });
 
@@ -2141,7 +2399,8 @@
             name,
             sets,
             reps,
-            weight: 'BW',
+            defaultWeight: 'BW',
+            weight: '',
             feel: 4,
             done: false
           });
@@ -2275,6 +2534,7 @@
         state.memberEmail = cleanEmail;
         state.activeDay = 'profile';
         document.querySelectorAll('[data-quick-tab]').forEach(b => {
+          if (b.hasAttribute('data-mobile-tab')) return;
           const active = b.getAttribute('data-quick-tab') === 'profile';
           b.className = `${active ? 'tab-pill-active' : 'tab-pill-idle'} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer`;
         });
@@ -2316,11 +2576,10 @@
         window.google.accounts.id.renderButton(gsiContainer, {
           theme: 'filled_blue',
           size: 'large',
-          width: 320,
+          width: 300,
           text: 'signin_with',
           shape: 'pill'
         });
-        window.google.accounts.id.prompt();
       }
 
       function openGoogleSignInModal() {
@@ -2349,7 +2608,7 @@
         state = JSON.parse(JSON.stringify(EMPTY_SIGNED_OUT_STATE));
         document.getElementById('cloudSyncModal')?.classList.add('hidden');
         renderAll();
-        showToast('Signed out of Google.');
+        showToast('Signed out.');
       }
 
       function bindFirebaseAuthSession() {
@@ -2373,7 +2632,17 @@
       }
 
       document.getElementById('headerProfileBtn')?.addEventListener('click', openOnboardingModal);
+      document.getElementById('mobileHeaderProfileBtn')?.addEventListener('click', openOnboardingModal);
+      document.getElementById('editRegularActivitiesBtn')?.addEventListener('click', openOnboardingModal);
+
       document.getElementById('headerAuthBtn')?.addEventListener('click', () => {
+        if (isSignedIn) {
+          handleFullSignOut();
+          return;
+        }
+        openGoogleSignInModal();
+      });
+      document.getElementById('mobileHeaderAuthBtn')?.addEventListener('click', () => {
         if (isSignedIn) {
           handleFullSignOut();
           return;
@@ -2383,6 +2652,14 @@
       document.getElementById('closeCloudModalBtn')?.addEventListener('click', () => {
         document.getElementById('cloudSyncModal')?.classList.add('hidden');
       });
+      document.getElementById('previewDemoSignInBtn')?.addEventListener('click', () => {
+        isSignedIn = true;
+        state = JSON.parse(JSON.stringify(DEMO_SIGNED_IN_STATE));
+        state.activeDay = 'profile';
+        document.getElementById('cloudSyncModal')?.classList.add('hidden');
+        renderAll();
+        showToast('Preview Mode unlocked!');
+      });
       document.getElementById('signOutBtn')?.addEventListener('click', handleFullSignOut);
 
       document.querySelectorAll('[data-quick-tab]').forEach(btn => {
@@ -2390,8 +2667,9 @@
           const tab = btn.getAttribute('data-quick-tab');
           state.activeDay = tab;
           document.querySelectorAll('[data-quick-tab]').forEach(b => {
+            if (b.hasAttribute('data-mobile-tab')) return;
             const active = b.getAttribute('data-quick-tab') === tab;
-            b.className = `${active ? 'tab-pill-active' : 'tab-pill-idle'} px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer`;
+            b.className = `${active ? 'tab-pill-active' : 'tab-pill-idle'} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer`;
           });
           renderAll();
         });
@@ -2414,6 +2692,21 @@
           clearInterval(timerInterval);
           timerInterval = null;
           e.target.textContent = 'Start Timer';
+          const mobBtn = document.getElementById('mobileTimerToggleBtn');
+          if (mobBtn) mobBtn.textContent = 'Start';
+        } else {
+          if (timerSeconds > 10) warningPlayedForRun = false;
+          startCountdownInterval(e.target);
+        }
+      });
+
+      document.getElementById('mobileTimerToggleBtn')?.addEventListener('click', (e) => {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          e.target.textContent = 'Start';
+          const deskBtn = document.getElementById('timerToggleBtn');
+          if (deskBtn) deskBtn.textContent = 'Start Timer';
         } else {
           if (timerSeconds > 10) warningPlayedForRun = false;
           startCountdownInterval(e.target);
@@ -2425,6 +2718,19 @@
         timerInterval = null;
         warningPlayedForRun = false;
         document.getElementById('timerToggleBtn').textContent = 'Start Timer';
+        const mobBtn = document.getElementById('mobileTimerToggleBtn');
+        if (mobBtn) mobBtn.textContent = 'Start';
+        timerSeconds = 180;
+        renderTimer();
+      });
+
+      document.getElementById('mobileTimerResetBtn')?.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        warningPlayedForRun = false;
+        document.getElementById('timerToggleBtn').textContent = 'Start Timer';
+        const mobBtn = document.getElementById('mobileTimerToggleBtn');
+        if (mobBtn) mobBtn.textContent = 'Start';
         timerSeconds = 180;
         renderTimer();
       });
