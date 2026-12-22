@@ -103,6 +103,9 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="mobileHeaderSupportBtn" type="button" class="hidden px-2.5 py-1.5 rounded-full text-xs font-extrabold bg-white/15 border border-white/25 text-white cursor-pointer">
+          Support
+        </button>
         <button id="mobileHeaderAdminBtn" type="button" class="hidden px-2.5 py-1.5 rounded-full text-xs font-extrabold bg-red-600 text-white shadow-sm cursor-pointer">
           Admin
         </button>
@@ -163,6 +166,9 @@
       </div>
 
       <div class="relative z-10 flex flex-wrap items-center gap-2.5">
+        <button id="headerSupportBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white/95 hover:bg-white border border-slate-300 text-slate-900 shadow-sm transition cursor-pointer">
+          Support
+        </button>
         <button id="headerProfileBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white/95 hover:bg-white border border-slate-300 text-slate-900 shadow-sm transition cursor-pointer">
           Profile &amp; Goals
         </button>
@@ -523,6 +529,63 @@
     </div>
   </div>
 
+  <!-- Member Support Ticket Modal -->
+  <div id="supportTicketModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="shrink-0 px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-900 text-white">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-red-400">Member Support</span>
+          <h3 class="text-base sm:text-lg font-extrabold">Report an Issue or Request Help</h3>
+        </div>
+        <button id="closeSupportModalBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/95 hover:bg-slate-100 text-slate-800 cursor-pointer">
+          Close
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto custom-scroll flex-1 min-h-0 text-xs sm:text-sm">
+        <form id="supportTicketForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ticketCategorySelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Issue Category</label>
+              <select id="ticketCategorySelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="Bug / Glitch">Bug / Glitch on Page</option>
+                <option value="Workout / Equipment">Workout / Equipment Issue</option>
+                <option value="Nutrition / Macros">Nutrition / Macros Question</option>
+                <option value="Feature Request">Feature Request</option>
+              </select>
+            </div>
+            <div>
+              <label for="ticketSubjectInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Short Summary</label>
+              <input id="ticketSubjectInput" type="text" required maxlength="90" placeholder="e.g., Timer didn't start after Set 2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="ticketMessageInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">What happened?</label>
+            <textarea id="ticketMessageInput" rows="3" required maxlength="800" placeholder="Describe what you tapped and what you expected to happen..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">Includes your current tab &amp; device info automatically.</span>
+            <button type="submit" class="btn-primary-neon px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+              Send Ticket
+            </button>
+          </div>
+        </form>
+
+        <div class="border-t border-slate-200 pt-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">My Submitted Tickets</span>
+            <span id="myTicketsCountBadge" class="text-[11px] font-bold text-slate-500">0 tickets</span>
+          </div>
+          <div id="myTicketsListContainer" class="space-y-2 max-h-48 overflow-y-auto custom-scroll pr-1">
+            <p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-3">No support tickets submitted yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toastBanner" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
 
@@ -541,7 +604,10 @@
       getFirestore,
       doc,
       getDoc,
+      getDocs,
       setDoc,
+      updateDoc,
+      deleteDoc,
       collection,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -571,7 +637,10 @@
       onAuthStateChanged: onAuthStateChanged,
       doc: doc,
       getDoc: getDoc,
+      getDocs: getDocs,
       setDoc: setDoc,
+      updateDoc: updateDoc,
+      deleteDoc: deleteDoc,
       collection: collection,
       onSnapshot: onSnapshot
     };
@@ -581,11 +650,75 @@
     (function () {
       const ADMIN_EMAIL = 'alexhernandez03@gmail.com';
       let clubMembersList = [];
+      let adminDirectoryError = '';
       let unsubscribeMembersDirectory = null;
+      let supportTicketsList = [];
+      let supportTicketsError = '';
+      let unsubscribeSupportTickets = null;
 
       function isAdminUser() {
-        const email = String(state.memberEmail || currentFirebaseUser?.email || '').trim().toLowerCase();
-        return isSignedIn && email === ADMIN_EMAIL;
+        const fb = window.__HERN_FIREBASE__;
+        const authEmail = String((fb && fb.auth && fb.auth.currentUser && fb.auth.currentUser.email) || currentFirebaseUser?.email || '').trim().toLowerCase();
+        const previewEmail = (!currentFirebaseUser && isSignedIn) ? String(state.memberEmail || '').trim().toLowerCase() : '';
+        return isSignedIn && (authEmail === ADMIN_EMAIL || previewEmail === ADMIN_EMAIL);
+      }
+
+      function formatTicketTime(ts) {
+        if (!ts) return 'Just now';
+        try {
+          return new Date(Number(ts)).toLocaleString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit'
+          });
+        } catch {
+          return 'Recently';
+        }
+      }
+
+      function renderMyTicketsList() {
+        const container = document.getElementById('myTicketsListContainer');
+        const badge = document.getElementById('myTicketsCountBadge');
+        if (!container) return;
+        const myEmail = String(state.memberEmail || currentFirebaseUser?.email || '').trim().toLowerCase();
+        const myUid = currentFirebaseUser?.uid || '';
+        const mine = supportTicketsList.filter(t => {
+          if (myUid && t.uid === myUid) return true;
+          if (myEmail && String(t.email || '').trim().toLowerCase() === myEmail) return true;
+          return false;
+        });
+
+        if (badge) badge.textContent = `${mine.length} ticket${mine.length === 1 ? '' : 's'}`;
+        if (!mine.length) {
+          container.innerHTML = `<p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-3">No support tickets submitted yet.</p>`;
+          return;
+        }
+
+        container.innerHTML = mine.map(t => {
+          const status = t.status || 'open';
+          const statusBadge = status === 'resolved'
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+            : status === 'in_progress'
+              ? 'bg-amber-100 text-amber-800 border-amber-200'
+              : 'bg-red-100 text-red-800 border-red-200';
+          const statusText = status === 'resolved' ? 'Resolved' : status === 'in_progress' ? 'In Progress' : 'Open';
+          return `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-900 truncate">${t.subject || 'Support Request'}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${statusBadge} shrink-0">${statusText}</span>
+              </div>
+              <div class="text-[11px] text-slate-600">${t.message || ''}</div>
+              <div class="text-[10px] text-slate-400">${t.category || 'General'} · Tab: ${String(t.activeTab || 'profile').toUpperCase()} · ${formatTicketTime(t.createdAt)}</div>
+              ${t.adminReply ? `
+                <div class="rounded-lg bg-white border border-emerald-200 p-2 text-[11px] text-slate-800">
+                  <strong class="text-emerald-700">Coach Reply:</strong> ${t.adminReply}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
       }
 
       const EMPTY_SIGNED_OUT_STATE = {
@@ -1483,21 +1616,31 @@
         const headerAuthBtn = document.getElementById('headerAuthBtn');
         const headerProfileBtn = document.getElementById('headerProfileBtn');
         const headerAdminBtn = document.getElementById('headerAdminBtn');
+        const headerSupportBtn = document.getElementById('headerSupportBtn');
         const mobileAuthBtn = document.getElementById('mobileHeaderAuthBtn');
         const mobileProfileBtn = document.getElementById('mobileHeaderProfileBtn');
         const mobileAdminBtn = document.getElementById('mobileHeaderAdminBtn');
+        const mobileSupportBtn = document.getElementById('mobileHeaderSupportBtn');
         const adminAllowed = isAdminUser();
+        const openTicketCount = supportTicketsList.filter(t => (t.status || 'open') !== 'resolved').length;
+        const adminLabelText = openTicketCount > 0 ? `Admin (${openTicketCount})` : 'Admin';
 
         if (headerProfileBtn) headerProfileBtn.classList.toggle('hidden', !isSignedIn);
         if (mobileProfileBtn) mobileProfileBtn.classList.toggle('hidden', !isSignedIn);
+        if (headerSupportBtn) headerSupportBtn.classList.toggle('hidden', !isSignedIn);
+        if (mobileSupportBtn) mobileSupportBtn.classList.toggle('hidden', !isSignedIn);
         if (headerAdminBtn) {
+          headerAdminBtn.textContent = adminLabelText;
           headerAdminBtn.classList.toggle('hidden', !adminAllowed);
+          headerAdminBtn.style.display = adminAllowed ? '' : 'none';
           headerAdminBtn.className = state.activeDay === 'admin'
             ? 'px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-slate-950 border border-red-400 text-white shadow-sm transition cursor-pointer'
             : 'px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-red-600 hover:bg-red-700 border border-red-400 text-white shadow-sm transition cursor-pointer';
         }
         if (mobileAdminBtn) {
+          mobileAdminBtn.textContent = adminLabelText;
           mobileAdminBtn.classList.toggle('hidden', !adminAllowed);
+          mobileAdminBtn.style.display = adminAllowed ? '' : 'none';
           mobileAdminBtn.className = state.activeDay === 'admin'
             ? 'px-2.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-950 border border-red-400 text-white shadow-sm cursor-pointer'
             : 'px-2.5 py-1.5 rounded-full text-xs font-extrabold bg-red-600 text-white shadow-sm cursor-pointer';
@@ -1875,8 +2018,93 @@
             mainCol?.classList.remove('lg:col-span-8');
             mainCol?.classList.add('lg:col-span-12');
 
+            const firestoreRulesSnippet = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /artifacts/hernandez-workout/users/{userId}/{document=**} {\n      allow read, write: if request.auth != null && request.auth.uid == userId;\n    }\n    match /artifacts/hernandez-workout/public/data/members/{memberId} {\n      allow write: if request.auth != null && request.auth.uid == memberId;\n      allow read: if request.auth != null && request.auth.token.email == '${ADMIN_EMAIL}';\n    }\n    match /artifacts/hernandez-workout/public/data/tickets/{ticketId} {\n      allow create: if request.auth != null;\n      allow read, update: if request.auth != null && (resource.data.uid == request.auth.uid || request.auth.token.email == '${ADMIN_EMAIL}');\n      allow delete: if request.auth != null && request.auth.token.email == '${ADMIN_EMAIL}';\n    }\n  }\n}`;
+            const openTickets = supportTicketsList.filter(t => (t.status || 'open') !== 'resolved');
+
             workspace.innerHTML = `
-              <div class="space-y-4 md:space-y-6">
+              <div class="space-y-5 md:space-y-6">
+                <!-- Member Support Tickets Inbox -->
+                <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 border border-red-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Live Bug &amp; Issue Inbox</span>
+                      <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Member Support Tickets</h3>
+                      <p class="text-xs text-slate-500 mt-0.5">Issues submitted by club members with their active tab, device info, and status.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button id="refreshSupportTicketsBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
+                        Refresh Tickets
+                      </button>
+                      <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-red-50 border border-red-200 text-red-700">
+                        ${openTickets.length} Open / ${supportTicketsList.length} Total
+                      </span>
+                    </div>
+                  </div>
+
+                  ${supportTicketsError ? `
+                    <div class="rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900">
+                      <strong>Firestore Ticket Rule Needed:</strong> ${supportTicketsError}
+                    </div>
+                  ` : ''}
+
+                  ${supportTicketsList.length ? `
+                    <div class="space-y-3 max-h-[55vh] overflow-y-auto custom-scroll pr-1">
+                      ${supportTicketsList.map(t => {
+                        const status = t.status || 'open';
+                        const badgeCls = status === 'resolved'
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                          : status === 'in_progress'
+                            ? 'bg-amber-100 text-amber-800 border-amber-200'
+                            : 'bg-red-100 text-red-800 border-red-200';
+                        return `
+                          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5 text-xs">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                              <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                  <span class="font-extrabold text-sm text-slate-900">${t.subject || 'Support Issue'}</span>
+                                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${badgeCls}">
+                                    ${status === 'resolved' ? 'Resolved' : status === 'in_progress' ? 'In Progress' : 'Open'}
+                                  </span>
+                                  <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-600">
+                                    ${t.category || 'Bug'}
+                                  </span>
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">
+                                  From <strong>${t.name || 'Member'}</strong> (${t.email || '—'}) · Tab: <strong>${String(t.activeTab || 'profile').toUpperCase()}</strong> · ${t.device || 'Web'} · ${formatTicketTime(t.createdAt)}
+                                </div>
+                              </div>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                <select data-ticket-status="${t.id}" class="rounded-lg bg-white border border-slate-300 px-2 py-1 text-[11px] font-bold text-slate-800 cursor-pointer">
+                                  <option value="open" ${status === 'open' ? 'selected' : ''}>Open</option>
+                                  <option value="in_progress" ${status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                                  <option value="resolved" ${status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                                </select>
+                                <button type="button" data-delete-ticket="${t.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer">
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+
+                            <p class="text-slate-700 bg-white rounded-lg border border-slate-200 p-2.5 leading-relaxed">${t.message || ''}</p>
+
+                            <div class="flex flex-col sm:flex-row gap-2">
+                              <input type="text" data-ticket-reply-input="${t.id}" value="${String(t.adminReply || '').replace(/"/g, '&quot;')}" placeholder="Write a fix note or reply to the member..." class="flex-1 rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs text-slate-900" />
+                              <button type="button" data-save-ticket-reply="${t.id}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer shrink-0">
+                                Save Reply
+                              </button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : `
+                    <p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-4">
+                      No support tickets yet. When a member clicks <strong>Support</strong> in the header and submits an issue, it appears right here in real time.
+                    </p>
+                  `}
+                </section>
+
+                <!-- Signed-Up Google Members Directory -->
                 <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 border border-red-200">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -1884,10 +2112,26 @@
                       <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Signed-Up Google Members</h3>
                       <p class="text-xs text-slate-500 mt-0.5">Live directory of everyone who has signed in with Google.</p>
                     </div>
-                    <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-red-50 border border-red-200 text-red-700">
-                      ${clubMembersList.length} Total Member${clubMembersList.length === 1 ? '' : 's'}
-                    </span>
+                    <div class="flex items-center gap-2">
+                      <button id="refreshAdminMembersBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
+                        Refresh List
+                      </button>
+                      <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-red-50 border border-red-200 text-red-700">
+                        ${clubMembersList.length} Total Member${clubMembersList.length === 1 ? '' : 's'}
+                      </span>
+                    </div>
                   </div>
+
+                  ${adminDirectoryError ? `
+                    <div class="rounded-xl bg-amber-50 border border-amber-300 p-4 space-y-2.5 text-xs text-amber-950">
+                      <div class="font-extrabold text-amber-900">Firestore Security Rule Needed to Read Members &amp; Tickets</div>
+                      <p class="leading-relaxed">${adminDirectoryError}</p>
+                      <pre id="firestoreRulesCode" class="rounded-lg bg-slate-900 text-slate-100 p-3 overflow-x-auto text-[11px] leading-relaxed">${firestoreRulesSnippet}</pre>
+                      <button id="copyFirestoreRulesBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-900 text-white cursor-pointer">
+                        Copy Firestore Rules
+                      </button>
+                    </div>
+                  ` : ''}
 
                   ${clubMembersList.length ? `
                     <div class="space-y-2.5 max-h-[60vh] overflow-y-auto custom-scroll pr-1">
@@ -1906,12 +2150,53 @@
                     </div>
                   ` : `
                     <p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-4">
-                      No Google member check-ins recorded yet. Once users sign in with Google, their name, email, and sign-up date appear here automatically.
+                      No Google member check-ins loaded yet. Click <strong>Refresh List</strong> after publishing your Firestore Security Rules in Firebase Console.
                     </p>
                   `}
                 </section>
               </div>
             `;
+
+            document.getElementById('refreshSupportTicketsBtn')?.addEventListener('click', () => {
+              fetchSupportTicketsOnce(true);
+            });
+            document.getElementById('refreshAdminMembersBtn')?.addEventListener('click', () => {
+              fetchAdminMembersOnce(true);
+            });
+            document.getElementById('copyFirestoreRulesBtn')?.addEventListener('click', () => {
+              const rulesText = document.getElementById('firestoreRulesCode')?.textContent || firestoreRulesSnippet;
+              const ta = document.createElement('textarea');
+              ta.value = rulesText;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+              showToast('Copied Firestore Security Rules!');
+            });
+
+            workspace.querySelectorAll('[data-ticket-status]').forEach(sel => {
+              sel.addEventListener('change', () => {
+                const tid = sel.getAttribute('data-ticket-status');
+                updateSupportTicket(tid, { status: sel.value });
+              });
+            });
+
+            workspace.querySelectorAll('[data-save-ticket-reply]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const tid = btn.getAttribute('data-save-ticket-reply');
+                const inp = workspace.querySelector(`[data-ticket-reply-input="${tid}"]`);
+                const replyText = (inp?.value || '').trim();
+                updateSupportTicket(tid, { adminReply: replyText });
+              });
+            });
+
+            workspace.querySelectorAll('[data-delete-ticket]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const tid = btn.getAttribute('data-delete-ticket');
+                deleteSupportTicket(tid);
+              });
+            });
+
             return;
           }
         }
@@ -2202,48 +2487,119 @@
             const cleaned = String(rawText || '')
               .replace(/(\d)[,.](\d{3})/g, '$1$2')
               .replace(/[|]/g, '/')
-              .replace(/\b(\d{1,3})9\s*\//g, '$1 g /');
+              .replace(/\b(\d{1,3})9\s*\//g, '$1 g /')
+              .replace(/\b(\d{1,3})g\b/gi, '$1 g');
             const normalized = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean).join(' ');
+            const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
             let kcal = 0;
             let carbs = 0;
             let fat = 0;
             let protein = 0;
 
-            const calCard = normalized.match(/\b(\d{3,4})\s*(?:k?cal|ca[l1i])\s*\/\s*(\d{3,4})\b/i)
-              || normalized.match(/calories[\s\S]{0,40}?\b(\d{3,4})\s*(?:k?cal|ca[l1i])?\s*\/\s*(\d{3,4})\b/i);
-            if (calCard) {
-              kcal = Number(calCard[1]);
-            } else {
-              const calMatch = normalized.match(/\b(\d{3,4})\s*(?:k?cal|ca[l1i])\b/i);
-              if (calMatch) kcal = Number(calMatch[1]);
+            // 1) Calories: supports "1,850 / 2,299", "Calories 1,850", "1,850 kcal", or MFP "Goal - Food = Remaining" equations
+            const mfpEquation = normalized.match(/\b(\d{3,4})\s*[-–—]\s*(\d{3,4})\s*(?:\+\s*\d{1,4}\s*)?=\s*-?\d{1,4}\b/);
+            if (mfpEquation) {
+              kcal = Number(mfpEquation[2]);
             }
 
-            const tripleSlash = normalized.match(/\b(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\b/i);
+            if (!kcal) {
+              const calCard = normalized.match(/\b(\d{3,4})\s*(?:k?cal|ca[l1i])?\s*\/\s*(\d{3,4})\b/i)
+                || normalized.match(/calories[\s\S]{0,40}?\b(\d{3,4})\b/i);
+              if (calCard) {
+                kcal = Number(calCard[1]);
+              } else {
+                const calMatch = normalized.match(/\b(\d{3,4})\s*(?:k?cal|ca[l1i])\b/i);
+                if (calMatch) kcal = Number(calMatch[1]);
+              }
+            }
+
+            // 2) Triple ring format (e.g., "145 / 211g   52 / 75g   168 / 195g" or "145g  52g  168g")
+            const tripleSlash = normalized.match(/\b(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s*g?\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s*g?\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\b/i);
             if (tripleSlash) {
               carbs = Number(tripleSlash[1]);
               fat = Number(tripleSlash[2]);
               protein = Number(tripleSlash[3]);
             }
 
-            const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            for (const line of lines) {
+            // 3) Line-by-line & adjacent-line matching for MFP Nutrition Details & Macros screens
+            const extractFirstGrams = (text) => {
+              const slashMatch = text.match(/\b(\d{1,3})\s*g?\s*\/\s*\d{1,3}/i);
+              if (slashMatch) return Number(slashMatch[1]);
+              const gramMatch = text.match(/\b(\d{1,3})\s*g\b/i);
+              if (gramMatch) return Number(gramMatch[1]);
+              const numMatch = text.match(/\b(\d{1,3})\b/);
+              return numMatch ? Number(numMatch[1]) : 0;
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+              const line = lines[i];
               const lower = line.toLowerCase();
-              const nums = Array.from(line.matchAll(/\b(\d{1,3})\s*g?\b/gi)).map(m => Number(m[1]));
-              if (!nums.length) continue;
-              if (!carbs && /\b(carbs?|carbohydrates?)\b/.test(lower) && !/\b(fat|protein)\b/.test(lower)) {
-                carbs = nums[0];
+              const nextLine = lines[i + 1] || '';
+
+              if (!carbs && /\b(carbs?|carbohydrates?|total carbohydrate)\b/.test(lower) && !/\b(fat|protein)\b/.test(lower)) {
+                carbs = extractFirstGrams(line) || extractFirstGrams(nextLine);
               }
-              if (!fat && /\bfat\b/.test(lower) && !/\b(carbs?|protein)\b/.test(lower)) {
-                fat = nums[0];
+              if (!fat && /\b(total\s+)?fat\b/.test(lower) && !/\b(saturated|trans|poly|mono|carbs?|protein)\b/.test(lower)) {
+                fat = extractFirstGrams(line) || extractFirstGrams(nextLine);
               }
               if (!protein && /\bprotein\b/.test(lower) && !/\b(carbs?|fat)\b/.test(lower)) {
-                protein = nums[0];
+                protein = extractFirstGrams(line) || extractFirstGrams(nextLine);
               }
+              if (!kcal && /\b(calories|total calories|net calories)\b/.test(lower)) {
+                const calInline = line.match(/\b(\d{3,4})\b/) || nextLine.match(/\b(\d{3,4})\b/);
+                if (calInline) kcal = Number(calInline[1]);
+              }
+            }
+
+            // 4) Fallback: if macros were read without calories, calculate 4/4/9 calories automatically
+            if (!kcal && (carbs || fat || protein)) {
+              kcal = Math.round(carbs * 4 + protein * 4 + fat * 9);
             }
 
             return { kcal, carbs, fat, protein };
           };
+
+          const preprocessScreenshotForOcr = (dataUrl) => new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const scale = img.width < 1200 ? 2 : 1.5;
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                // Boost contrast and convert to high-contrast grayscale so dark-mode & light-mode MFP screenshots read cleanly
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const d = imgData.data;
+                let totalLum = 0;
+                for (let i = 0; i < d.length; i += 4) {
+                  totalLum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                }
+                const avgLum = totalLum / (d.length / 4);
+                const isDarkMode = avgLum < 115;
+
+                for (let i = 0; i < d.length; i += 4) {
+                  let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                  if (isDarkMode) lum = 255 - lum;
+                  const contrasted = Math.min(255, Math.max(0, (lum - 128) * 1.45 + 128));
+                  d[i] = contrasted;
+                  d[i + 1] = contrasted;
+                  d[i + 2] = contrasted;
+                }
+                ctx.putImageData(imgData, 0, 0);
+                resolve(canvas.toDataURL('image/png'));
+              } catch {
+                resolve(dataUrl);
+              }
+            };
+            img.onerror = () => resolve(dataUrl);
+            img.src = dataUrl;
+          });
 
           document.getElementById('nutScreenshotInput')?.addEventListener('change', async (e) => {
             const file = e.target.files?.[0];
@@ -2252,32 +2608,37 @@
             const prevWrap = document.getElementById('nutScreenshotPreview');
             const prevImg = document.getElementById('nutScreenshotImg');
 
-            const reader = new FileReader();
-            reader.onload = () => {
-              const dataUrl = String(reader.result || '');
+            const dataUrl = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result || ''));
+              reader.onerror = () => resolve('');
+              reader.readAsDataURL(file);
+            });
+
+            if (dataUrl) {
               state.nutrition = { ...(state.nutrition || {}), screenshot: dataUrl };
               if (prevImg) prevImg.src = dataUrl;
               prevWrap?.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
+            }
 
             if (statusEl) {
-              statusEl.textContent = 'Scanning MyFitnessPal screenshot...';
+              statusEl.textContent = 'Enhancing & scanning MyFitnessPal screenshot...';
               statusEl.classList.remove('hidden');
             }
 
             try {
-              if (window.Tesseract) {
-                const res = await window.Tesseract.recognize(file, 'eng');
+              if (window.Tesseract && dataUrl) {
+                const enhancedImage = await preprocessScreenshotForOcr(dataUrl);
+                const res = await window.Tesseract.recognize(enhancedImage, 'eng');
                 const parsed = parseOcrMacros(res?.data?.text || '');
-                if (parsed.kcal) document.getElementById('nutKcalInput').value = parsed.kcal;
-                if (parsed.carbs) document.getElementById('nutCarbsInput').value = parsed.carbs;
-                if (parsed.fat) document.getElementById('nutFatInput').value = parsed.fat;
-                if (parsed.protein) document.getElementById('nutProteinInput').value = parsed.protein;
+                if (parsed.kcal > 0) document.getElementById('nutKcalInput').value = parsed.kcal;
+                if (parsed.carbs > 0) document.getElementById('nutCarbsInput').value = parsed.carbs;
+                if (parsed.fat > 0) document.getElementById('nutFatInput').value = parsed.fat;
+                if (parsed.protein > 0) document.getElementById('nutProteinInput').value = parsed.protein;
                 if (statusEl) {
                   statusEl.textContent = (parsed.kcal || parsed.protein || parsed.carbs || parsed.fat)
                     ? `Detected ${parsed.kcal || 0} kcal · ${parsed.carbs || 0}g C · ${parsed.fat || 0}g F · ${parsed.protein || 0}g P — verify and click Save Daily Macros.`
-                    : 'Screenshot attached — enter or verify your macros above.';
+                    : 'Could not auto-read numbers from this crop — please enter your macros above.';
                 }
               }
             } catch {
@@ -2918,10 +3279,14 @@
               target.weight = target.setWeights.find(w => String(w).trim() !== '') || '';
             }
           };
-          inp.addEventListener('input', syncWeight);
+          inp.addEventListener('focus', () => inp.select());
+          inp.addEventListener('input', () => {
+            syncWeight();
+            scheduleDebouncedSave();
+          });
           inp.addEventListener('change', () => {
             syncWeight();
-            saveState();
+            scheduleDebouncedSave();
           });
         });
 
@@ -2939,10 +3304,14 @@
               target.setReps[setIdx] = inp.value.trim();
             }
           };
-          inp.addEventListener('input', syncReps);
+          inp.addEventListener('focus', () => inp.select());
+          inp.addEventListener('input', () => {
+            syncReps();
+            scheduleDebouncedSave();
+          });
           inp.addEventListener('change', () => {
             syncReps();
-            saveState();
+            scheduleDebouncedSave();
           });
         });
 
@@ -2960,7 +3329,7 @@
               target.setFeels[setIdx] = Number(sel.value) || 3;
               const activeFeels = target.setFeels.slice(0, total).map(v => Number(v || 4));
               target.feel = Math.round(activeFeels.reduce((s, v) => s + v, 0) / activeFeels.length);
-              saveState();
+              scheduleDebouncedSave();
             }
           });
         });
@@ -2971,7 +3340,7 @@
             const target = lifts.find(l => l.id === id);
             if (target) {
               target.feel = Number(sel.value) || 3;
-              saveState();
+              scheduleDebouncedSave();
             }
           });
         });
@@ -3083,7 +3452,16 @@
         }
       }
 
+      let debouncedSaveTimer = null;
+      function scheduleDebouncedSave() {
+        clearTimeout(debouncedSaveTimer);
+        debouncedSaveTimer = setTimeout(() => {
+          saveState();
+        }, 700);
+      }
+
       function saveState() {
+        clearTimeout(debouncedSaveTimer);
         if (isApplyingRemoteSnapshot) return;
         const fb = window.__HERN_FIREBASE__;
         const user = (fb && fb.auth && fb.auth.currentUser) || currentFirebaseUser;
@@ -3107,20 +3485,43 @@
           const memberDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'members', user.uid);
           const nowMs = Date.now();
           const nowDateStr = new Date(nowMs).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-          const existingSnap = await fb.getDoc(memberDocRef);
-          const existingData = existingSnap.exists() ? (existingSnap.data() || {}) : {};
 
           await fb.setDoc(memberDocRef, {
             uid: user.uid,
             name: user.displayName || state.memberName || (user.email || '').split('@')[0] || 'Member',
             email: (user.email || state.memberEmail || '').trim(),
-            createdAt: existingData.createdAt || nowMs,
-            signedUpLabel: existingData.signedUpLabel || nowDateStr,
             lastActiveAt: nowMs,
             lastActiveLabel: nowDateStr
           }, { merge: true });
         } catch (err) {
           console.warn('Member directory check-in skipped:', err);
+        }
+      }
+
+      async function fetchAdminMembersOnce(notify) {
+        const fb = window.__HERN_FIREBASE__;
+        const user = (fb && fb.auth && fb.auth.currentUser) || currentFirebaseUser;
+        if (!fb || !user || !isAdminUser()) return;
+        try {
+          const membersColRef = fb.collection(fb.db, 'artifacts', fb.appId, 'public', 'data', 'members');
+          const querySnap = await fb.getDocs(membersColRef);
+          const rows = [];
+          querySnap.forEach(docSnap => {
+            const d = docSnap.data() || {};
+            rows.push({
+              ...d,
+              signedUpLabel: d.signedUpLabel || d.lastActiveLabel || '—'
+            });
+          });
+          rows.sort((a, b) => Number(b.lastActiveAt || b.createdAt || 0) - Number(a.lastActiveAt || a.createdAt || 0));
+          clubMembersList = rows;
+          adminDirectoryError = '';
+          if (state.activeDay === 'admin') renderDayWorkspace();
+          if (notify) showToast(`Loaded ${rows.length} member${rows.length === 1 ? '' : 's'}.`);
+        } catch (err) {
+          console.warn('Admin members fetch error:', err);
+          adminDirectoryError = 'Firebase blocked reading the members collection (' + (err && err.code ? err.code : 'permission-denied') + '). Publish the Firestore Security Rules below in Firebase Console → Firestore Database → Rules.';
+          if (state.activeDay === 'admin') renderDayWorkspace();
         }
       }
 
@@ -3131,27 +3532,179 @@
           unsubscribeMembersDirectory = null;
         }
         clubMembersList = [];
-        const userEmail = String(user?.email || state.memberEmail || '').trim().toLowerCase();
-        if (!fb || !user || userEmail !== ADMIN_EMAIL) return;
+        adminDirectoryError = '';
+        if (!fb || !user || !isAdminUser()) return;
 
+        fetchAdminMembersOnce(false);
         const membersColRef = fb.collection(fb.db, 'artifacts', fb.appId, 'public', 'data', 'members');
         unsubscribeMembersDirectory = fb.onSnapshot(
           membersColRef,
           function (querySnap) {
             const rows = [];
             querySnap.forEach(docSnap => {
-              rows.push(docSnap.data() || {});
+              const d = docSnap.data() || {};
+              rows.push({
+                ...d,
+                signedUpLabel: d.signedUpLabel || d.lastActiveLabel || '—'
+              });
             });
-            rows.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+            rows.sort((a, b) => Number(b.lastActiveAt || b.createdAt || 0) - Number(a.lastActiveAt || a.createdAt || 0));
             clubMembersList = rows;
+            adminDirectoryError = '';
             if (state.activeDay === 'admin') {
               renderDayWorkspace();
             }
           },
           function (err) {
             console.warn('Admin member directory listener blocked by rules:', err);
+            adminDirectoryError = 'Firebase blocked reading the members collection (' + (err && err.code ? err.code : 'permission-denied') + '). Publish the Firestore Security Rules below in Firebase Console → Firestore Database → Rules.';
+            if (state.activeDay === 'admin') renderDayWorkspace();
           }
         );
+      }
+
+      async function fetchSupportTicketsOnce(notify) {
+        const fb = window.__HERN_FIREBASE__;
+        const user = (fb && fb.auth && fb.auth.currentUser) || currentFirebaseUser;
+        if (!fb || !user) return;
+        try {
+          const ticketsColRef = fb.collection(fb.db, 'artifacts', fb.appId, 'public', 'data', 'tickets');
+          const querySnap = await fb.getDocs(ticketsColRef);
+          const rows = [];
+          querySnap.forEach(docSnap => {
+            rows.push(Object.assign({ id: docSnap.id }, docSnap.data() || {}));
+          });
+          rows.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+          supportTicketsList = rows;
+          supportTicketsError = '';
+          renderDashboardOverview();
+          renderMyTicketsList();
+          if (state.activeDay === 'admin') renderDayWorkspace();
+          if (notify) showToast(`Refreshed ${rows.length} ticket${rows.length === 1 ? '' : 's'}.`);
+        } catch (err) {
+          console.warn('Support tickets fetch error:', err);
+          supportTicketsError = 'Firestore blocked reading tickets (' + (err && err.code ? err.code : 'permission-denied') + '). Add the /tickets rule in Firebase Console.';
+          if (state.activeDay === 'admin') renderDayWorkspace();
+        }
+      }
+
+      function attachSupportTicketsListener(user) {
+        const fb = window.__HERN_FIREBASE__;
+        if (unsubscribeSupportTickets) {
+          unsubscribeSupportTickets();
+          unsubscribeSupportTickets = null;
+        }
+        supportTicketsList = [];
+        supportTicketsError = '';
+        if (!fb || !user) return;
+
+        const ticketsColRef = fb.collection(fb.db, 'artifacts', fb.appId, 'public', 'data', 'tickets');
+        unsubscribeSupportTickets = fb.onSnapshot(
+          ticketsColRef,
+          function (querySnap) {
+            const rows = [];
+            querySnap.forEach(docSnap => {
+              rows.push(Object.assign({ id: docSnap.id }, docSnap.data() || {}));
+            });
+            rows.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+            supportTicketsList = rows;
+            supportTicketsError = '';
+            renderDashboardOverview();
+            renderMyTicketsList();
+            if (state.activeDay === 'admin') renderDayWorkspace();
+          },
+          function (err) {
+            console.warn('Support tickets listener warning:', err);
+            supportTicketsError = 'Firestore blocked reading tickets (' + (err && err.code ? err.code : 'permission-denied') + '). Publish the updated Firestore rules.';
+            if (state.activeDay === 'admin') renderDayWorkspace();
+          }
+        );
+      }
+
+      async function submitSupportTicket(category, subject, message) {
+        const fb = window.__HERN_FIREBASE__;
+        const user = (fb && fb.auth && fb.auth.currentUser) || currentFirebaseUser;
+        const nowMs = Date.now();
+        const ticketId = `tkt-${nowMs}-${Math.random().toString(36).slice(2, 7)}`;
+        const isMobile = window.innerWidth < 768;
+        const ticketData = {
+          id: ticketId,
+          uid: user?.uid || 'preview-user',
+          name: state.memberName || user?.displayName || 'Member',
+          email: state.memberEmail || user?.email || 'member@club.local',
+          category: category || 'Bug / Glitch',
+          subject: subject,
+          message: message,
+          activeTab: state.activeDay || 'profile',
+          device: isMobile ? `Mobile (${window.innerWidth}px)` : `Desktop (${window.innerWidth}px)`,
+          status: 'open',
+          adminReply: '',
+          createdAt: nowMs
+        };
+
+        supportTicketsList = [ticketData, ...supportTicketsList];
+        renderDashboardOverview();
+        renderMyTicketsList();
+        if (state.activeDay === 'admin') renderDayWorkspace();
+
+        if (fb && user && fb.setDoc) {
+          try {
+            const ticketDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'tickets', ticketId);
+            await fb.setDoc(ticketDocRef, ticketData);
+            showToast('Support ticket sent!');
+          } catch (err) {
+            console.error('Support ticket Firestore save error:', err);
+            showToast('Saved locally — publish Firestore /tickets rule to sync.');
+          }
+        } else {
+          showToast('Support ticket logged in Preview Mode!');
+        }
+      }
+
+      async function updateSupportTicket(ticketId, updates) {
+        if (!ticketId || !isAdminUser()) return;
+        supportTicketsList = supportTicketsList.map(t => t.id === ticketId ? Object.assign({}, t, updates) : t);
+        renderDashboardOverview();
+        renderMyTicketsList();
+        if (state.activeDay === 'admin') renderDayWorkspace();
+
+        const fb = window.__HERN_FIREBASE__;
+        const user = (fb && fb.auth && fb.auth.currentUser) || currentFirebaseUser;
+        if (fb && user && fb.updateDoc) {
+          try {
+            const ticketDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'tickets', ticketId);
+            await fb.updateDoc(ticketDocRef, updates);
+            showToast('Ticket updated.');
+          } catch (err) {
+            console.error('Ticket update error:', err);
+            showToast('Could not sync ticket update to Firestore.');
+          }
+        } else {
+          showToast('Ticket updated.');
+        }
+      }
+
+      async function deleteSupportTicket(ticketId) {
+        if (!ticketId || !isAdminUser()) return;
+        supportTicketsList = supportTicketsList.filter(t => t.id !== ticketId);
+        renderDashboardOverview();
+        renderMyTicketsList();
+        if (state.activeDay === 'admin') renderDayWorkspace();
+
+        const fb = window.__HERN_FIREBASE__;
+        const user = (fb && fb.auth && fb.auth.currentUser) || currentFirebaseUser;
+        if (fb && user && fb.deleteDoc) {
+          try {
+            const ticketDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'tickets', ticketId);
+            await fb.deleteDoc(ticketDocRef);
+            showToast('Ticket deleted.');
+          } catch (err) {
+            console.error('Ticket delete error:', err);
+            showToast('Could not delete ticket from Firestore.');
+          }
+        } else {
+          showToast('Ticket deleted.');
+        }
       }
 
       function attachFirestoreRealtimeSync(user) {
@@ -3164,12 +3717,14 @@
 
         recordMemberCheckIn(user);
         attachAdminMembersDirectoryListener(user);
+        attachSupportTicketsListener(user);
 
         const userDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'users', user.uid, 'profileData', 'state');
         unsubscribeFirestore = fb.onSnapshot(
           userDocRef,
           function (snap) {
             if (snap.exists()) {
+              if (snap.metadata && snap.metadata.hasPendingWrites) return;
               const remoteData = snap.data() || {};
               isApplyingRemoteSnapshot = true;
               const preservedTab = state.activeDay || 'profile';
@@ -3185,7 +3740,13 @@
                   selectedTrainDay: preservedTrainDay
                 }
               );
-              renderAll();
+              const activeEl = document.activeElement;
+              const isEditingWorkoutInput = activeEl &&
+                document.getElementById('dayWorkspace')?.contains(activeEl) &&
+                /^(INPUT|SELECT|TEXTAREA)$/.test(activeEl.tagName);
+              if (!isEditingWorkoutInput) {
+                renderAll();
+              }
               isApplyingRemoteSnapshot = false;
             } else {
               saveState();
@@ -3313,7 +3874,14 @@
           unsubscribeMembersDirectory();
           unsubscribeMembersDirectory = null;
         }
+        if (unsubscribeSupportTickets) {
+          unsubscribeSupportTickets();
+          unsubscribeSupportTickets = null;
+        }
         clubMembersList = [];
+        adminDirectoryError = '';
+        supportTicketsList = [];
+        supportTicketsError = '';
         const fb = window.__HERN_FIREBASE__;
         if (fb && fb.auth) {
           try {
@@ -3368,6 +3936,31 @@
       }
       document.getElementById('headerAdminBtn')?.addEventListener('click', openAdminTab);
       document.getElementById('mobileHeaderAdminBtn')?.addEventListener('click', openAdminTab);
+
+      function openSupportModal() {
+        if (!isSignedIn) {
+          openGoogleSignInModal();
+          showToast('Please sign in first to submit a support ticket.');
+          return;
+        }
+        renderMyTicketsList();
+        document.getElementById('supportTicketModal')?.classList.remove('hidden');
+      }
+      document.getElementById('headerSupportBtn')?.addEventListener('click', openSupportModal);
+      document.getElementById('mobileHeaderSupportBtn')?.addEventListener('click', openSupportModal);
+      document.getElementById('closeSupportModalBtn')?.addEventListener('click', () => {
+        document.getElementById('supportTicketModal')?.classList.add('hidden');
+      });
+      document.getElementById('supportTicketForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cat = document.getElementById('ticketCategorySelect')?.value || 'Bug / Glitch';
+        const subj = (document.getElementById('ticketSubjectInput')?.value || '').trim();
+        const msg = (document.getElementById('ticketMessageInput')?.value || '').trim();
+        if (!subj || !msg) return;
+        await submitSupportTicket(cat, subj, msg);
+        document.getElementById('ticketSubjectInput').value = '';
+        document.getElementById('ticketMessageInput').value = '';
+      });
 
       document.getElementById('headerAuthBtn')?.addEventListener('click', () => {
         if (isSignedIn) {
