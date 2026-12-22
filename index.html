@@ -103,6 +103,9 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="mobileHeaderAdminBtn" type="button" class="hidden px-2.5 py-1.5 rounded-full text-xs font-extrabold bg-red-600 text-white shadow-sm cursor-pointer">
+          Admin
+        </button>
         <button id="mobileHeaderProfileBtn" type="button" title="Profile & Goals" class="hidden w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -162,6 +165,9 @@
       <div class="relative z-10 flex flex-wrap items-center gap-2.5">
         <button id="headerProfileBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white/95 hover:bg-white border border-slate-300 text-slate-900 shadow-sm transition cursor-pointer">
           Profile &amp; Goals
+        </button>
+        <button id="headerAdminBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-red-600 hover:bg-red-700 border border-red-400 text-white shadow-sm transition cursor-pointer">
+          Admin
         </button>
         <button id="headerAuthBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white/95 hover:bg-white border border-red-300 text-red-700 shadow-sm transition cursor-pointer flex items-center gap-1.5">
           <span id="cloudSyncDot" class="inline-block w-2 h-2 rounded-full bg-slate-400"></span>
@@ -690,7 +696,8 @@
         profile: "./image_2643db.png?v=2643db",
         train: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1400&q=80",
         nutrition: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1400&q=80",
-        progress: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80"
+        progress: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80",
+        admin: "./image_2643db.png?v=2643db"
       };
 
       const DAY_PHOTOS = {
@@ -1417,14 +1424,18 @@
           mobileFloatingTimer.classList.toggle('hidden', tab !== 'train');
         }
         if (mobileTitle) {
-          mobileTitle.textContent = tab === 'profile'
-            ? (isSignedIn ? `Hello, ${state.memberName || 'Member'}` : 'Hernandez Workout')
-            : tab === 'progress'
-              ? 'Goal & History Progress'
-              : 'Hernandez Workout';
+          mobileTitle.textContent = tab === 'admin'
+            ? 'Club Admin Directory'
+            : tab === 'profile'
+              ? (isSignedIn ? `Hello, ${state.memberName || 'Member'}` : 'Hernandez Workout')
+              : tab === 'progress'
+                ? 'Goal & History Progress'
+                : 'Hernandez Workout';
         }
         if (mobileSub) {
-          if (tab === 'train') {
+          if (tab === 'admin') {
+            mobileSub.textContent = `Private to ${ADMIN_EMAIL}`;
+          } else if (tab === 'train') {
             const dObj = DAYS.find(d => d.key === (state.selectedTrainDay || 'mon')) || DAYS[0];
             mobileSub.textContent = `${dObj.label} · ${dObj.focus}`;
           } else if (tab === 'nutrition') {
@@ -1438,10 +1449,12 @@
           }
         }
         if (label) {
-          label.textContent = tab === 'train' ? 'Train' : tab === 'nutrition' ? 'Nutrition' : tab === 'progress' ? 'Progress' : 'Profile';
+          label.textContent = tab === 'admin' ? 'Admin' : tab === 'train' ? 'Train' : tab === 'nutrition' ? 'Nutrition' : tab === 'progress' ? 'Progress' : 'Profile';
         }
         if (sub) {
-          if (tab === 'train') {
+          if (tab === 'admin') {
+            sub.textContent = 'View all signed-up Google members, emails, and join dates.';
+          } else if (tab === 'train') {
             sub.textContent = 'Controlled reps, smart rest intervals, and progressive overload.';
           } else if (tab === 'nutrition') {
             sub.textContent = 'Scan MyFitnessPal summaries, track protein pacing, and stay locked on your target.';
@@ -1469,11 +1482,26 @@
         const authBtn = document.getElementById('dashboardAuthActionBtn');
         const headerAuthBtn = document.getElementById('headerAuthBtn');
         const headerProfileBtn = document.getElementById('headerProfileBtn');
+        const headerAdminBtn = document.getElementById('headerAdminBtn');
         const mobileAuthBtn = document.getElementById('mobileHeaderAuthBtn');
         const mobileProfileBtn = document.getElementById('mobileHeaderProfileBtn');
+        const mobileAdminBtn = document.getElementById('mobileHeaderAdminBtn');
+        const adminAllowed = isAdminUser();
 
         if (headerProfileBtn) headerProfileBtn.classList.toggle('hidden', !isSignedIn);
         if (mobileProfileBtn) mobileProfileBtn.classList.toggle('hidden', !isSignedIn);
+        if (headerAdminBtn) {
+          headerAdminBtn.classList.toggle('hidden', !adminAllowed);
+          headerAdminBtn.className = state.activeDay === 'admin'
+            ? 'px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-slate-950 border border-red-400 text-white shadow-sm transition cursor-pointer'
+            : 'px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-red-600 hover:bg-red-700 border border-red-400 text-white shadow-sm transition cursor-pointer';
+        }
+        if (mobileAdminBtn) {
+          mobileAdminBtn.classList.toggle('hidden', !adminAllowed);
+          mobileAdminBtn.className = state.activeDay === 'admin'
+            ? 'px-2.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-950 border border-red-400 text-white shadow-sm cursor-pointer'
+            : 'px-2.5 py-1.5 rounded-full text-xs font-extrabold bg-red-600 text-white shadow-sm cursor-pointer';
+        }
 
         if (greeting) {
           greeting.textContent = isSignedIn && state.memberName
@@ -1492,7 +1520,8 @@
           const isNutritionTab = state.activeDay === 'nutrition';
           const isProgressTab = state.activeDay === 'progress';
           const isTrainTab = state.activeDay === 'train';
-          const hideSummaryCards = isNutritionTab || isProgressTab;
+          const isAdminTab = state.activeDay === 'admin';
+          const hideSummaryCards = isNutritionTab || isProgressTab || isAdminTab;
           cards.classList.toggle('hidden', hideSummaryCards);
           if (!hideSummaryCards) {
             cards.className = isTrainTab
@@ -1741,10 +1770,10 @@
           });
         }
 
-        state.activeDay = 'train';
+        state.activeDay = 'profile';
         document.querySelectorAll('[data-quick-tab]').forEach(b => {
           if (b.hasAttribute('data-mobile-tab')) return;
-          const active = b.getAttribute('data-quick-tab') === 'train';
+          const active = b.getAttribute('data-quick-tab') === 'profile';
           b.className = `${active ? 'tab-pill-active' : 'tab-pill-idle'} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer`;
         });
 
@@ -1835,6 +1864,58 @@
         const restPanel = document.getElementById('restTimerPanel');
         if (!workspace) return;
 
+        // Dedicated Admin tab (Private to alexhernandez03@gmail.com)
+        if (state.activeDay === 'admin') {
+          if (!isAdminUser()) {
+            state.activeDay = 'profile';
+          } else {
+            restPanel?.classList.add('hidden');
+            restPanel?.classList.remove('md:flex');
+            sidebar?.classList.add('hidden');
+            mainCol?.classList.remove('lg:col-span-8');
+            mainCol?.classList.add('lg:col-span-12');
+
+            workspace.innerHTML = `
+              <div class="space-y-4 md:space-y-6">
+                <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 border border-red-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Admin Directory · Private to ${ADMIN_EMAIL}</span>
+                      <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Signed-Up Google Members</h3>
+                      <p class="text-xs text-slate-500 mt-0.5">Live directory of everyone who has signed in with Google.</p>
+                    </div>
+                    <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-red-50 border border-red-200 text-red-700">
+                      ${clubMembersList.length} Total Member${clubMembersList.length === 1 ? '' : 's'}
+                    </span>
+                  </div>
+
+                  ${clubMembersList.length ? `
+                    <div class="space-y-2.5 max-h-[60vh] overflow-y-auto custom-scroll pr-1">
+                      ${clubMembersList.map((m, idx) => `
+                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs">
+                          <div class="min-w-0">
+                            <div class="font-extrabold text-slate-900 truncate">${idx + 1}. ${m.name || 'Member'}</div>
+                            <div class="text-[11px] text-slate-500 truncate">${m.email || '—'}</div>
+                          </div>
+                          <div class="text-right text-[11px] text-slate-600 shrink-0">
+                            <div>Signed Up: <strong class="text-slate-900">${m.signedUpLabel || '—'}</strong></div>
+                            <div>Last Active: <strong>${m.lastActiveLabel || '—'}</strong></div>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-4">
+                      No Google member check-ins recorded yet. Once users sign in with Google, their name, email, and sign-up date appear here automatically.
+                    </p>
+                  `}
+                </section>
+              </div>
+            `;
+            return;
+          }
+        }
+
         // Dedicated Profile tab
         if (state.activeDay === 'profile') {
           restPanel?.classList.add('hidden');
@@ -1849,7 +1930,6 @@
           const actLabels = REGULAR_ACTIVITY_OPTIONS
             .filter(item => (state.profile?.regularActivities || []).includes(item.key))
             .map(item => item.label);
-          const showAdminDirectory = isAdminUser();
 
           workspace.innerHTML = `
             <div class="space-y-4 md:space-y-6">
@@ -1890,41 +1970,6 @@
                       ${actLabels.map(lbl => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">${lbl}</span>`).join('')}
                     </div>
                   ` : ''}
-                </section>
-              ` : ''}
-
-              ${showAdminDirectory ? `
-                <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5 border border-red-200">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Admin Directory · Private to ${ADMIN_EMAIL}</span>
-                      <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Signed-Up Google Members</h3>
-                    </div>
-                    <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-red-50 border border-red-200 text-red-700">
-                      ${clubMembersList.length} Total Member${clubMembersList.length === 1 ? '' : 's'}
-                    </span>
-                  </div>
-
-                  ${clubMembersList.length ? `
-                    <div class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1">
-                      ${clubMembersList.map(m => `
-                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs">
-                          <div class="min-w-0">
-                            <div class="font-extrabold text-slate-900 truncate">${m.name || 'Member'}</div>
-                            <div class="text-[11px] text-slate-500 truncate">${m.email || '—'}</div>
-                          </div>
-                          <div class="text-right text-[11px] text-slate-600 shrink-0">
-                            <div>Signed Up: <strong class="text-slate-900">${m.signedUpLabel || '—'}</strong></div>
-                            <div>Last Active: <strong>${m.lastActiveLabel || '—'}</strong></div>
-                          </div>
-                        </div>
-                      `).join('')}
-                    </div>
-                  ` : `
-                    <p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-3.5">
-                      No Google member check-ins recorded yet. Once users sign in with Google, their name, email, and sign-up date appear here automatically.
-                    </p>
-                  `}
                 </section>
               ` : ''}
 
@@ -2665,15 +2710,22 @@
             <section class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-200 pb-3.5">
                 <div class="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                  ${DAYS.map(d => `
-                    <button type="button" data-train-day="${d.key}" class="px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center cursor-pointer ${
-                      d.key === selectedKey
-                        ? 'bg-red-600 text-white border border-red-500 shadow-sm'
-                        : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700'
-                    }">
-                      ${d.label}
+                  ${DAYS.map(d => {
+                    const isCompleted = Boolean(state.days?.[d.key]?.completed);
+                    const isSelected = d.key === selectedKey;
+                    const btnClasses = isCompleted
+                      ? (isSelected
+                          ? 'bg-emerald-600 text-white border border-emerald-700 ring-2 ring-emerald-300 shadow-sm'
+                          : 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600 shadow-sm')
+                      : (isSelected
+                          ? 'bg-red-600 text-white border border-red-500 shadow-sm'
+                          : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700');
+                    return `
+                    <button type="button" data-train-day="${d.key}" class="px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center cursor-pointer ${btnClasses}">
+                      ${d.label}${isCompleted ? ' ✓' : ''}
                     </button>
-                  `).join('')}
+                  `;
+                  }).join('')}
                 </div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   ${currentDayObj.focus}
@@ -2727,17 +2779,17 @@
                         <select data-feel-lift="${lift.id}" data-feel-set="${sIdx}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-1 sm:px-1.5 py-1.5 text-slate-900 font-semibold">
                           ${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${curFeelVal === n ? 'selected' : ''}>Feel ${n}</option>`).join('')}
                         </select>
-                        <button type="button" data-toggle-set-lift="${lift.id}" data-toggle-set-idx="${sIdx}" title="Toggle Set ${sIdx + 1} complete" class="sm:hidden px-2 py-1.5 rounded-lg font-extrabold cursor-pointer shrink-0 ${
+                        <button type="button" data-toggle-set-lift="${lift.id}" data-toggle-set-idx="${sIdx}" title="Toggle Set ${sIdx + 1} complete" class="sm:hidden px-2 py-1.5 rounded-lg text-[10px] font-extrabold cursor-pointer shrink-0 ${
                           isSetDone ? 'bg-red-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-600'
                         }">
-                          ✓
+                          ${isSetDone ? 'Completed' : '✓'}
                         </button>
                       </div>
                       <div class="hidden sm:flex sm:col-span-2 items-center justify-end gap-1.5">
-                        <button type="button" data-toggle-set-lift="${lift.id}" data-toggle-set-idx="${sIdx}" title="Toggle Set ${sIdx + 1} complete" class="px-2.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${
+                        <button type="button" data-toggle-set-lift="${lift.id}" data-toggle-set-idx="${sIdx}" title="Toggle Set ${sIdx + 1} complete" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer whitespace-nowrap ${
                           isSetDone ? 'bg-red-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-700 hover:text-slate-900'
                         }">
-                          ✓
+                          ${isSetDone ? '✓ Completed' : '✓'}
                         </button>
                       </div>
                     </div>
@@ -2928,7 +2980,8 @@
           btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-toggle-set-lift');
             const setIdx = Number(btn.getAttribute('data-toggle-set-idx'));
-            const target = lifts.find(l => l.id === id);
+            const liftIdx = lifts.findIndex(l => l.id === id);
+            const target = liftIdx >= 0 ? lifts[liftIdx] : null;
             if (target && !Number.isNaN(setIdx)) {
               const total = Math.max(1, Number(target.sets || 3));
               if (!Array.isArray(target.completedSets)) {
@@ -2937,10 +2990,33 @@
               while (target.completedSets.length < total) {
                 target.completedSets.push(false);
               }
-              target.completedSets[setIdx] = !target.completedSets[setIdx];
+              const wasDone = Boolean(target.completedSets[setIdx]);
+              target.completedSets[setIdx] = !wasDone;
               target.done = target.completedSets.slice(0, total).every(Boolean);
+
+              const justCompleted = !wasDone;
+              let nextRestRec = null;
+              if (justCompleted) {
+                if (!target.done) {
+                  nextRestRec = getRecommendedRestForLift(target);
+                } else {
+                  const nextLift = lifts.slice(liftIdx + 1).find(l => !l.done) || lifts.find(l => !l.done);
+                  nextRestRec = getRecommendedRestForLift(nextLift || target);
+                }
+              }
+
               saveState();
               renderDayWorkspace();
+
+              if (justCompleted && nextRestRec) {
+                warningPlayedForRun = false;
+                timerSeconds = nextRestRec.seconds;
+                timerLabelText = `Next Step: ${nextRestRec.label}`;
+                renderTimer();
+                const toggleBtn = document.getElementById('timerToggleBtn');
+                startCountdownInterval(toggleBtn);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
             }
           });
         });
@@ -2960,10 +3036,13 @@
         });
 
         document.getElementById('submitDayWorkoutBtn')?.addEventListener('click', () => {
+          if (state.days?.[selectedKey]) {
+            state.days[selectedKey].completed = true;
+          }
           const evalResult = evaluateAndAdjustFollowingDays(selectedKey);
           saveState();
           renderDayWorkspace();
-          showToast(`${evalResult.dayLabel} evaluated: ${evalResult.adjustmentNote}`);
+          showToast(`${evalResult.dayLabel} completed & evaluated: ${evalResult.adjustmentNote}`);
         });
 
         document.getElementById('addExerciseForm')?.addEventListener('submit', (e) => {
@@ -3065,7 +3144,7 @@
             });
             rows.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
             clubMembersList = rows;
-            if (state.activeDay === 'profile') {
+            if (state.activeDay === 'admin') {
               renderDayWorkspace();
             }
           },
@@ -3277,6 +3356,18 @@
       document.getElementById('headerProfileBtn')?.addEventListener('click', openOnboardingModal);
       document.getElementById('mobileHeaderProfileBtn')?.addEventListener('click', openOnboardingModal);
       document.getElementById('editRegularActivitiesBtn')?.addEventListener('click', openOnboardingModal);
+
+      function openAdminTab() {
+        if (!isAdminUser()) return;
+        state.activeDay = 'admin';
+        document.querySelectorAll('[data-quick-tab]').forEach(b => {
+          if (b.hasAttribute('data-mobile-tab')) return;
+          b.className = 'tab-pill-idle px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold hover:bg-slate-50 cursor-pointer';
+        });
+        renderAll();
+      }
+      document.getElementById('headerAdminBtn')?.addEventListener('click', openAdminTab);
+      document.getElementById('mobileHeaderAdminBtn')?.addEventListener('click', openAdminTab);
 
       document.getElementById('headerAuthBtn')?.addEventListener('click', () => {
         if (isSignedIn) {
