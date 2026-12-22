@@ -2461,9 +2461,14 @@
                       <div id="nutOcrStatus" class="hidden text-[11px] font-semibold text-red-600"></div>
                       <div id="nutScreenshotPreview" class="${state.nutrition?.screenshot ? '' : 'hidden'} space-y-2">
                         <img id="nutScreenshotImg" src="${state.nutrition?.screenshot || ''}" alt="MyFitnessPal screenshot preview" class="w-full max-h-48 object-contain rounded-lg border border-slate-200 bg-white" />
-                        <button id="removeNutScreenshotBtn" type="button" class="text-xs text-red-600 hover:text-red-700 underline cursor-pointer">
-                          Remove Screenshot
-                        </button>
+                        <div class="flex flex-wrap items-center gap-3">
+                          <button id="rescanNutScreenshotBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
+                            Rescan Screenshot
+                          </button>
+                          <button id="removeNutScreenshotBtn" type="button" class="text-xs text-red-600 hover:text-red-700 underline cursor-pointer">
+                            Remove Screenshot
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -2487,7 +2492,7 @@
             const cleaned = String(rawText || '')
               .replace(/(\d)[,.](\d{3})/g, '$1$2')
               .replace(/[|]/g, '/')
-              .replace(/\b(\d{1,3})9\s*\//g, '$1 g /')
+              .replace(/\b(\d{1,3})9\s*(?=\/|$|\s+(?:carbs?|fat|protein))/gi, '$1 g ')
               .replace(/\b(\d{1,3})g\b/gi, '$1 g');
             const normalized = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean).join(' ');
             const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -2497,10 +2502,17 @@
             let fat = 0;
             let protein = 0;
 
-            // 1) Calories: supports "1,850 / 2,299", "Calories 1,850", "1,850 kcal", or MFP "Goal - Food = Remaining" equations
+            // 1) Calories: supports MFP "Goal - Food = Remaining", "2070 cal" (even across stacked lines), "1,850 / 2,299", or "Calories 1,850"
             const mfpEquation = normalized.match(/\b(\d{3,4})\s*[-–—]\s*(\d{3,4})\s*(?:\+\s*\d{1,4}\s*)?=\s*-?\d{1,4}\b/);
             if (mfpEquation) {
               kcal = Number(mfpEquation[2]);
+            }
+
+            if (!kcal) {
+              const calStackedOrInline = normalized.match(/\b(\d{3,4})\s*(?:k?cal|ca[l1i]|calories)\b/i);
+              if (calStackedOrInline) {
+                kcal = Number(calStackedOrInline[1]);
+              }
             }
 
             if (!kcal) {
@@ -2508,51 +2520,74 @@
                 || normalized.match(/calories[\s\S]{0,40}?\b(\d{3,4})\b/i);
               if (calCard) {
                 kcal = Number(calCard[1]);
-              } else {
-                const calMatch = normalized.match(/\b(\d{3,4})\s*(?:k?cal|ca[l1i])\b/i);
-                if (calMatch) kcal = Number(calMatch[1]);
               }
             }
 
-            // 2) Triple ring format (e.g., "145 / 211g   52 / 75g   168 / 195g" or "145g  52g  168g")
-            const tripleSlash = normalized.match(/\b(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s*g?\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s*g?\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\b/i);
-            if (tripleSlash) {
-              carbs = Number(tripleSlash[1]);
-              fat = Number(tripleSlash[2]);
-              protein = Number(tripleSlash[3]);
+            // 2) Stacked summary columns (e.g., "32% 33% 35%" on one line, "169g 79g 186g" on next, "Carbs Fat Protein" below)
+            const stackedColumnMatch = normalized.match(/\b(\d{1,3})\s*g\s+(\d{1,3})\s*g\s+(\d{1,3})\s*g\s+carbs?\s+fat\s+protein\b/i);
+            if (stackedColumnMatch) {
+              carbs = Number(stackedColumnMatch[1]);
+              fat = Number(stackedColumnMatch[2]);
+              protein = Number(stackedColumnMatch[3]);
             }
 
-            // 3) Line-by-line & adjacent-line matching for MFP Nutrition Details & Macros screens
-            const extractFirstGrams = (text) => {
+            // 3) Individual "169g Carbs", "79g Fat", "186g Protein" pairs anywhere in text
+            if (!carbs) {
+              const beforeCarbs = normalized.match(/\b(\d{1,3})\s*g?\s+(?:net\s+)?(?:carbs?|carbohydrates?)\b/i);
+              if (beforeCarbs) carbs = Number(beforeCarbs[1]);
+            }
+            if (!fat) {
+              const beforeFat = normalized.match(/\b(\d{1,3})\s*g?\s+(?:total\s+)?fat\b/i);
+              if (beforeFat) fat = Number(beforeFat[1]);
+            }
+            if (!protein) {
+              const beforeProtein = normalized.match(/\b(\d{1,3})\s*g?\s+protein\b/i);
+              if (beforeProtein) protein = Number(beforeProtein[1]);
+            }
+
+            // 4) Triple ring / slash format (e.g., "145 / 211g   52 / 75g   168 / 195g")
+            if (!carbs && !fat && !protein) {
+              const tripleSlash = normalized.match(/\b(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s*g?\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\s*g?\s+(\d{1,3})\s*g?\s*\/\s*\d{2,3}\b/i);
+              if (tripleSlash) {
+                carbs = Number(tripleSlash[1]);
+                fat = Number(tripleSlash[2]);
+                protein = Number(tripleSlash[3]);
+              }
+            }
+
+            // 5) Line-by-line & adjacent-line matching (above & below) for Nutrition Details, Cronometer, LoseIt, Apple Health, etc.
+            const extractBestGrams = (text) => {
+              if (!text) return 0;
               const slashMatch = text.match(/\b(\d{1,3})\s*g?\s*\/\s*\d{1,3}/i);
               if (slashMatch) return Number(slashMatch[1]);
               const gramMatch = text.match(/\b(\d{1,3})\s*g\b/i);
               if (gramMatch) return Number(gramMatch[1]);
-              const numMatch = text.match(/\b(\d{1,3})\b/);
+              const numMatch = text.match(/(?:^|\s)(\d{1,3})(?=\s|$)/);
               return numMatch ? Number(numMatch[1]) : 0;
             };
 
             for (let i = 0; i < lines.length; i++) {
               const line = lines[i];
               const lower = line.toLowerCase();
+              const prevLine = lines[i - 1] || '';
               const nextLine = lines[i + 1] || '';
 
               if (!carbs && /\b(carbs?|carbohydrates?|total carbohydrate)\b/.test(lower) && !/\b(fat|protein)\b/.test(lower)) {
-                carbs = extractFirstGrams(line) || extractFirstGrams(nextLine);
+                carbs = extractBestGrams(line) || extractBestGrams(prevLine) || extractBestGrams(nextLine);
               }
               if (!fat && /\b(total\s+)?fat\b/.test(lower) && !/\b(saturated|trans|poly|mono|carbs?|protein)\b/.test(lower)) {
-                fat = extractFirstGrams(line) || extractFirstGrams(nextLine);
+                fat = extractBestGrams(line) || extractBestGrams(prevLine) || extractBestGrams(nextLine);
               }
               if (!protein && /\bprotein\b/.test(lower) && !/\b(carbs?|fat)\b/.test(lower)) {
-                protein = extractFirstGrams(line) || extractFirstGrams(nextLine);
+                protein = extractBestGrams(line) || extractBestGrams(prevLine) || extractBestGrams(nextLine);
               }
-              if (!kcal && /\b(calories|total calories|net calories)\b/.test(lower)) {
-                const calInline = line.match(/\b(\d{3,4})\b/) || nextLine.match(/\b(\d{3,4})\b/);
+              if (!kcal && /\b(calories|total calories|net calories|cal)\b/.test(lower)) {
+                const calInline = line.match(/\b(\d{3,4})\b/) || prevLine.match(/\b(\d{3,4})\b/) || nextLine.match(/\b(\d{3,4})\b/);
                 if (calInline) kcal = Number(calInline[1]);
               }
             }
 
-            // 4) Fallback: if macros were read without calories, calculate 4/4/9 calories automatically
+            // 6) Fallback: if macros were read without calories, calculate 4/4/9 calories automatically
             if (!kcal && (carbs || fat || protein)) {
               kcal = Math.round(carbs * 4 + protein * 4 + fat * 9);
             }
@@ -2564,16 +2599,18 @@
             const img = new Image();
             img.onload = () => {
               try {
+                // Crop tall mobile screenshots to the upper summary region so ads/meal items below don't dilute OCR accuracy
+                const maxCropHeight = img.height > img.width * 1.45 ? Math.round(img.height * 0.42) : img.height;
                 const scale = img.width < 1200 ? 2 : 1.5;
                 const canvas = document.createElement('canvas');
                 canvas.width = Math.round(img.width * scale);
-                canvas.height = Math.round(img.height * scale);
+                canvas.height = Math.round(maxCropHeight * scale);
                 const ctx = canvas.getContext('2d');
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, img.width, maxCropHeight, 0, 0, canvas.width, canvas.height);
 
-                // Boost contrast and convert to high-contrast grayscale so dark-mode & light-mode MFP screenshots read cleanly
+                // Boost contrast and convert to high-contrast grayscale so dark-mode & light-mode screenshots read cleanly
                 const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                 const d = imgData.data;
                 let totalLum = 0;
@@ -2581,12 +2618,12 @@
                   totalLum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
                 }
                 const avgLum = totalLum / (d.length / 4);
-                const isDarkMode = avgLum < 115;
+                const isDarkMode = avgLum < 125;
 
                 for (let i = 0; i < d.length; i += 4) {
                   let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
                   if (isDarkMode) lum = 255 - lum;
-                  const contrasted = Math.min(255, Math.max(0, (lum - 128) * 1.45 + 128));
+                  const contrasted = Math.min(255, Math.max(0, (lum - 128) * 1.55 + 128));
                   d[i] = contrasted;
                   d[i + 1] = contrasted;
                   d[i + 2] = contrasted;
@@ -2619,31 +2656,71 @@
               state.nutrition = { ...(state.nutrition || {}), screenshot: dataUrl };
               if (prevImg) prevImg.src = dataUrl;
               prevWrap?.classList.remove('hidden');
+              await runScreenshotMacroScan(dataUrl, false);
+            }
+          });
+
+          const runScreenshotMacroScan = async (dataUrl, isRescan = false) => {
+            const statusEl = document.getElementById('nutOcrStatus');
+            const rescanBtn = document.getElementById('rescanNutScreenshotBtn');
+            if (!dataUrl) {
+              showToast('Upload a screenshot first to scan.');
+              return;
+            }
+
+            if (rescanBtn) {
+              rescanBtn.disabled = true;
+              rescanBtn.textContent = 'Scanning...';
             }
 
             if (statusEl) {
-              statusEl.textContent = 'Enhancing & scanning MyFitnessPal screenshot...';
+              statusEl.textContent = isRescan
+                ? 'Re-scanning screenshot with full-image & contrast passes...'
+                : 'Enhancing & scanning nutrition screenshot...';
               statusEl.classList.remove('hidden');
             }
 
             try {
               if (window.Tesseract && dataUrl) {
                 const enhancedImage = await preprocessScreenshotForOcr(dataUrl);
-                const res = await window.Tesseract.recognize(enhancedImage, 'eng');
-                const parsed = parseOcrMacros(res?.data?.text || '');
+                let res = await window.Tesseract.recognize(enhancedImage, 'eng');
+                let parsed = parseOcrMacros(res?.data?.text || '');
+
+                // If top-crop didn't contain all numbers (or on manual rescan), also scan full image
+                if (isRescan || (!parsed.kcal && !parsed.protein && !parsed.carbs && !parsed.fat)) {
+                  const fullRes = await window.Tesseract.recognize(dataUrl, 'eng');
+                  const fullParsed = parseOcrMacros(fullRes?.data?.text || '');
+                  parsed = {
+                    kcal: parsed.kcal || fullParsed.kcal,
+                    carbs: parsed.carbs || fullParsed.carbs,
+                    fat: parsed.fat || fullParsed.fat,
+                    protein: parsed.protein || fullParsed.protein
+                  };
+                }
+
                 if (parsed.kcal > 0) document.getElementById('nutKcalInput').value = parsed.kcal;
                 if (parsed.carbs > 0) document.getElementById('nutCarbsInput').value = parsed.carbs;
                 if (parsed.fat > 0) document.getElementById('nutFatInput').value = parsed.fat;
                 if (parsed.protein > 0) document.getElementById('nutProteinInput').value = parsed.protein;
                 if (statusEl) {
                   statusEl.textContent = (parsed.kcal || parsed.protein || parsed.carbs || parsed.fat)
-                    ? `Detected ${parsed.kcal || 0} kcal · ${parsed.carbs || 0}g C · ${parsed.fat || 0}g F · ${parsed.protein || 0}g P — verify and click Save Daily Macros.`
-                    : 'Could not auto-read numbers from this crop — please enter your macros above.';
+                    ? `${isRescan ? 'Rescan detected' : 'Detected'} ${parsed.kcal || 0} kcal · ${parsed.carbs || 0}g C · ${parsed.fat || 0}g F · ${parsed.protein || 0}g P — verify and click Save Daily Macros.`
+                    : 'Could not auto-read numbers from this image — please enter your macros above.';
                 }
               }
             } catch {
               if (statusEl) statusEl.textContent = 'Screenshot attached — enter or verify your macros above.';
+            } finally {
+              if (rescanBtn) {
+                rescanBtn.disabled = false;
+                rescanBtn.textContent = 'Rescan Screenshot';
+              }
             }
+          };
+
+          document.getElementById('rescanNutScreenshotBtn')?.addEventListener('click', async () => {
+            const currentImg = state.nutrition?.screenshot || document.getElementById('nutScreenshotImg')?.src || '';
+            await runScreenshotMacroScan(currentImg, true);
           });
 
           document.getElementById('removeNutScreenshotBtn')?.addEventListener('click', () => {
