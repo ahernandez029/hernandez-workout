@@ -22,10 +22,10 @@
       --accent: #dc2626;
       --accent-dark: #b91c1c;
     }
-    @media (max-width: 767px) {
-      html {
-        font-size: 16.5px;
-      }
+    html {
+      font-size: 100%;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -117,7 +117,7 @@
   </div>
 
   <!-- Mobile Floating Rest Timer Pill (Shown below header on Train tab) -->
-  <div id="mobileFloatingTimerBar" class="md:hidden hidden px-3.5 pt-2.5 pb-1">
+  <div id="mobileFloatingTimerBar" class="md:hidden hidden px-3.5 py-2.5">
     <div class="mobile-timer-pill rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-white">
       <div class="flex items-center gap-3 min-w-0">
         <span class="text-red-400 text-lg shrink-0">⏱</span>
@@ -137,7 +137,7 @@
     </div>
   </div>
 
-  <div class="max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-2 pb-4 md:py-6 space-y-0 md:space-y-6 flex-1">
+  <div class="max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-0 pb-4 md:py-6 space-y-0 md:space-y-6 flex-1">
     <!-- Full Browser Top Club Header (>= 768px) -->
     <header id="clubHeader" class="hidden md:flex glass-panel rounded-2xl p-5 sm:p-6 flex-col lg:flex-row lg:items-center lg:justify-between gap-4 relative overflow-hidden min-h-[144px] bg-slate-900 text-white border border-slate-200">
       <img
@@ -157,9 +157,6 @@
           <span class="bg-white/15 border border-white/25 text-white text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">v2.6</span>
           <span id="headerTabLabel" class="hidden">Train</span>
         </div>
-        <p id="headerSubtitle" class="text-xs sm:text-sm text-slate-200 max-w-2xl">
-          Athletic programming, weekly split tracking, and daily nutrition targets.
-        </p>
       </div>
 
       <div class="relative z-10 flex flex-wrap items-center gap-2.5">
@@ -219,6 +216,9 @@
           <button type="button" data-quick-tab="nutrition" class="tab-pill-idle px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold hover:bg-slate-50 cursor-pointer">
             Nutrition
           </button>
+          <button type="button" data-quick-tab="progress" class="tab-pill-idle px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold hover:bg-slate-50 cursor-pointer">
+            Progress
+          </button>
         </div>
       </div>
 
@@ -229,16 +229,6 @@
     <div id="mainDashboardGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-start">
       <div id="mainWorkspaceCol" class="lg:col-span-12 space-y-5 md:space-y-6">
         <div id="dayWorkspace"></div>
-
-        <section id="preservedHistorySection" class="glass-panel rounded-2xl p-5 hidden">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-base font-extrabold text-slate-900">Preserved Workout History</h3>
-              <p class="text-xs text-slate-500">Recent completed sessions with session media</p>
-            </div>
-          </div>
-          <div id="historyList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </section>
       </div>
 
       <!-- Right Sidebar: Regular Activities on Train Tab -->
@@ -263,7 +253,7 @@
 
   <!-- Native Fixed Bottom Tab Bar (< 768px) -->
   <nav id="mobileBottomNav" aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_20px_rgba(15,23,42,0.08)]">
-    <div class="grid grid-cols-3 h-16 max-w-md mx-auto">
+    <div class="grid grid-cols-4 h-16 max-w-md mx-auto">
       <button type="button" data-quick-tab="profile" data-mobile-tab="profile" class="flex flex-col items-center justify-center gap-1 text-red-600 font-extrabold text-[11px] cursor-pointer">
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
           <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
@@ -283,6 +273,13 @@
           <path d="M16.5 6.5c-1.1 0-2.1.5-2.8 1.2-.6-.7-1.6-1.2-2.7-1.2-2.4 0-4.2 2-4.2 4.7 0 3.7 3.2 7.8 5.4 7.8.7 0 1.2-.3 1.6-.3s.9.3 1.6.3c2.2 0 5.4-4.1 5.4-7.8 0-2.7-1.9-4.7-4.3-4.7zM14.2 5.2c.8-.9 1.2-2 1.1-3.2-1 .1-2.2.7-2.9 1.6-.7.8-1.2 1.9-1.1 3.1 1.1.1 2.2-.6 2.9-1.5z" />
         </svg>
         <span>Nutrition</span>
+      </button>
+
+      <button type="button" data-quick-tab="progress" data-mobile-tab="progress" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-bold text-[11px] cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-4 3 3 5-6" />
+        </svg>
+        <span>Progress</span>
       </button>
     </div>
   </nav>
@@ -597,9 +594,15 @@
         splitName: 'Upper / Lower Athletic',
         workoutsPerDay: 3,
         goals: {
+          startWeight: 262.0,
           latestWeight: 255.6,
           targetWeight: 199.0,
-          targetDate: '2027-12-06'
+          targetDate: '2027-12-06',
+          weightHistory: [
+            { id: 'wh-1', date: '2026-11-15', weight: 262.0 },
+            { id: 'wh-2', date: '2026-12-01', weight: 258.4 },
+            { id: 'wh-3', date: '2026-12-21', weight: 255.6 }
+          ]
         },
         profile: {
           age: 32,
@@ -670,7 +673,8 @@
       const HEADER_PHOTOS = {
         profile: "./image_2643db.png?v=2643db",
         train: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1400&q=80",
-        nutrition: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1400&q=80"
+        nutrition: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1400&q=80",
+        progress: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80"
       };
 
       const DAY_PHOTOS = {
@@ -683,7 +687,8 @@
 
       const TAB_BANNER_PHOTOS = {
         profile: "https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1400&q=80",
-        nutrition: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1400&q=80"
+        nutrition: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1400&q=80",
+        progress: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=80"
       };
 
       const WORKOUT_CATALOG = {
@@ -1311,7 +1316,9 @@
         if (mobileTitle) {
           mobileTitle.textContent = tab === 'profile'
             ? (isSignedIn ? `Hello, ${state.memberName || 'Member'}` : 'Hernandez Workout')
-            : 'Hernandez Workout';
+            : tab === 'progress'
+              ? 'Goal & History Progress'
+              : 'Hernandez Workout';
         }
         if (mobileSub) {
           if (tab === 'train') {
@@ -1319,20 +1326,28 @@
             mobileSub.textContent = `${dObj.label} · ${dObj.focus}`;
           } else if (tab === 'nutrition') {
             mobileSub.textContent = 'Nutrition & Daily Macros';
+          } else if (tab === 'progress') {
+            mobileSub.textContent = 'Weight Graph, Goal Milestones & History';
           } else {
-            mobileSub.textContent = isSignedIn ? `${state.memberName || 'Member'} · Member v2.6` : 'Sign in to load profile';
+            mobileSub.textContent = isSignedIn
+              ? `${state.memberName || 'Member'} · Member v2.6`
+              : 'Tap Sign In to load your weight milestones & schedule';
           }
         }
         if (label) {
-          label.textContent = tab === 'train' ? 'Train' : tab === 'nutrition' ? 'Nutrition' : 'Profile';
+          label.textContent = tab === 'train' ? 'Train' : tab === 'nutrition' ? 'Nutrition' : tab === 'progress' ? 'Progress' : 'Profile';
         }
         if (sub) {
           if (tab === 'train') {
             sub.textContent = 'Controlled reps, smart rest intervals, and progressive overload.';
           } else if (tab === 'nutrition') {
             sub.textContent = 'Scan MyFitnessPal summaries, track protein pacing, and stay locked on your target.';
+          } else if (tab === 'progress') {
+            sub.textContent = 'Track your weight trend, goal milestones, nutrition history, and completed workouts.';
           } else {
-            sub.textContent = 'Weekly check-ins, body-composition milestones, and personalized coaching.';
+            sub.textContent = isSignedIn
+              ? 'Weekly check-ins, body-composition milestones, and personalized coaching.'
+              : 'Tap Sign In to load your weight milestones, equipment checklist, and personalized Mon–Fri schedule.';
           }
         }
 
@@ -1372,9 +1387,14 @@
         if (mobileAuthBtn) mobileAuthBtn.textContent = isSignedIn ? 'Sign Out' : 'Sign In';
         if (cards) {
           const isNutritionTab = state.activeDay === 'nutrition';
-          cards.classList.toggle('hidden', isNutritionTab);
-          if (!isNutritionTab) {
-            cards.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4';
+          const isProgressTab = state.activeDay === 'progress';
+          const isTrainTab = state.activeDay === 'train';
+          const hideSummaryCards = isNutritionTab || isProgressTab;
+          cards.classList.toggle('hidden', hideSummaryCards);
+          if (!hideSummaryCards) {
+            cards.className = isTrainTab
+              ? 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4'
+              : 'grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4';
             cards.innerHTML = `
               <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
                 <div class="text-[10px] font-bold uppercase text-slate-500">Member</div>
@@ -1385,10 +1405,12 @@
                 <div class="text-[10px] font-bold uppercase text-slate-500">Target / Split Focus</div>
                 <div class="text-sm font-extrabold text-slate-900 mt-0.5">${isSignedIn ? (state.splitName || 'Custom') : '—'}</div>
               </div>
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <div class="text-[10px] font-bold uppercase text-slate-500">Daily Calories</div>
-                <div class="text-sm font-extrabold text-slate-900 mt-0.5">${isSignedIn ? `${Number(state.nutrition?.calories || 0).toLocaleString()} kcal` : '—'}</div>
-              </div>
+              ${isTrainTab ? '' : `
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">Daily Calories</div>
+                  <div class="text-sm font-extrabold text-slate-900 mt-0.5">${isSignedIn ? `${Number(state.nutrition?.calories || 0).toLocaleString()} kcal` : '—'}</div>
+                </div>
+              `}
             `;
           }
         }
@@ -1477,11 +1499,21 @@
 
         state.memberName = name;
         state.workoutsPerDay = perDay;
+        const existingWeightHist = Array.isArray(state.goals?.weightHistory) ? [...state.goals.weightHistory] : [];
+        const todayIso = new Date().toISOString().slice(0, 10);
+        if (startWeight > 0) {
+          const lastEntry = existingWeightHist[existingWeightHist.length - 1];
+          if (!lastEntry || Number(lastEntry.weight) !== startWeight) {
+            existingWeightHist.push({ id: `wh-${Date.now()}`, date: todayIso, weight: startWeight });
+          }
+        }
         state.goals = {
           ...(state.goals || {}),
+          startWeight: Number(state.goals?.startWeight || startWeight),
           latestWeight: startWeight,
           targetWeight: goalWeight,
-          targetDate
+          targetDate,
+          weightHistory: existingWeightHist
         };
         state.profile = {
           ...(state.profile || {}),
@@ -1554,11 +1586,11 @@
             const nextLifts = state.days?.[nextKey]?.prescribed || [];
             nextLifts.forEach(l => {
               l.sets = Math.max(2, Number(l.sets || 3) - 1);
-              const numericWeight = parseFloat(l.weight || l.defaultWeight);
-              if (!Number.isNaN(numericWeight) && numericWeight > 0) {
-                const nextVal = String(Math.max(5, Math.round((numericWeight * 0.95) / 5) * 5));
-                if (l.weight) l.weight = nextVal;
-                else l.defaultWeight = nextVal;
+              const targetW = parseFloat(l.weight || l.defaultWeight);
+              if (!Number.isNaN(targetW) && targetW > 0) {
+                const reduced = String(Math.max(5, Math.round((targetW * 0.95) / 5) * 5));
+                if (l.weight) l.weight = reduced;
+                else l.defaultWeight = reduced;
               }
             });
           });
@@ -1567,12 +1599,12 @@
           upcomingKeys.forEach(nextKey => {
             const nextLifts = state.days?.[nextKey]?.prescribed || [];
             nextLifts.forEach(l => {
-              const numericWeight = parseFloat(l.weight || l.defaultWeight);
-              if (!Number.isNaN(numericWeight) && numericWeight > 0) {
-                const bump = numericWeight >= 95 ? 5 : 2.5;
-                const nextVal = String(numericWeight + bump);
-                if (l.weight) l.weight = nextVal;
-                else l.defaultWeight = nextVal;
+              const targetW = parseFloat(l.weight || l.defaultWeight);
+              if (!Number.isNaN(targetW) && targetW > 0) {
+                const bump = targetW >= 95 ? 5 : 2.5;
+                const increased = String(targetW + bump);
+                if (l.weight) l.weight = increased;
+                else l.defaultWeight = increased;
               }
             });
           });
@@ -1602,23 +1634,6 @@
         return state.lastDayEvaluation;
       }
 
-      function renderHistory() {
-        const section = document.getElementById('preservedHistorySection');
-        const list = document.getElementById('historyList');
-        if (!section || !list) return;
-        const items = isSignedIn ? (state.history || []) : [];
-        section.classList.toggle('hidden', items.length === 0);
-        list.innerHTML = items.map(h => `
-          <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <img src="${h.photo}" alt="${h.title}" class="w-12 h-12 rounded-lg object-cover shrink-0" />
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-900 truncate">${h.title}</div>
-              <div class="text-[11px] text-slate-500">${h.date} · ${h.summary}</div>
-            </div>
-          </div>
-        `).join('');
-      }
-
       function renderDayWorkspace() {
         const workspace = document.getElementById('dayWorkspace');
         const sidebar = document.getElementById('workoutRightSidebar');
@@ -1628,111 +1643,125 @@
 
         // Dedicated Profile tab
         if (state.activeDay === 'profile') {
-          if (restPanel) {
-            restPanel.classList.add('hidden');
-            restPanel.classList.remove('md:flex');
-          }
+          restPanel?.classList.add('hidden');
+          restPanel?.classList.remove('md:flex');
           sidebar?.classList.add('hidden');
           mainCol?.classList.remove('lg:col-span-8');
           mainCol?.classList.add('lg:col-span-12');
 
-          const curW = Number(state.goals?.latestWeight || 255.6);
-          const goalW = Number(state.goals?.targetWeight || 199.0);
-          const kcalTarget = Number(state.nutrition?.calories || 2299);
-          const pTarget = Number(state.nutrition?.proteinGrams || 195);
-          const cTarget = Number(state.nutrition?.carbsGrams || 211);
-          const fTarget = Number(state.nutrition?.fatGrams || 75);
-          const eqBadges = (state.profile?.equipmentList || [])
-            .map(k => EQUIPMENT_ITEMS.find(i => i.key === k)?.label)
-            .filter(Boolean);
-          const actBadges = (state.profile?.regularActivities || [])
-            .map(k => REGULAR_ACTIVITY_OPTIONS.find(i => i.key === k)?.label)
-            .filter(Boolean);
+          const curW = state.goals?.latestWeight ? `${state.goals.latestWeight} lbs` : '—';
+          const goalW = state.goals?.targetWeight ? `${state.goals.targetWeight} lbs` : '—';
+          const eqCount = Array.isArray(state.profile?.equipmentList) ? state.profile.equipmentList.length : 0;
+          const actLabels = REGULAR_ACTIVITY_OPTIONS
+            .filter(item => (state.profile?.regularActivities || []).includes(item.key))
+            .map(item => item.label);
 
           workspace.innerHTML = `
             <div class="space-y-4 md:space-y-6">
-              <!-- Mobile-first Profile Hero Card -->
-              <div class="md:hidden rounded-2xl bg-slate-900 text-white p-4 space-y-3 shadow-md border border-slate-800">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-extrabold text-red-400">${isSignedIn ? `${state.splitName || 'Upper / Lower Athletic'}` : 'Member Profile'}</span>
-                  ${isSignedIn ? `
-                    <button id="mobileProfileEditBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 text-white cursor-pointer">
-                      Edit Goals
-                    </button>
-                  ` : ''}
-                </div>
-                <div class="grid grid-cols-2 gap-3 pt-1">
-                  <div>
-                    <div class="text-[11px] text-slate-400">Current Weight</div>
-                    <div class="text-xl font-extrabold">${isSignedIn ? `${curW.toFixed(1)} lbs` : '—'}</div>
-                  </div>
-                  <div>
-                    <div class="text-[11px] text-slate-400">Goal Weight</div>
-                    <div class="text-xl font-extrabold text-red-400">${isSignedIn ? `${goalW.toFixed(1)} lbs` : '—'}</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Mobile Daily Target Card -->
-              <div class="md:hidden glass-panel rounded-2xl p-4 space-y-1">
-                <div class="text-sm font-extrabold text-slate-900">Daily Target: ${isSignedIn ? `${kcalTarget.toLocaleString()} kcal` : '—'}</div>
-                <div class="text-xs text-slate-500">${isSignedIn ? `${pTarget}g Protein · ${cTarget}g Carbs · ${fTarget}g Fat` : 'Sign in to view personalized macro targets.'}</div>
-              </div>
-
-              <!-- Mobile Equipment & Activities Card -->
-              ${isSignedIn && (eqBadges.length || actBadges.length) ? `
-                <div class="md:hidden glass-panel rounded-2xl p-4 space-y-2.5">
-                  <div class="text-sm font-extrabold text-slate-900">Equipment &amp; Regular Activities</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${[...eqBadges, ...actBadges].map(label => `
-                      <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">${label}</span>
-                    `).join('')}
-                  </div>
-                </div>
-              ` : ''}
-
-              <!-- Desktop Profile Banner (>= 768px) -->
-              <div class="hidden md:flex relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[196px] items-end bg-slate-900">
-                <img
-                  src="${TAB_BANNER_PHOTOS.profile}"
-                  onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1400&q=80';"
-                  alt="Member profile overview"
-                  class="absolute inset-0 w-full h-full object-cover"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/10"></div>
-                <div class="relative z-10 w-full p-6 flex items-end justify-between gap-3 text-white">
-                  <div class="space-y-1 max-w-2xl">
-                    <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white">
-                      Member Homepage
-                    </span>
-                    <h2 class="text-2xl font-extrabold tracking-tight">
-                      ${isSignedIn ? (state.memberName || 'Hernandez') : 'Member Profile'}
-                    </h2>
-                    <p class="text-sm text-slate-200">
-                      ${isSignedIn && state.memberEmail ? `${state.memberEmail} · ` : ''}Weekly check-ins, split configuration, and nutrition targets.
-                    </p>
-                  </div>
-                  ${isSignedIn ? `
-                    <button id="profileEditGoalsBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-sm cursor-pointer shrink-0">
+              ${isSignedIn ? `
+                <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Member Profile</span>
+                      <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${state.memberName || 'Member'} · ${state.splitName || 'Upper / Lower Athletic'}</h3>
+                    </div>
+                    <button id="mobileProfileCardEditBtn" type="button" class="btn-primary-neon px-3.5 py-2 rounded-xl text-xs cursor-pointer shrink-0">
                       Edit Profile &amp; Goals
                     </button>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Current Weight</div>
+                      <div class="text-base font-extrabold text-slate-900 mt-0.5">${curW}</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Goal Weight</div>
+                      <div class="text-base font-extrabold text-red-600 mt-0.5">${goalW}</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Daily Target</div>
+                      <div class="text-base font-extrabold text-slate-900 mt-0.5">${Number(state.nutrition?.calories || 0).toLocaleString()} kcal</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Equipment</div>
+                      <div class="text-base font-extrabold text-slate-900 mt-0.5">${eqCount} Selected</div>
+                    </div>
+                  </div>
+
+                  ${actLabels.length ? `
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">Regular Activities:</span>
+                      ${actLabels.map(lbl => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">${lbl}</span>`).join('')}
+                    </div>
                   ` : ''}
+                </section>
+              ` : ''}
+
+              <section class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="space-y-1">
+                  <span class="text-[11px] font-extrabold uppercase tracking-widest text-red-600">Welcome to the Club</span>
+                  <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Your Personalized Strength, Conditioning &amp; Nutrition Hub</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Hernandez Workout Plan brings your weekly lifting split, adaptive rest timer, and daily macro targets into one simple dashboard. Here is how to get started in under two minutes:
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-red-600">1. Sign In &amp; Sync</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                      Click <strong>Sign In</strong> at the top right to connect your account so your workouts, weights, and macros save automatically across devices.
+                    </p>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-red-600">2. Set Profile &amp; Goals</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                      Open <strong>Profile &amp; Goals</strong> to enter your weight milestones, choose your split focus, check off available gym equipment, and auto-calculate your macros.
+                    </p>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-red-600">3. Train &amp; Rest Timer</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                      Switch to the <strong>Train</strong> tab for your Mon–Fri sessions. Tap any set's timer icon to start your rest countdown, log your weights, and submit your day for smart auto-adjustments.
+                    </p>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-red-600">4. Nutrition &amp; Progress</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                      Use the <strong>Nutrition</strong> tab to log daily calories and protein, and check the <strong>Progress</strong> tab to view your weight trend graph and full history.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[168px] sm:min-h-[210px] flex items-end bg-slate-900">
+                <img
+                  src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80"
+                  onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1400&q=80';"
+                  alt="Hernandez Workout Plan training floor"
+                  class="absolute inset-0 w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent"></div>
+                <div class="relative z-10 w-full p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 text-white">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-red-400">Built for Consistency</span>
+                    <h4 class="text-base sm:text-lg font-extrabold tracking-tight">Show Up. Track Every Set. Fuel Your Recovery.</h4>
+                  </div>
+                  <span class="text-xs text-slate-300 font-semibold">Hernandez Workout Club</span>
                 </div>
               </div>
             </div>
           `;
 
-          document.getElementById('profileEditGoalsBtn')?.addEventListener('click', openOnboardingModal);
-          document.getElementById('mobileProfileEditBtn')?.addEventListener('click', openOnboardingModal);
+          document.getElementById('mobileProfileCardEditBtn')?.addEventListener('click', openOnboardingModal);
           return;
         }
 
         // Dedicated Nutrition tab
         if (state.activeDay === 'nutrition') {
-          if (restPanel) {
-            restPanel.classList.add('hidden');
-            restPanel.classList.remove('md:flex');
-          }
+          restPanel?.classList.add('hidden');
+          restPanel?.classList.remove('md:flex');
           sidebar?.classList.add('hidden');
           mainCol?.classList.remove('lg:col-span-8');
           mainCol?.classList.add('lg:col-span-12');
@@ -1748,18 +1777,12 @@
           const logged = hasSavedDayLog
             ? dailyLogs[activeNutDay]
             : { kcal: 0, protein: 0, carbs: 0, fat: 0 };
-          const macroHistory = Array.isArray(state.nutrition?.macroHistory) ? state.nutrition.macroHistory : [];
 
           const pct = (val, max) => Math.min(100, Math.max(0, Math.round(((Number(val) || 0) / Math.max(1, Number(max) || 1)) * 100)));
-          const kcalPct = pct(logged.kcal, targetKcal);
-          const kcalRemaining = Math.max(0, targetKcal - Number(logged.kcal || 0));
-          const ringRadius = 56;
-          const ringCirc = Math.round(2 * Math.PI * ringRadius);
-          const ringOffset = Math.round(ringCirc - (kcalPct / 100) * ringCirc);
 
           workspace.innerHTML = `
             <div class="space-y-4 md:space-y-6">
-              <div class="hidden md:flex relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[196px] items-end bg-slate-900">
+              <div class="hidden md:flex relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[168px] sm:min-h-[196px] items-end bg-slate-900">
                 <img
                   src="${TAB_BANNER_PHOTOS.nutrition}"
                   onerror="this.onerror=null;this.src='https://placehold.co/1400x420/0f172a/f8fafc?text=NUTRITION+%26+FUEL';"
@@ -1767,18 +1790,18 @@
                   class="absolute inset-0 w-full h-full object-cover"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/10"></div>
-                <div class="relative z-10 w-full p-6 flex items-end justify-between gap-3 text-white">
+                <div class="relative z-10 w-full p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 text-white">
                   <div class="space-y-1 max-w-2xl">
                     <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white">
                       Fuel &amp; Recovery
                     </span>
-                    <h2 class="text-2xl font-extrabold tracking-tight">Nutrition &amp; Daily Macros</h2>
-                    <p class="text-sm text-slate-200">Log your daily intake and keep protein pacing locked toward your goal.</p>
+                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Nutrition &amp; Daily Macros</h2>
+                    <p class="text-xs sm:text-sm text-slate-200">Log your daily intake and keep protein pacing locked toward your goal.</p>
                   </div>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-start">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-start">
                 <section class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -1796,32 +1819,16 @@
                       Reset Log
                     </button>
                   </div>
-
-                  <!-- Mobile Circular Calorie Ring -->
-                  <div class="md:hidden flex flex-col items-center justify-center py-2">
-                    <div class="relative w-36 h-36 flex items-center justify-center">
-                      <svg class="w-36 h-36 -rotate-90" viewBox="0 0 132 132">
-                        <circle cx="66" cy="66" r="${ringRadius}" stroke="#e2e8f0" stroke-width="11" fill="none" />
-                        <circle cx="66" cy="66" r="${ringRadius}" stroke="#dc2626" stroke-width="11" stroke-linecap="round" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringOffset}" fill="none" />
-                      </svg>
-                      <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                        <div class="text-2xl font-extrabold text-slate-900 leading-none">${Number(logged.kcal || 0).toLocaleString()}</div>
-                        <div class="text-[11px] font-semibold text-slate-500 mt-1">/ ${targetKcal.toLocaleString()} kcal</div>
-                        <div class="text-[10px] font-bold text-slate-400 mt-0.5">${kcalRemaining.toLocaleString()} remaining</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <h3 class="hidden md:block text-base font-extrabold text-slate-900">Daily Macro Progress (${activeNutDay.toUpperCase()})</h3>
+                  <h3 class="text-base font-extrabold text-slate-900">Daily Macro Progress (${activeNutDay.toUpperCase()})</h3>
 
                   <div class="space-y-3 text-xs">
-                    <div class="hidden md:block">
+                    <div>
                       <div class="flex justify-between font-bold mb-1">
                         <span class="text-slate-600">Calories</span>
                         <span class="text-slate-900">${Number(logged.kcal || 0).toLocaleString()} / ${targetKcal.toLocaleString()} kcal</span>
                       </div>
                       <div class="h-2.5 rounded-full bg-slate-200 overflow-hidden">
-                        <div class="h-full bg-red-600 rounded-full" style="width: ${kcalPct}%"></div>
+                        <div class="h-full bg-red-600 rounded-full" style="width: ${pct(logged.kcal, targetKcal)}%"></div>
                       </div>
                     </div>
 
@@ -1910,35 +1917,6 @@
                     ${Number(logged.protein || 0) >= targetProtein * 0.9
                       ? 'Protein pacing is on track for recovery.'
                       : `Aim for ${Math.max(10, targetProtein - Number(logged.protein || 0))}g more protein today (lean meats, Greek yogurt, or whey).`}
-                  </div>
-
-                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                      <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Running Macro History</h4>
-                      <span class="text-[11px] text-slate-500">Resets weekly logs every Saturday</span>
-                    </div>
-                    ${macroHistory.length ? `
-                      <div class="space-y-2 max-h-56 overflow-y-auto custom-scroll pr-1">
-                        ${macroHistory.map(entry => `
-                          <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs">
-                            <div>
-                              <span class="font-extrabold text-slate-900">${entry.dayLabel}</span>
-                              <span class="text-[11px] text-slate-500 ml-1.5">${entry.dateLabel}</span>
-                            </div>
-                            <div class="flex items-center gap-2.5">
-                              <span class="font-semibold text-slate-700">
-                                ${Number(entry.kcal || 0).toLocaleString()} kcal · ${Number(entry.carbs || 0)}g C · ${Number(entry.fat || 0)}g F · ${Number(entry.protein || 0)}g P
-                              </span>
-                              <button type="button" data-delete-macro-history="${entry.id}" title="Delete entry" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer">
-                                Delete
-                              </button>
-                            </div>
-                          </div>
-                        `).join('')}
-                      </div>
-                    ` : `
-                      <p class="text-xs text-slate-500">No saved daily macro entries yet. Click Save Daily Macros to start your running history.</p>
-                    `}
                   </div>
                 </section>
               </div>
@@ -2082,7 +2060,7 @@
             document.getElementById('nutOcrStatus')?.classList.add('hidden');
             saveState();
             renderDayWorkspace();
-            showToast(`Daily macros saved for ${activeNutDay.toUpperCase()} and added to history.`);
+            showToast(`Daily macros saved for ${activeNutDay.toUpperCase()} — view history on the Progress tab.`);
           });
 
           workspace.querySelectorAll('[data-nut-day]').forEach((btn) => {
@@ -2119,19 +2097,282 @@
             showToast(`${activeNutDay.toUpperCase()} nutrition log reset.`);
           });
 
+          return;
+        }
+
+        // Dedicated Progress tab: Weight Goal & Graph, Focus Goal, Nutrition History & Workout History
+        if (state.activeDay === 'progress') {
+          restPanel?.classList.add('hidden');
+          restPanel?.classList.remove('md:flex');
+          sidebar?.classList.add('hidden');
+          mainCol?.classList.remove('lg:col-span-8');
+          mainCol?.classList.add('lg:col-span-12');
+
+          const goals = state.goals || {};
+          const prof = state.profile || {};
+          const startW = Number(goals.startWeight || goals.latestWeight || 262.0);
+          const curW = Number(goals.latestWeight || startW);
+          const targetW = Number(goals.targetWeight || 199.0);
+          const targetDate = goals.targetDate || '2027-12-06';
+
+          const totalDelta = Math.abs(startW - targetW);
+          const achievedDelta = startW >= targetW
+            ? Math.max(0, startW - curW)
+            : Math.max(0, curW - startW);
+          const goalPct = totalDelta > 0.1
+            ? Math.min(100, Math.max(0, Math.round((achievedDelta / totalDelta) * 100)))
+            : (curW === targetW ? 100 : 0);
+          const remainingLbs = Math.abs(curW - targetW).toFixed(1);
+
+          const rawWeightHist = Array.isArray(goals.weightHistory) && goals.weightHistory.length
+            ? goals.weightHistory
+            : [{ id: 'wh-init', date: new Date().toISOString().slice(0, 10), weight: curW }];
+
+          // Build SVG line chart coordinates for weight history + goal target line
+          const chartW = 640;
+          const chartH = 220;
+          const padL = 48;
+          const padR = 24;
+          const padT = 24;
+          const padB = 34;
+          const plotW = chartW - padL - padR;
+          const plotH = chartH - padT - padB;
+
+          const allWeights = [...rawWeightHist.map(p => Number(p.weight)), targetW];
+          const minVal = Math.min(...allWeights) - 5;
+          const maxVal = Math.max(...allWeights) + 5;
+          const spanVal = Math.max(10, maxVal - minVal);
+
+          const yForWeight = (w) => padT + ((maxVal - w) / spanVal) * plotH;
+          const xForIdx = (i) => rawWeightHist.length === 1
+            ? padL + plotW / 2
+            : padL + (i / (rawWeightHist.length - 1)) * plotW;
+
+          const points = rawWeightHist.map((pt, i) => ({
+            x: xForIdx(i),
+            y: yForWeight(Number(pt.weight)),
+            weight: Number(pt.weight),
+            date: pt.date
+          }));
+          const polylineStr = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          const goalY = yForWeight(targetW).toFixed(1);
+
+          const macroHistory = Array.isArray(state.nutrition?.macroHistory) ? state.nutrition.macroHistory : [];
+          const workoutHistory = Array.isArray(state.history) ? state.history : [];
+
+          const muscleSubLabel = (MUSCLE_SUB_GOALS[state.splitName] || []).find(o => o.value === prof.muscleSubGoal)?.label || '';
+
+          workspace.innerHTML = `
+            <div class="space-y-5 md:space-y-6">
+              <div class="hidden md:flex relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[168px] sm:min-h-[196px] items-end bg-slate-900">
+                <img
+                  src="${TAB_BANNER_PHOTOS.progress}"
+                  onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1400&q=80';"
+                  alt="Progress and goal tracking"
+                  class="absolute inset-0 w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/10"></div>
+                <div class="relative z-10 w-full p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 text-white">
+                  <div class="space-y-1 max-w-2xl">
+                    <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white">
+                      Milestones &amp; Logs
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Progress, Goals &amp; History</h2>
+                    <p class="text-xs sm:text-sm text-slate-200">Track your weight curve toward your target date alongside your nutrition and workout logs.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Weight Goal & Interactive Trend Graph -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-start">
+                <section class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Primary Goal</span>
+                      <h3 class="text-base font-extrabold text-slate-900">Weight &amp; Target Progress</h3>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-50 border border-red-200 text-red-700">
+                      ${goalPct}% Complete
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Start</div>
+                      <div class="text-sm font-extrabold text-slate-900 mt-0.5">${startW.toFixed(1)} lbs</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Current</div>
+                      <div class="text-sm font-extrabold text-slate-900 mt-0.5">${curW.toFixed(1)} lbs</div>
+                    </div>
+                    <div class="rounded-xl bg-red-50 border border-red-200 p-2.5">
+                      <div class="text-[10px] font-bold uppercase text-red-600">Goal</div>
+                      <div class="text-sm font-extrabold text-red-700 mt-0.5">${targetW.toFixed(1)} lbs</div>
+                    </div>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold">
+                      <span class="text-slate-600">${remainingLbs} lbs remaining</span>
+                      <span class="text-slate-500">Target: ${targetDate}</span>
+                    </div>
+                    <div class="h-3 rounded-full bg-slate-200 overflow-hidden">
+                      <div class="h-full bg-red-600 rounded-full transition-all" style="width: ${goalPct}%"></div>
+                    </div>
+                  </div>
+
+                  ${(muscleSubLabel || prof.muscleCurrentMax || prof.muscleTargetMax) ? `
+                    <div class="rounded-xl bg-red-50/70 border border-red-200 p-3 space-y-1 text-xs">
+                      <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">Specific Focus Goal (${state.splitName})</div>
+                      ${muscleSubLabel ? `<div class="font-bold text-slate-900">${muscleSubLabel}</div>` : ''}
+                      <div class="text-slate-700">
+                        Current: <strong>${prof.muscleCurrentMax || '—'}</strong> · Target: <strong>${prof.muscleTargetMax || '—'}</strong>
+                        ${prof.muscleGoalDate ? ` · By <strong>${prof.muscleGoalDate}</strong>` : ''}
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  <form id="logWeighInForm" class="pt-1 flex items-end gap-2">
+                    <div class="flex-1">
+                      <label for="newWeighInInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Log Today's Weight (lbs)</label>
+                      <input id="newWeighInInput" type="number" step="0.1" min="70" max="600" placeholder="${curW.toFixed(1)}" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900" required />
+                    </div>
+                    <button type="submit" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0">
+                      + Log Weight
+                    </button>
+                  </form>
+                </section>
+
+                <section class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-base font-extrabold text-slate-900">Weight Goal Trend Graph</h3>
+                      <p class="text-xs text-slate-500">Logged weigh-ins (solid red) vs. goal target line (dashed green)</p>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500">${rawWeightHist.length} check-in${rawWeightHist.length === 1 ? '' : 's'}</span>
+                  </div>
+
+                  <div class="w-full overflow-x-auto rounded-xl bg-slate-50 border border-slate-200 p-2">
+                    <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-52 sm:h-56 select-none">
+                      <line x1="${padL}" y1="${padT}" x2="${chartW - padR}" y2="${padT}" stroke="#e2e8f0" stroke-width="1" />
+                      <line x1="${padL}" y1="${(padT + plotH / 2).toFixed(1)}" x2="${chartW - padR}" y2="${(padT + plotH / 2).toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />
+                      <line x1="${padL}" y1="${padT + plotH}" x2="${chartW - padR}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1.2" />
+
+                      <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" font-size="10" fill="#64748b" font-weight="700">${Math.round(maxVal)}</text>
+                      <text x="${padL - 8}" y="${(padT + plotH / 2 + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b" font-weight="700">${Math.round((maxVal + minVal) / 2)}</text>
+                      <text x="${padL - 8}" y="${padT + plotH + 4}" text-anchor="end" font-size="10" fill="#64748b" font-weight="700">${Math.round(minVal)}</text>
+
+                      <line x1="${padL}" y1="${goalY}" x2="${chartW - padR}" y2="${goalY}" stroke="#10b981" stroke-width="2" stroke-dasharray="6 4" />
+                      <text x="${chartW - padR}" y="${Number(goalY) - 6}" text-anchor="end" font-size="10" fill="#059669" font-weight="800">Goal: ${targetW} lbs</text>
+
+                      ${points.length > 1 ? `<polyline fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}" />` : ''}
+
+                      ${points.map(pt => `
+                        <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
+                        <text x="${pt.x.toFixed(1)}" y="${(pt.y - 10).toFixed(1)}" text-anchor="middle" font-size="10" fill="#0f172a" font-weight="800">${pt.weight}</text>
+                        <text x="${pt.x.toFixed(1)}" y="${chartH - 10}" text-anchor="middle" font-size="9.5" fill="#64748b" font-weight="600">${pt.date.slice(5)}</text>
+                      `).join('')}
+                    </svg>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Nutrition History & Workout History -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-start">
+                <section class="lg:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h3 class="text-base font-extrabold text-slate-900">Nutrition History</h3>
+                      <p class="text-xs text-slate-500">Saved daily calorie &amp; macro logs</p>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500">${macroHistory.length} entr${macroHistory.length === 1 ? 'y' : 'ies'}</span>
+                  </div>
+
+                  ${macroHistory.length ? `
+                    <div class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1">
+                      ${macroHistory.map(entry => `
+                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-xs">
+                          <div>
+                            <span class="font-extrabold text-slate-900">${entry.dayLabel}</span>
+                            <span class="text-[11px] text-slate-500 ml-1.5">${entry.dateLabel}</span>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <span class="font-semibold text-slate-700">
+                              ${Number(entry.kcal || 0).toLocaleString()} kcal · ${Number(entry.carbs || 0)}g C · ${Number(entry.fat || 0)}g F · ${Number(entry.protein || 0)}g P
+                            </span>
+                            <button type="button" data-delete-macro-history="${entry.id}" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer">
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-4">No nutrition history logged yet. Save your daily intake in the Nutrition tab to record entries here.</p>
+                  `}
+                </section>
+
+                <section class="lg:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h3 class="text-base font-extrabold text-slate-900">Workout History</h3>
+                      <p class="text-xs text-slate-500">Completed sessions &amp; end-of-day evaluations</p>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500">${workoutHistory.length} session${workoutHistory.length === 1 ? '' : 's'}</span>
+                  </div>
+
+                  ${workoutHistory.length ? `
+                    <div class="space-y-2.5 max-h-72 overflow-y-auto custom-scroll pr-1">
+                      ${workoutHistory.map(h => `
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                          <img src="${h.photo || DAY_PHOTOS.mon}" alt="${h.title}" class="w-12 h-12 rounded-lg object-cover shrink-0" />
+                          <div class="min-w-0">
+                            <div class="text-xs font-extrabold text-slate-900 truncate">${h.title}</div>
+                            <div class="text-[11px] text-slate-500">${h.date} · ${h.summary}</div>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-4">No completed workouts recorded yet. Submit a session on the Train tab to build your history.</p>
+                  `}
+                </section>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('logWeighInForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = parseFloat(document.getElementById('newWeighInInput')?.value || '');
+            if (Number.isNaN(val) || val < 70 || val > 600) return;
+            const todayIso = new Date().toISOString().slice(0, 10);
+            const nextHist = Array.isArray(state.goals?.weightHistory) ? [...state.goals.weightHistory] : [];
+            nextHist.push({ id: `wh-${Date.now()}`, date: todayIso, weight: Number(val.toFixed(1)) });
+            state.goals = {
+              ...(state.goals || {}),
+              startWeight: Number(state.goals?.startWeight || val),
+              latestWeight: Number(val.toFixed(1)),
+              targetWeight: targetW,
+              targetDate,
+              weightHistory: nextHist
+            };
+            saveState();
+            renderDayWorkspace();
+            showToast(`Logged weigh-in: ${val.toFixed(1)} lbs`);
+          });
+
           workspace.querySelectorAll('[data-delete-macro-history]').forEach((btn) => {
             btn.addEventListener('click', () => {
               const entryId = btn.getAttribute('data-delete-macro-history');
               if (!entryId) return;
               const currentHistory = Array.isArray(state.nutrition?.macroHistory) ? state.nutrition.macroHistory : [];
-              const nextHistory = currentHistory.filter(item => String(item.id) !== String(entryId));
               state.nutrition = {
                 ...(state.nutrition || {}),
-                macroHistory: nextHistory
+                macroHistory: currentHistory.filter(item => String(item.id) !== String(entryId))
               };
               saveState();
               renderDayWorkspace();
-              showToast('Deleted entry from running macro history.');
+              showToast('Deleted entry from nutrition history.');
             });
           });
 
@@ -2139,10 +2380,8 @@
         }
 
         // Train tab (Mon–Fri)
-        if (restPanel) {
-          restPanel.classList.add('hidden');
-          restPanel.classList.add('md:flex');
-        }
+        restPanel?.classList.remove('hidden');
+        restPanel?.classList.add('md:flex');
 
         const selectedActivities = Array.isArray(state.profile?.regularActivities)
           ? state.profile.regularActivities
@@ -2176,8 +2415,8 @@
         const defaultLifts = WORKOUT_CATALOG[defaultCat] || [];
 
         workspace.innerHTML = `
-          <div class="space-y-4 md:space-y-6">
-            <div class="hidden md:flex relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[196px] items-end bg-slate-900">
+          <div class="space-y-0 md:space-y-6">
+            <div class="hidden md:flex relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[168px] sm:min-h-[196px] items-end bg-slate-900">
               <img
                 src="${dayPhoto}"
                 onerror="this.onerror=null;this.src='https://placehold.co/1400x420/0f172a/f8fafc?text=CLUB+TRAINING';"
@@ -2185,21 +2424,21 @@
                 class="absolute inset-0 w-full h-full object-cover"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/10"></div>
-              <div class="relative z-10 w-full p-6 flex items-end justify-between gap-3 text-white">
+              <div class="relative z-10 w-full p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 text-white">
                 <div class="space-y-1 max-w-2xl">
-                  <h2 class="text-2xl font-extrabold tracking-tight">${currentDayObj.label} — ${currentDayObj.focus}</h2>
-                  <p class="text-sm text-slate-200">Controlled reps, smart rest intervals, and progressive overload.</p>
+                  <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">${currentDayObj.label} — ${currentDayObj.focus}</h2>
+                  <p class="text-xs sm:text-sm text-slate-200">Controlled reps, smart rest intervals, and progressive overload.</p>
                 </div>
               </div>
             </div>
 
-            <section class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4 md:space-y-5">
+            <section class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-200 pb-3.5">
-                <div class="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5">
+                <div class="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
                   ${DAYS.map(d => `
-                    <button type="button" data-train-day="${d.key}" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider cursor-pointer text-center ${
+                    <button type="button" data-train-day="${d.key}" class="px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center cursor-pointer ${
                       d.key === selectedKey
-                        ? 'bg-red-600 text-white border border-red-500'
+                        ? 'bg-red-600 text-white border border-red-500 shadow-sm'
                         : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700'
                     }">
                       ${d.label}
@@ -2214,12 +2453,29 @@
               <div class="space-y-3.5">
                 ${lifts.length ? lifts.map((lift, idx) => {
                   const setCount = Math.max(1, Number(lift.sets || 3));
+                  const completedSets = Array.isArray(lift.completedSets)
+                    ? lift.completedSets
+                    : Array.from({ length: setCount }, () => Boolean(lift.done));
+                  const setWeights = Array.isArray(lift.setWeights)
+                    ? lift.setWeights
+                    : Array.from({ length: setCount }, () => lift.weight || '');
+                  const setReps = Array.isArray(lift.setReps)
+                    ? lift.setReps
+                    : Array.from({ length: setCount }, () => '');
+                  const setFeels = Array.isArray(lift.setFeels)
+                    ? lift.setFeels
+                    : Array.from({ length: setCount }, () => Number(lift.feel || 4));
                   const restRec = getRecommendedRestForLift(lift);
                   const suggestedHint = lift.defaultWeight && lift.defaultWeight !== 'BW'
                     ? `${lift.defaultWeight} lbs`
                     : (lift.defaultWeight || 'lbs');
-                  const setRows = Array.from({ length: setCount }, (_, sIdx) => `
-                    <div class="grid grid-cols-12 items-center gap-1.5 sm:gap-2 rounded-xl bg-white border ${lift.done ? 'border-red-400 bg-red-50/30' : 'border-slate-200'} p-2 sm:p-2.5 text-xs">
+                  const setRows = Array.from({ length: setCount }, (_, sIdx) => {
+                    const isSetDone = Boolean(completedSets[sIdx]);
+                    const curWeightVal = setWeights[sIdx] ?? lift.weight ?? '';
+                    const curRepsVal = setReps[sIdx] ?? '';
+                    const curFeelVal = Number(setFeels[sIdx] ?? lift.feel ?? 4);
+                    return `
+                    <div class="grid grid-cols-12 items-center gap-1.5 sm:gap-2 rounded-xl bg-white border ${isSetDone ? 'border-red-400 bg-red-50/45' : 'border-slate-200'} p-2 sm:p-2.5 text-xs">
                       <div class="col-span-4 sm:col-span-3 flex items-center gap-1.5 font-extrabold text-slate-900">
                         <span>Set ${sIdx + 1}</span>
                         <button type="button" data-set-timer="${restRec.seconds}" data-timer-label="${restRec.label.replace(/"/g, '&quot;')}" title="Start ${restRec.formatted} rest timer" class="set-timer-btn px-1.5 sm:px-2 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-300 hover:border-red-400 text-slate-800 cursor-pointer flex items-center gap-1">
@@ -2228,25 +2484,33 @@
                         </button>
                       </div>
                       <div class="col-span-3 sm:col-span-3">
-                        <input type="text" data-weight-id="${lift.id}" value="${lift.weight || ''}" placeholder="${suggestedHint}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 sm:px-2.5 py-1.5 text-slate-900 font-semibold placeholder:text-slate-400 placeholder:font-normal" />
+                        <input type="text" data-weight-lift="${lift.id}" data-weight-set="${sIdx}" value="${String(curWeightVal).replace(/"/g, '&quot;')}" placeholder="${suggestedHint}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 sm:px-2.5 py-1.5 text-slate-900 font-semibold placeholder:text-slate-400 placeholder:font-normal" />
                       </div>
                       <div class="col-span-2 sm:col-span-2">
-                        <input type="text" value="" placeholder="${lift.reps || 'reps'}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 sm:px-2.5 py-1.5 text-slate-900 font-semibold placeholder:text-slate-400 placeholder:font-normal" />
+                        <input type="text" data-reps-lift="${lift.id}" data-reps-set="${sIdx}" value="${String(curRepsVal).replace(/"/g, '&quot;')}" placeholder="${lift.reps || 'reps'}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 sm:px-2.5 py-1.5 text-slate-900 font-semibold placeholder:text-slate-400 placeholder:font-normal" />
                       </div>
-                      <div class="col-span-3 sm:col-span-2">
-                        <select data-feel-id="${lift.id}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-1 sm:px-1.5 py-1.5 text-slate-900 font-semibold">
-                          ${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${Number(lift.feel) === n ? 'selected' : ''}>Feel ${n}</option>`).join('')}
+                      <div class="col-span-3 sm:col-span-2 flex items-center gap-1">
+                        <select data-feel-lift="${lift.id}" data-feel-set="${sIdx}" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-1 sm:px-1.5 py-1.5 text-slate-900 font-semibold">
+                          ${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${curFeelVal === n ? 'selected' : ''}>Feel ${n}</option>`).join('')}
                         </select>
+                        <button type="button" data-toggle-set-lift="${lift.id}" data-toggle-set-idx="${sIdx}" title="Toggle Set ${sIdx + 1} complete" class="sm:hidden px-2 py-1.5 rounded-lg font-extrabold cursor-pointer shrink-0 ${
+                          isSetDone ? 'bg-red-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-600'
+                        }">
+                          ✓
+                        </button>
                       </div>
                       <div class="hidden sm:flex sm:col-span-2 items-center justify-end gap-1.5">
-                        <button type="button" data-toggle-done="${lift.id}" class="px-2.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${
-                          lift.done ? 'bg-red-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-700 hover:text-slate-900'
+                        <button type="button" data-toggle-set-lift="${lift.id}" data-toggle-set-idx="${sIdx}" title="Toggle Set ${sIdx + 1} complete" class="px-2.5 py-1.5 rounded-lg font-extrabold cursor-pointer ${
+                          isSetDone ? 'bg-red-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-700 hover:text-slate-900'
                         }">
                           ✓
                         </button>
                       </div>
                     </div>
-                  `).join('');
+                  `;
+                  }).join('');
+
+                  const doneCount = completedSets.filter(Boolean).length;
 
                   return `
                     <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 sm:p-4 space-y-3">
@@ -2255,11 +2519,13 @@
                           <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Lift ${idx + 1} • Target ${lift.defaultWeight || lift.weight || 'BW'} × ${lift.reps} • Rest ${restRec.formatted}</span>
                           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${lift.name}</h3>
                         </div>
-                        <button type="button" data-toggle-done="${lift.id}" class="sm:hidden px-2.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer shrink-0 ${
-                          lift.done ? 'bg-red-600 text-white' : 'bg-white border border-slate-300 text-slate-600'
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${
+                          doneCount === setCount
+                            ? 'bg-red-600 text-white'
+                            : 'bg-white border border-slate-200 text-slate-600'
                         }">
-                          ✓
-                        </button>
+                          ${doneCount}/${setCount} Sets
+                        </span>
                       </div>
                       <div class="space-y-2">${setRows}</div>
                     </div>
@@ -2296,7 +2562,7 @@
                     </div>
                   </div>
                   <input id="newLiftReps" type="hidden" value="8–10" />
-                  <button type="submit" class="btn-primary-neon w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+                  <button type="submit" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
                     + Add Workout (3 Sets)
                   </button>
                 </form>
@@ -2311,7 +2577,7 @@
                       : `Submit ${currentDayObj.label}'s workout to score your feel ratings and auto-adjust upcoming days.`}
                   </p>
                 </div>
-                <button id="submitDayWorkoutBtn" type="button" class="btn-primary-neon w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm shrink-0 cursor-pointer">
+                <button id="submitDayWorkoutBtn" type="button" class="btn-primary-neon px-5 py-2.5 rounded-xl text-xs sm:text-sm shrink-0 cursor-pointer">
                   Submit ${currentDayObj.label} Workout
                 </button>
               </div>
@@ -2334,6 +2600,7 @@
             timerLabelText = btn.getAttribute('data-timer-label') || 'Rest Timer';
             renderTimer();
             const toggleBtn = document.getElementById('timerToggleBtn');
+            document.getElementById('restTimerPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             startCountdownInterval(toggleBtn);
           });
         });
@@ -2341,17 +2608,67 @@
         workspace.querySelectorAll('[data-train-day]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.selectedTrainDay = btn.getAttribute('data-train-day') || 'mon';
-            syncHeaderForTab();
             renderDayWorkspace();
           });
         });
 
-        workspace.querySelectorAll('[data-weight-id]').forEach(inp => {
-          inp.addEventListener('change', () => {
-            const id = inp.getAttribute('data-weight-id');
+        workspace.querySelectorAll('[data-weight-lift]').forEach(inp => {
+          const syncWeight = () => {
+            const id = inp.getAttribute('data-weight-lift');
+            const setIdx = Number(inp.getAttribute('data-weight-set'));
             const target = lifts.find(l => l.id === id);
-            if (target) {
-              target.weight = inp.value.trim();
+            if (target && !Number.isNaN(setIdx)) {
+              const total = Math.max(1, Number(target.sets || 3));
+              if (!Array.isArray(target.setWeights)) {
+                target.setWeights = Array.from({ length: total }, () => target.weight || '');
+              }
+              while (target.setWeights.length < total) target.setWeights.push('');
+              target.setWeights[setIdx] = inp.value.trim();
+              target.weight = target.setWeights.find(w => String(w).trim() !== '') || '';
+            }
+          };
+          inp.addEventListener('input', syncWeight);
+          inp.addEventListener('change', () => {
+            syncWeight();
+            saveState();
+          });
+        });
+
+        workspace.querySelectorAll('[data-reps-lift]').forEach(inp => {
+          const syncReps = () => {
+            const id = inp.getAttribute('data-reps-lift');
+            const setIdx = Number(inp.getAttribute('data-reps-set'));
+            const target = lifts.find(l => l.id === id);
+            if (target && !Number.isNaN(setIdx)) {
+              const total = Math.max(1, Number(target.sets || 3));
+              if (!Array.isArray(target.setReps)) {
+                target.setReps = Array.from({ length: total }, () => '');
+              }
+              while (target.setReps.length < total) target.setReps.push('');
+              target.setReps[setIdx] = inp.value.trim();
+            }
+          };
+          inp.addEventListener('input', syncReps);
+          inp.addEventListener('change', () => {
+            syncReps();
+            saveState();
+          });
+        });
+
+        workspace.querySelectorAll('[data-feel-lift]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const id = sel.getAttribute('data-feel-lift');
+            const setIdx = Number(sel.getAttribute('data-feel-set'));
+            const target = lifts.find(l => l.id === id);
+            if (target && !Number.isNaN(setIdx)) {
+              const total = Math.max(1, Number(target.sets || 3));
+              if (!Array.isArray(target.setFeels)) {
+                target.setFeels = Array.from({ length: total }, () => Number(target.feel || 4));
+              }
+              while (target.setFeels.length < total) target.setFeels.push(Number(target.feel || 4));
+              target.setFeels[setIdx] = Number(sel.value) || 3;
+              const activeFeels = target.setFeels.slice(0, total).map(v => Number(v || 4));
+              target.feel = Math.round(activeFeels.reduce((s, v) => s + v, 0) / activeFeels.length);
               saveState();
             }
           });
@@ -2368,12 +2685,21 @@
           });
         });
 
-        workspace.querySelectorAll('[data-toggle-done]').forEach(btn => {
+        workspace.querySelectorAll('[data-toggle-set-lift]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-toggle-done');
+            const id = btn.getAttribute('data-toggle-set-lift');
+            const setIdx = Number(btn.getAttribute('data-toggle-set-idx'));
             const target = lifts.find(l => l.id === id);
-            if (target) {
-              target.done = !target.done;
+            if (target && !Number.isNaN(setIdx)) {
+              const total = Math.max(1, Number(target.sets || 3));
+              if (!Array.isArray(target.completedSets)) {
+                target.completedSets = Array.from({ length: total }, () => Boolean(target.done));
+              }
+              while (target.completedSets.length < total) {
+                target.completedSets.push(false);
+              }
+              target.completedSets[setIdx] = !target.completedSets[setIdx];
+              target.done = target.completedSets.slice(0, total).every(Boolean);
               saveState();
               renderDayWorkspace();
             }
@@ -2384,7 +2710,6 @@
           const evalResult = evaluateAndAdjustFollowingDays(selectedKey);
           saveState();
           renderDayWorkspace();
-          renderHistory();
           showToast(`${evalResult.dayLabel} evaluated: ${evalResult.adjustmentNote}`);
         });
 
@@ -2417,7 +2742,6 @@
         renderDashboardOverview();
         renderTimer();
         renderDayWorkspace();
-        renderHistory();
         if (didWeeklyReset) {
           showToast('Saturday weekly reset: cleared weekly macro logs while keeping your running history.');
         }
