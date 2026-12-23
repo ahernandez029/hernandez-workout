@@ -3047,7 +3047,7 @@
         const macroHist = isSignedIn && Array.isArray(state.nutrition?.macroHistory) ? [...state.nutrition.macroHistory] : [];
 
         const firstRecordedW = weightHist.length ? Number(weightHist[0].weight || 0) : 0;
-        const startW = isSignedIn ? Number(g.startWeight || firstRecordedW || g.latestWeight || 0) : 0;
+        const startW = isSignedIn ? Number(g.startWeight || g.latestWeight || firstRecordedW || 0) : 0;
         const latestW = isSignedIn ? Number(g.latestWeight || startW || 0) : 0;
         const targetW = isSignedIn ? Number(g.targetWeight || 0) : 0;
         const rawDelta = Math.abs(startW - targetW);
@@ -3648,15 +3648,12 @@
         state.goals = state.goals || { weightHistory: [] };
         state.goals.weightHistory = Array.isArray(state.goals.weightHistory) ? state.goals.weightHistory : [];
         if (curW > 0) {
-          // Keep the user's onboarding/profile weight as the true starting weight until they log a new weigh-in
-          if (!Number(state.goals.startWeight) || state.goals.weightHistory.length === 0) {
-            state.goals.startWeight = curW;
-          }
+          // Match the Progress tab starting weight to the Current Weight entered in Profile & Goals
+          state.goals.startWeight = curW;
           if (state.goals.weightHistory.length === 0) {
             state.goals.latestWeight = curW;
             state.goals.weightHistory.push({ id: `wh-${Date.now()}`, date: getTodayIsoDate(), weight: curW });
           } else if (state.goals.weightHistory.length === 1 && !state.goals.weightHistory[0].id?.startsWith('wh-user-')) {
-            state.goals.startWeight = curW;
             state.goals.latestWeight = curW;
             state.goals.weightHistory[0].weight = curW;
           } else if (!Number(state.goals.latestWeight)) {
