@@ -215,7 +215,7 @@
           <div class="text-[11px] font-extrabold uppercase tracking-widest text-red-600">Club Dashboard</div>
           <h2 id="dashboardGreeting" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Hernandez Club Dashboard</h2>
           <p id="dashboardSubtext" class="text-xs sm:text-sm text-slate-600 mt-0.5">
-            Click Preview Sign-In or Preview Sign-Up in the Sign In modal to test the full dashboard immediately.
+            Sign in or create your club account to load your profile, workouts, and nutrition targets.
           </p>
         </div>
 
@@ -385,36 +385,52 @@
     </button>
   </aside>
 
-  <!-- Sign-In / Sign-Up Modal -->
+  <!-- Member Sign-In / Sign-Up Modal -->
   <div id="cloudSyncModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 id="cloudModalHeading" class="text-lg font-extrabold text-slate-900">Member Sign In</h3>
-          <p class="text-xs text-slate-500">Use Preview Sign-In or Sign-Up to test immediately.</p>
+          <p id="cloudModalSubtitle" class="text-xs text-slate-500">Access your workouts, macros, and club profile.</p>
         </div>
         <button id="closeCloudModalBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Close</button>
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
         <button id="authModeSignInTab" type="button" class="py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer">Sign In</button>
-        <button id="authModeSignUpTab" type="button" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer">Sign Up</button>
+        <button id="authModeSignUpTab" type="button" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer">Create Account</button>
       </div>
 
-      <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 space-y-2.5">
-        <div class="text-xs font-extrabold text-amber-900">Interactive Preview Mode</div>
-        <p class="text-xs text-amber-800 leading-relaxed">
-          Unlock all tabs, workouts, macro logging, friend requests, and 1-on-1 chat right here.
-        </p>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="previewDemoSignInBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
-            Preview Sign-In
-          </button>
-          <button id="previewDemoSignUpBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-red-600 hover:bg-red-700 text-white cursor-pointer">
-            Preview Sign-Up
-          </button>
+      <form id="memberAuthForm" class="space-y-3">
+        <div>
+          <label for="authEmailInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Email Address</label>
+          <input id="authEmailInput" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
         </div>
+        <div>
+          <label for="authPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+          <input id="authPasswordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <p id="authErrorMsg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+        <button id="memberAuthSubmitBtn" type="submit" class="btn-primary-neon w-full py-2.5 px-4 rounded-xl text-sm cursor-pointer">
+          Sign In
+        </button>
+      </form>
+
+      <div class="relative flex items-center py-0.5">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="shrink mx-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">or</span>
+        <div class="flex-grow border-t border-slate-200"></div>
       </div>
+
+      <button id="googleAuthBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+          <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.1 7.4 24 12 24z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
 
       <div id="signOutSection" class="hidden pt-1">
         <button id="signOutBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 cursor-pointer">
@@ -668,16 +684,25 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut as firebaseSignOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot, addDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     (function () {
-      // Optional Cloud Sync (Firestore) when __firebase_config is present in environment
+      // Optional Cloud Sync (Firestore + Firebase Auth) when __firebase_config is present in environment
       let cloudDb = null;
       let cloudAuth = null;
       let cloudUser = null;
       const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
       const LOCAL_STORAGE_KEY = 'hernandez_club_state_v2_6';
+      const LOCAL_ACCOUNTS_KEY = 'hernandez_club_accounts_v2_6';
       let publicDirectoryMap = {};
       let activeChatUnsub = null;
       let isTimerMuted = false;
@@ -714,6 +739,15 @@
           const cleanCopy = JSON.parse(JSON.stringify(state));
           if (cleanCopy.nutrition) delete cleanCopy.nutrition.screenshot;
           localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cleanCopy));
+          const emailKey = String(state.memberEmail || '').trim().toLowerCase();
+          if (emailKey) {
+            const accounts = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}');
+            accounts[emailKey] = {
+              ...(accounts[emailKey] || {}),
+              state: cleanCopy
+            };
+            localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+          }
         } catch (err) {
           console.warn('Local backup skipped:', err);
         }
@@ -771,6 +805,29 @@
         }
       }
 
+      async function loadCloudUserProfile(user) {
+        if (!cloudDb || !user) return;
+        try {
+          const userDocRef = doc(cloudDb, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+          const snap = await getDoc(userDocRef);
+          if (snap.exists()) {
+            const saved = snap.data() || {};
+            state = { ...JSON.parse(JSON.stringify(EMPTY_STATE)), ...saved, memberEmail: user.email || saved.memberEmail || '' };
+            isSignedIn = true;
+            renderAll();
+          } else {
+            state = JSON.parse(JSON.stringify(EMPTY_STATE));
+            state.memberEmail = user.email || '';
+            state.memberName = user.displayName || '';
+            isSignedIn = true;
+            renderAll();
+            openOnboardingModal();
+          }
+        } catch (err) {
+          console.warn('Could not load cloud profile:', err);
+        }
+      }
+
       async function initCloudSync() {
         try {
           if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
@@ -779,45 +836,31 @@
           const app = initializeApp(cfg);
           cloudAuth = getAuth(app);
           cloudDb = getFirestore(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const cred = await signInWithCustomToken(cloudAuth, __initial_auth_token);
-            cloudUser = cred.user;
-          } else {
-            const cred = await signInAnonymously(cloudAuth);
-            cloudUser = cred.user;
-          }
-          if (!cloudUser) return;
 
-          // Listen to public member profiles so friends see updated thumbnail photos
-          const pubCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members');
-          onSnapshot(pubCol, (snap) => {
-            const nextMap = {};
-            snap.forEach(d => {
-              const data = d.data() || {};
-              const h = normalizeMemberHandle(data.memberHandle || d.id);
-              if (h) nextMap[h] = data;
-            });
-            publicDirectoryMap = nextMap;
-            if (Array.isArray(state.friends)) {
-              state.friends = state.friends.map(f => {
-                const pub = publicDirectoryMap[normalizeMemberHandle(f.handle)];
-                return pub ? { ...f, avatarUrl: pub.avatarUrl || f.avatarUrl || '', splitName: pub.splitName || f.splitName } : f;
-              });
-            }
-            renderFriendsDock();
-          }, (err) => console.warn('Public member snapshot error:', err));
+          onAuthStateChanged(cloudAuth, async (user) => {
+            cloudUser = user || null;
+            if (cloudUser) {
+              const pubCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members');
+              onSnapshot(pubCol, (snap) => {
+                const nextMap = {};
+                snap.forEach(d => {
+                  const data = d.data() || {};
+                  const h = normalizeMemberHandle(data.memberHandle || d.id);
+                  if (h) nextMap[h] = data;
+                });
+                publicDirectoryMap = nextMap;
+                if (Array.isArray(state.friends)) {
+                  state.friends = state.friends.map(f => {
+                    const pub = publicDirectoryMap[normalizeMemberHandle(f.handle)];
+                    return pub ? { ...f, avatarUrl: pub.avatarUrl || f.avatarUrl || '', splitName: pub.splitName || f.splitName } : f;
+                  });
+                }
+                renderFriendsDock();
+              }, (err) => console.warn('Public member snapshot error:', err));
 
-          // Restore saved user profile & avatar if available
-          const userDocRef = doc(cloudDb, 'artifacts', appId, 'users', cloudUser.uid, 'profile', 'main');
-          const snap = await getDoc(userDocRef);
-          if (snap.exists()) {
-            const saved = snap.data() || {};
-            if (saved.memberHandle) {
-              state = { ...state, ...saved };
-              isSignedIn = true;
-              renderAll();
+              await loadCloudUserProfile(cloudUser);
             }
-          }
+          });
         } catch (err) {
           console.warn('Cloud sync init skipped:', err);
         }
@@ -2336,7 +2379,6 @@
                 if (val < 1 || val > 650) continue;
                 const dx = Math.abs(cand.cx - lbl.cx);
                 const dy = lbl.cy - cand.cy;
-                // In MyFitnessPal dark-mode summary, gram value sits directly above label (dy > 0)
                 if (dy > 0 && dy < lbl.h * 6.5 && dx < 140) {
                   const score = dy + dx * 1.4;
                   if (score < bestScore) {
@@ -2391,7 +2433,6 @@
               if (calMatch) kcal = Number(calMatch[1]);
             }
 
-            // Match MFP summary columns even when percentage labels (32%, 33%, 35%) are between values and labels
             if (!carbs || !fat || !protein) {
               const pctAndGrams = normalized.match(/(?:\d{1,3}%\s+){0,3}(\d{1,3})\s*g\s+(\d{1,3})\s*g\s+(\d{1,3})\s*g/i);
               if (pctAndGrams) {
@@ -2460,7 +2501,6 @@
                 for (let i = 0; i < d.length; i += 4) {
                   const maxC = Math.max(d[i], d[i + 1], d[i + 2]);
                   const minC = Math.min(d[i], d[i + 1], d[i + 2]);
-                  // Remove colored ring segments on dark MFP summary cards so OCR sees clean digits
                   if (isDark && (maxC - minC) > 36) {
                     d[i] = d[i + 1] = d[i + 2] = 255;
                     continue;
@@ -2502,14 +2542,12 @@
                 return;
               }
 
-              // Crop strictly to the MFP top summary card (below header, above Copy from/Edit buttons)
               const summaryCardImg = await preprocessForOcr(dataUrl, { x: 0.02, y: 0.06, w: 0.96, h: 0.18 }, 1.85);
               const cardRes = await window.Tesseract.recognize(summaryCardImg, 'eng');
               const cardText = cardRes?.data?.text || '';
               let parsed = parseOcrMacros(cardText, cardRes?.data?.words || []);
               const logs = [`[Summary Card]\n${cardText.trim()}`];
 
-              // Tight zoom on the calorie ring if calories were missed
               if (!parsed.kcal) {
                 const ringImg = await preprocessForOcr(dataUrl, { x: 0.03, y: 0.08, w: 0.28, h: 0.15 }, 2.0);
                 const ringRes = await window.Tesseract.recognize(ringImg, 'eng');
@@ -2519,7 +2557,6 @@
                 if (ringMatch) parsed.kcal = Number(ringMatch[1]);
               }
 
-              // Fallback to full top 35% if any macro is still missing
               if (!parsed.kcal || !parsed.protein || !parsed.carbs || !parsed.fat) {
                 const topImg = await preprocessForOcr(dataUrl, { x: 0, y: 0, w: 1, h: 0.35 }, 1.65);
                 const topRes = await window.Tesseract.recognize(topImg, 'eng');
@@ -2614,7 +2651,6 @@
               date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
               ...entry
             });
-            // Discard screenshot after submit so only macro numbers are kept in history
             state.nutrition.screenshot = '';
             closeNutLightbox();
             syncProfileToCloud();
@@ -2795,9 +2831,16 @@
 
       function openAuthModal(mode = 'signin') {
         authModalMode = mode;
-        document.getElementById('cloudModalHeading').textContent = mode === 'signup' ? 'Create Club Account' : 'Member Sign In';
-        document.getElementById('authModeSignInTab').className = mode === 'signin' ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer' : 'py-2 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer';
-        document.getElementById('authModeSignUpTab').className = mode === 'signup' ? 'py-2 rounded-lg text-xs font-extrabold bg-red-600 text-white shadow-sm cursor-pointer' : 'py-2 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer';
+        const isSignUp = mode === 'signup';
+        document.getElementById('cloudModalHeading').textContent = isSignUp ? 'Create Club Account' : 'Member Sign In';
+        const sub = document.getElementById('cloudModalSubtitle');
+        if (sub) sub.textContent = isSignUp ? 'Create your member login to build your personalized plan.' : 'Access your workouts, macros, and club profile.';
+        const submitBtn = document.getElementById('memberAuthSubmitBtn');
+        if (submitBtn) submitBtn.textContent = isSignUp ? 'Create Account' : 'Sign In';
+        const errBox = document.getElementById('authErrorMsg');
+        if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+        document.getElementById('authModeSignInTab').className = !isSignUp ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer' : 'py-2 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer';
+        document.getElementById('authModeSignUpTab').className = isSignUp ? 'py-2 rounded-lg text-xs font-extrabold bg-red-600 text-white shadow-sm cursor-pointer' : 'py-2 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer';
         document.getElementById('cloudSyncModal')?.classList.remove('hidden');
       }
 
@@ -3282,7 +3325,11 @@
         renderFriendsDock();
       }
 
-      function performSignOut() {
+      async function performSignOut() {
+        if (cloudAuth) {
+          try { await firebaseSignOut(cloudAuth); } catch {}
+        }
+        cloudUser = null;
         isSignedIn = false;
         activeChatHandle = '';
         draftMemberAvatar = '';
@@ -3317,26 +3364,97 @@
       document.getElementById('closeCloudModalBtn')?.addEventListener('click', closeAuthModal);
       document.getElementById('signOutBtn')?.addEventListener('click', performSignOut);
 
-      document.getElementById('previewDemoSignInBtn')?.addEventListener('click', async () => {
-        isSignedIn = true;
-        const localSaved = loadLocalStateBackup();
-        state = localSaved && localSaved.memberHandle ? localSaved : JSON.parse(JSON.stringify(DEMO_STATE));
-        if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-          try { await Notification.requestPermission(); } catch {}
+      function showAuthError(msg) {
+        const errBox = document.getElementById('authErrorMsg');
+        if (!errBox) return;
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      }
+
+      function finishLocalMemberLogin(email, isNewAccount) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        const accounts = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}');
+        if (isNewAccount) {
+          state = JSON.parse(JSON.stringify(EMPTY_STATE));
+          state.memberEmail = cleanEmail;
+          accounts[cleanEmail] = { createdAt: new Date().toISOString(), state };
+          localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+          isSignedIn = true;
+          saveLocalStateBackup();
+          closeAuthModal();
+          renderAll();
+          openOnboardingModal();
+          showToast('Account created! Complete your profile below.');
+        } else {
+          const existing = accounts[cleanEmail]?.state || loadLocalStateBackup();
+          if (existing && (existing.memberEmail === cleanEmail || existing.memberHandle)) {
+            state = { ...JSON.parse(JSON.stringify(EMPTY_STATE)), ...existing, memberEmail: cleanEmail };
+          } else {
+            state = JSON.parse(JSON.stringify(EMPTY_STATE));
+            state.memberEmail = cleanEmail;
+          }
+          isSignedIn = true;
+          saveLocalStateBackup();
+          closeAuthModal();
+          renderAll();
+          if (!state.memberHandle) {
+            openOnboardingModal();
+          } else {
+            showToast(`Welcome back, ${getMemberDisplayId(state)}!`);
+          }
         }
-        closeAuthModal();
-        renderAll();
-        showToast(`Signed in as ${getMemberDisplayId(state)}!`);
+      }
+
+      document.getElementById('memberAuthForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = String(document.getElementById('authEmailInput')?.value || '').trim();
+        const password = String(document.getElementById('authPasswordInput')?.value || '');
+        const submitBtn = document.getElementById('memberAuthSubmitBtn');
+        if (!email || password.length < 6) {
+          showAuthError('Enter a valid email and a password of at least 6 characters.');
+          return;
+        }
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          if (cloudAuth) {
+            if (authModalMode === 'signup') {
+              await createUserWithEmailAndPassword(cloudAuth, email, password);
+            } else {
+              await signInWithEmailAndPassword(cloudAuth, email, password);
+            }
+            closeAuthModal();
+            showToast(authModalMode === 'signup' ? 'Account created!' : 'Signed in!');
+          } else {
+            finishLocalMemberLogin(email, authModalMode === 'signup');
+          }
+        } catch (err) {
+          const code = String(err?.code || '');
+          if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) {
+            showAuthError('Incorrect email or password. Need an account? Switch to Create Account.');
+          } else if (code.includes('email-already-in-use')) {
+            showAuthError('That email already has an account. Switch to Sign In.');
+          } else {
+            showAuthError(err?.message || 'Could not complete sign-in. Please try again.');
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
       });
 
-      document.getElementById('previewDemoSignUpBtn')?.addEventListener('click', () => {
-        isSignedIn = true;
-        state = JSON.parse(JSON.stringify(EMPTY_STATE));
-        state.memberEmail = 'new.member@hernandezfit.com';
-        state.friendRequests = [{ id: 'req-welcome', handle: 'coach_mike', name: 'Mike Morales', splitName: 'Weight Lifting', time: 'just now' }];
-        closeAuthModal();
-        renderAll();
-        openOnboardingModal();
+      document.getElementById('googleAuthBtn')?.addEventListener('click', async () => {
+        try {
+          if (cloudAuth) {
+            const provider = new GoogleAuthProvider();
+            await signInWithPopup(cloudAuth, provider);
+            closeAuthModal();
+            showToast('Signed in with Google!');
+          } else {
+            finishLocalMemberLogin('member@gmail.com', false);
+          }
+        } catch (err) {
+          showAuthError(err?.message || 'Google sign-in was cancelled or blocked.');
+        }
       });
 
       [document.getElementById('headerProfileBtn'), document.getElementById('mobileHeaderProfileBtn'), document.getElementById('mobileOverviewProfileBtn')].forEach(btn => {
