@@ -2728,8 +2728,15 @@
             if (carbLbl && fatLbl && protLbl && carbLbl.cx < fatLbl.cx && fatLbl.cx < protLbl.cx) {
               const rowY = (carbLbl.cy + fatLbl.cy + protLbl.cy) / 3;
               const rowH = Math.max(carbLbl.h, fatLbl.h, protLbl.h);
+              // Support both "value above label" (light UI) and "value below label" (MyFitnessPal dark-mode card)
               const rowTokens = gramTokens
-                .filter(t => (rowY - t.cy) > rowH * 0.6 && (rowY - t.cy) < rowH * 6.5)
+                .filter(t => {
+                  const dyAbove = rowY - t.cy;
+                  const dyBelow = t.cy - rowY;
+                  const inAboveBand = dyAbove > rowH * 0.6 && dyAbove < rowH * 6.5;
+                  const inBelowBand = dyBelow > rowH * 0.6 && dyBelow < rowH * 3.2;
+                  return inAboveBand || inBelowBand;
+                })
                 .sort((a, b) => a.cx - b.cx);
 
               if (rowTokens.length >= 3) {
@@ -2901,32 +2908,32 @@
                 return;
               }
 
-              const summaryCardImg = await preprocessForOcr(dataUrl, { x: 0.02, y: 0.06, w: 0.96, h: 0.18 }, 1.85);
+              const summaryCardImg = await preprocessForOcr(dataUrl, { x: 0.02, y: 0.14, w: 0.96, h: 0.25 }, 1.85);
               const cardRes = await window.Tesseract.recognize(summaryCardImg, 'eng');
               const cardText = cardRes?.data?.text || '';
               let parsed = parseOcrMacros(cardText, cardRes?.data?.words || []);
               const logs = [`[Summary Card]\n${cardText.trim()}`];
 
               if (!parsed.kcal) {
-                const ringImg = await preprocessForOcr(dataUrl, { x: 0.03, y: 0.08, w: 0.28, h: 0.15 }, 2.0);
+                const ringImg = await preprocessForOcr(dataUrl, { x: 0.03, y: 0.16, w: 0.55, h: 0.12 }, 2.0);
                 const ringRes = await window.Tesseract.recognize(ringImg, 'eng');
                 const ringText = normalizeOcrText(ringRes?.data?.text || '');
-                logs.push(`[Ring Zoom]\n${ringText.trim()}`);
+                logs.push(`[Calories Band]\n${ringText.trim()}`);
                 const ringMatch = ringText.match(/\b([4-9]\d{2}|[1-6]\d{3})\b/);
                 if (ringMatch) parsed.kcal = Number(ringMatch[1]);
               }
 
               if (!parsed.kcal || !parsed.protein || !parsed.carbs || !parsed.fat) {
-                const topImg = await preprocessForOcr(dataUrl, { x: 0, y: 0, w: 1, h: 0.35 }, 1.65);
-                const topRes = await window.Tesseract.recognize(topImg, 'eng');
-                const topText = topRes?.data?.text || '';
-                logs.push(`[Top 35%]\n${topText.trim()}`);
-                const topParsed = parseOcrMacros(topText, topRes?.data?.words || []);
+                const macroCardImg = await preprocessForOcr(dataUrl, { x: 0.02, y: 0.25, w: 0.96, h: 0.14 }, 2.1);
+                const macroRes = await window.Tesseract.recognize(macroCardImg, 'eng');
+                const macroText = macroRes?.data?.text || '';
+                logs.push(`[Macro Card]\n${macroText.trim()}`);
+                const macroParsed = parseOcrMacros(macroText, macroRes?.data?.words || []);
                 parsed = {
-                  kcal: parsed.kcal || topParsed.kcal,
-                  carbs: parsed.carbs || topParsed.carbs,
-                  fat: parsed.fat || topParsed.fat,
-                  protein: parsed.protein || topParsed.protein
+                  kcal: parsed.kcal || macroParsed.kcal,
+                  carbs: parsed.carbs || macroParsed.carbs,
+                  fat: parsed.fat || macroParsed.fat,
+                  protein: parsed.protein || macroParsed.protein
                 };
               }
 
