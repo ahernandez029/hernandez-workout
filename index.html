@@ -2669,25 +2669,26 @@
             const findGramNearLabel = (labelRegex) => {
               const lbl = normWords.find(w => labelRegex.test(w.clean));
               if (!lbl) return 0;
-              let bestScore = Infinity;
-              let bestVal = 0;
-              for (const cand of normWords) {
-                if (cand === lbl || cand.clean.includes('%')) continue;
-                const m = cand.clean.match(/^(\d{1,3})g?$/i);
-                if (!m) continue;
-                const val = Number(m[1]);
-                if (val < 1 || val > 650) continue;
-                const dx = Math.abs(cand.cx - lbl.cx);
-                const dy = lbl.cy - cand.cy;
-                if (dy > 0 && dy < lbl.h * 6.5 && dx < 140) {
-                  const score = dy + dx * 1.4;
-                  if (score < bestScore) {
-                    bestScore = score;
-                    bestVal = val;
-                  }
-                }
-              }
-              return bestVal;
+              const candidates = normWords
+                .filter(cand => {
+                  if (cand === lbl || cand.clean.includes('%')) return false;
+                  const m = cand.clean.match(/^(\d{1,3})g?$/i);
+                  if (!m) return false;
+                  const val = Number(m[1]);
+                  if (val < 1 || val > 650) return false;
+                  const dx = Math.abs(cand.cx - lbl.cx);
+                  const dy = lbl.cy - cand.cy;
+                  return dy > 0 && dy < lbl.h * 6.5 && dx < 140;
+                })
+                .map(cand => ({
+                  val: Number(cand.clean.match(/^(\d{1,3})g?$/i)[1]),
+                  cx: cand.cx,
+                  dy: lbl.cy - cand.cy,
+                  dx: Math.abs(cand.cx - lbl.cx)
+                }))
+                .sort((a, b) => (a.dy + a.dx * 1.4) - (b.dy + b.dx * 1.4));
+
+              return candidates.length ? candidates[0].val : 0;
             };
 
             let kcal = 0;
@@ -2708,11 +2709,56 @@
               }
             }
 
+            // Detect a 3-column horizontal macro row (Carbs | Fat | Protein) in order left-to-right
+            const gramTokens = normWords
+              .filter(w => !w.clean.includes('%') && /^(\d{1,3})g?$/i.test(w.clean))
+              .map(w => ({
+                val: Number(w.clean.match(/^(\d{1,3})g?$/i)[1]),
+                cx: w.cx,
+                cy: w.cy,
+                h: w.h
+              }))
+              .filter(t => t.val >= 1 && t.val <= 650);
+
+            const carbLbl = normWords.find(w => /^(carbs?|carbohydrates?)$/.test(w.clean));
+            const fatLbl = normWords.find(w => /^fat$/.test(w.clean));
+            const protLbl = normWords.find(w => /^protein$/.test(w.clean));
+
+            let rowMacros = { carbs: 0, fat: 0, protein: 0 };
+            if (carbLbl && fatLbl && protLbl && carbLbl.cx < fatLbl.cx && fatLbl.cx < protLbl.cx) {
+              const rowY = (carbLbl.cy + fatLbl.cy + protLbl.cy) / 3;
+              const rowH = Math.max(carbLbl.h, fatLbl.h, protLbl.h);
+              const rowTokens = gramTokens
+                .filter(t => (rowY - t.cy) > rowH * 0.6 && (rowY - t.cy) < rowH * 6.5)
+                .sort((a, b) => a.cx - b.cx);
+
+              if (rowTokens.length >= 3) {
+                const pickClosestToX = (targetX, usedSet) => {
+                  let best = null;
+                  let bestDist = Infinity;
+                  for (const tok of rowTokens) {
+                    if (usedSet.has(tok)) continue;
+                    const dist = Math.abs(tok.cx - targetX);
+                    if (dist < bestDist) {
+                      bestDist = dist;
+                      best = tok;
+                    }
+                  }
+                  if (best) usedSet.add(best);
+                  return best ? best.val : 0;
+                };
+                const used = new Set();
+                rowMacros.carbs = pickClosestToX(carbLbl.cx, used);
+                rowMacros.fat = pickClosestToX(fatLbl.cx, used);
+                rowMacros.protein = pickClosestToX(protLbl.cx, used);
+              }
+            }
+
             return {
               kcal,
-              carbs: findGramNearLabel(/^(carbs?|carbohydrates?)$/),
-              fat: findGramNearLabel(/^fat$/),
-              protein: findGramNearLabel(/^protein$/)
+              carbs: rowMacros.carbs || findGramNearLabel(/^(carbs?|carbohydrates?)$/),
+              fat: rowMacros.fat || findGramNearLabel(/^fat$/),
+              protein: rowMacros.protein || findGramNearLabel(/^protein$/)
             };
           };
 
@@ -2733,12 +2779,12 @@
               if (calMatch) kcal = Number(calMatch[1]);
             }
 
-            if (!carbs || !fat || !protein) {
+            if (!carbs && !fat && !protein) {
               const pctAndGrams = normalized.match(/(?:\d{1,3}%\s+){0,3}(\d{1,3})\s*g\s+(\d{1,3})\s*g\s+(\d{1,3})\s*g/i);
               if (pctAndGrams) {
-                if (!carbs) carbs = Number(pctAndGrams[1]);
-                if (!fat) fat = Number(pctAndGrams[2]);
-                if (!protein) protein = Number(pctAndGrams[3]);
+                carbs = Number(pctAndGrams[1]);
+                fat = Number(pctAndGrams[2]);
+                protein = Number(pctAndGrams[3]);
               }
             }
 
@@ -2746,6 +2792,16 @@
               if (!text || /%/.test(text)) return 0;
               const gram = text.match(/\b(\d{1,3})\s*g\b/i);
               return gram ? Number(gram[1]) : 0;
+            };
+
+            const usedGramValues = new Set([carbs, fat, protein].filter(Boolean));
+            const pickLineGrams = (text) => {
+              const val = extractGrams(text);
+              if (!val) return 0;
+              if (usedGramValues.has(val) && (carbs === fat || fat === protein || carbs === protein)) {
+                return 0;
+              }
+              return val;
             };
 
             for (let i = 0; i < lines.length; i++) {
@@ -2756,12 +2812,15 @@
               const next = lines[i + 1] || '';
               if (!carbs && /\b(carbs?|carbohydrates?)\b/.test(lower)) {
                 carbs = extractGrams(prev) || extractGrams(prev2) || extractGrams(line) || extractGrams(next);
+                if (carbs) usedGramValues.add(carbs);
               }
               if (!fat && /\b(total\s+)?fat\b/.test(lower) && !/\b(saturated|trans|poly|mono)\b/.test(lower)) {
-                fat = extractGrams(prev) || extractGrams(prev2) || extractGrams(line) || extractGrams(next);
+                fat = pickLineGrams(prev) || pickLineGrams(prev2) || pickLineGrams(line) || pickLineGrams(next);
+                if (fat) usedGramValues.add(fat);
               }
               if (!protein && /\bprotein\b/.test(lower)) {
-                protein = extractGrams(prev) || extractGrams(prev2) || extractGrams(line) || extractGrams(next);
+                protein = pickLineGrams(prev) || pickLineGrams(prev2) || pickLineGrams(line) || pickLineGrams(next);
+                if (protein) usedGramValues.add(protein);
               }
               if (!kcal && /\b(calories|total calories|net calories|k?cal)\b/.test(lower)) {
                 const m = prev.match(/\b(\d{3,4})\b/) || line.match(/\b(\d{3,4})\b/) || next.match(/\b(\d{3,4})\b/);
