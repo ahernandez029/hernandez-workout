@@ -830,8 +830,18 @@
 
       async function initCloudSync() {
         try {
-          if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-          const cfg = JSON.parse(__firebase_config);
+          const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAfnKoogJX8HlixEBT6Fmha6ulD4jeACOE",
+            authDomain: "hernandez-workout.firebaseapp.com",
+            projectId: "hernandez-workout",
+            storageBucket: "hernandez-workout.firebasestorage.app",
+            messagingSenderId: "579093808651",
+            appId: "1:579093808651:web:2521e933a9a7f57329e90e",
+            measurementId: "G-PCC12B04GR"
+          };
+          const cfg = (typeof __firebase_config !== 'undefined' && __firebase_config)
+            ? JSON.parse(__firebase_config)
+            : DEFAULT_FIREBASE_CONFIG;
           if (!cfg || !cfg.apiKey) return;
           const app = initializeApp(cfg);
           cloudAuth = getAuth(app);
@@ -1874,7 +1884,16 @@
                   const completedSets = Array.isArray(lift.completedSets) ? lift.completedSets : Array(numSets).fill(false);
                   const setWeights = Array.isArray(lift.setWeights) ? lift.setWeights : Array(numSets).fill('');
                   const setReps = Array.isArray(lift.setReps) ? lift.setReps : Array(numSets).fill('');
-                  const suggestedW = lift.weight || lift.defaultWeight || 'BW';
+                  const rawSuggestedW = lift.weight || lift.defaultWeight || 'BW';
+                  const isDbLift = rawSuggestedW !== 'BW' && isDumbbellLiftName(lift.name);
+                  const suggestedW = isDbLift ? snapDumbbellWeightValue(rawSuggestedW) : rawSuggestedW;
+                  const adjCfg = isDbLift ? getAdjustableDumbbellConfig() : null;
+                  const loadLabelText = suggestedW === 'BW'
+                    ? 'Bodyweight'
+                    : `${escapeHtml(suggestedW)} lbs${isDbLift ? ` (per hand${adjCfg?.enabled ? ` · ${adjCfg.range} lbs, ${adjCfg.step}s` : ''})` : ''}`;
+                  const placeholderWeightText = suggestedW === 'BW'
+                    ? 'BW'
+                    : `${escapeHtml(suggestedW)} lbs${isDbLift ? ' / hand' : ''}`;
                   const restMeta = getRestMeta(lift);
 
                   return `
@@ -1886,7 +1905,7 @@
                             <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(lift.name)}</h4>
                           </div>
                           <p class="text-xs text-slate-500 pl-8">
-                            Target: <strong>${numSets} sets × ${escapeHtml(lift.reps || '8–10')} reps</strong> · Load: <strong>${suggestedW === 'BW' ? 'Bodyweight' : `${escapeHtml(suggestedW)} lbs`}</strong>
+                            Target: <strong>${numSets} sets × ${escapeHtml(lift.reps || '8–10')} reps</strong> · Load: <strong>${loadLabelText}</strong>
                           </p>
                         </div>
 
@@ -1918,7 +1937,7 @@
                                 </button>
                               </div>
                               <div class="grid grid-cols-2 gap-1.5">
-                                <input type="text" data-set-weight="${escapeHtml(lift.id)}:${sIdx}" value="${escapeHtml(sW)}" placeholder="${suggestedW === 'BW' ? 'BW' : `${escapeHtml(suggestedW)} lbs`}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
+                                <input type="text" data-set-weight="${escapeHtml(lift.id)}:${sIdx}" value="${escapeHtml(sW)}" placeholder="${placeholderWeightText}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
                                 <input type="text" data-set-reps="${escapeHtml(lift.id)}:${sIdx}" value="${escapeHtml(sR)}" placeholder="${escapeHtml(lift.reps || 'Reps')}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
                               </div>
                             </div>
@@ -1996,12 +2015,27 @@
             state.days = state.days || {};
             state.days[selectedTrainDay] = state.days[selectedTrainDay] || { prescribed: [] };
             const isBodyweight = /push-up|plank|knee raises/i.test(liftName);
+            const bodyWeight = Math.max(110, Number(state.goals?.latestWeight || state.goals?.startWeight || 185));
+            let defaultLoad = '65';
+            if (isBodyweight) {
+              defaultLoad = 'BW';
+            } else if (isDumbbellLiftName(liftName)) {
+              const lowerName = liftName.toLowerCase();
+              const mult = /lateral raises/.test(lowerName) ? 0.08
+                : /curl/.test(lowerName) ? 0.11
+                : /goblet/.test(lowerName) ? 0.24
+                : /row/.test(lowerName) ? 0.22
+                : 0.16;
+              defaultLoad = snapDumbbellWeightValue(bodyWeight * mult);
+            } else {
+              defaultLoad = String(Math.max(5, Math.round((bodyWeight * 0.35) / 5) * 5));
+            }
             state.days[selectedTrainDay].prescribed.push({
               id: `${selectedTrainDay}-${Date.now()}`,
               name: liftName,
               sets: 3,
               reps: isBodyweight ? '12–15' : '8–12',
-              defaultWeight: isBodyweight ? 'BW' : '65',
+              defaultWeight: defaultLoad,
               done: false
             });
             syncProfileToCloud();
@@ -3098,12 +3132,15 @@
           if (/decline barbell/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.52)), reps: '6–8' };
           if (/incline dumbbell press/.test(n)) return { weight: roundDb(bodyWeight * 0.17), reps: '8–10' };
           if (/overhead press/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.36)), reps: '6–8' };
-          if (/shoulder press/.test(n)) return { weight: isDumbbellLiftName(n) ? roundDb(bodyWeight * 0.18) : String(roundToFive(bodyWeight * 0.18)), reps: '8–12' };
+          if (/shoulder press/.test(n)) return { weight: isDumbbellLiftName(n) ? roundDb(bodyWeight * 0.16) : String(roundToFive(bodyWeight * 0.18)), reps: '8–12' };
           if (/bent-over row/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.46)), reps: '6–8' };
           if (/single-arm dumbbell row/.test(n)) return { weight: roundDb(bodyWeight * 0.22), reps: '8–12' };
           if (/lat pulldown/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.46)), reps: '8–12' };
           if (/seated cable row/.test(n)) return { weight: String(roundToFive(bodyWeight * 0.42)), reps: '10–12' };
-          return { weight: isDumbbellLiftName(n) ? roundDb(bodyWeight * 0.18) : String(roundToFive(bodyWeight * 0.24)), reps: '10–12' };
+          if (/lateral raises/.test(n)) return { weight: roundDb(bodyWeight * 0.08), reps: '12–15' };
+          if (/incline dumbbell curl|dumbbell curl|hammer curl/.test(n)) return { weight: roundDb(bodyWeight * 0.11), reps: '10–12' };
+          if (/overhead tricep extension/.test(n) && isDumbbellLiftName(n)) return { weight: roundDb(bodyWeight * 0.14), reps: '10–12' };
+          return { weight: isDumbbellLiftName(n) ? roundDb(bodyWeight * 0.14) : String(roundToFive(bodyWeight * 0.24)), reps: '10–12' };
         };
 
         const isExerciseAllowed = (name) => {
@@ -3295,6 +3332,17 @@
             preservedDays[d.key] = { ...(state.days?.[d.key] || {}), prescribed: [...loggedExisting, ...freshAdditions] };
           });
           state.days = preservedDays;
+        } else {
+          // Even when keeping current schedule, snap existing dumbbell targets to the user's adjustable dumbbell range & step
+          DAYS.forEach(d => {
+            const dayLifts = state.days?.[d.key]?.prescribed;
+            if (!Array.isArray(dayLifts)) return;
+            dayLifts.forEach(lift => {
+              if (lift && isDumbbellLiftName(lift.name) && lift.defaultWeight && lift.defaultWeight !== 'BW') {
+                lift.defaultWeight = snapDumbbellWeightValue(lift.defaultWeight, updatedProfile);
+              }
+            });
+          });
         }
 
         closeOnboardingModal();
