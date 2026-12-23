@@ -693,7 +693,6 @@
     import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     (function () {
-      // Optional Cloud Sync (Firestore + Firebase Auth) when __firebase_config is present in environment
       let cloudDb = null;
       let cloudAuth = null;
       let cloudUser = null;
@@ -710,7 +709,6 @@
       let lastSeenMessageCounts = {};
       let isTimerMuted = false;
 
-      // Web Audio API Referee Pea-Whistle Chime (no external audio URLs needed)
       function playRestChime() {
         if (isTimerMuted) return;
         try {
@@ -720,7 +718,6 @@
           const now = ctx.currentTime;
           const duration = 0.72;
 
-          // Dual-chamber referee whistle carrier oscillators
           const osc1 = ctx.createOscillator();
           const osc2 = ctx.createOscillator();
           osc1.type = 'sine';
@@ -735,7 +732,6 @@
           osc2.frequency.setValueAtTime(3110, now + duration - 0.1);
           osc2.frequency.exponentialRampToValueAtTime(2720, now + duration);
 
-          // Pea trill LFO modulation (~34 Hz)
           const trillOsc = ctx.createOscillator();
           const trillGain = ctx.createGain();
           trillOsc.type = 'sine';
@@ -745,7 +741,6 @@
           trillGain.connect(osc1.frequency);
           trillGain.connect(osc2.frequency);
 
-          // Main envelope gain
           const masterGain = ctx.createGain();
           masterGain.gain.setValueAtTime(0.001, now);
           masterGain.gain.exponentialRampToValueAtTime(0.24, now + 0.03);
@@ -972,7 +967,6 @@
             syncBackgroundFriendChatListeners();
             renderAll();
           } else {
-            // Check if there is an existing local backup for this email so we migrate it to Firestore automatically
             const emailKey = String(user.email || '').trim().toLowerCase();
             const accounts = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}');
             const localMatch = (emailKey && accounts[emailKey]?.state) || loadLocalStateBackup();
@@ -1001,6 +995,7 @@
           showToast('Cloud load error: ' + (err?.message || 'Check connection'));
         }
       }
+
       async function syncProfileToCloud(showConfirmToast = false) {
         saveLocalStateBackup();
         if (!cloudDb || !cloudUser) return false;
@@ -1038,6 +1033,12 @@
           const cleanHandle = normalizeMemberHandle(state.memberHandle);
           if (cleanHandle) {
             const pubRef = doc(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members', cleanHandle);
+            const existingPub = await getDoc(pubRef);
+            const existingOwner = existingPub.exists() ? existingPub.data()?.uid : '';
+            if (existingOwner && existingOwner !== cloudUser.uid) {
+              showToast(`Handle @${cleanHandle} is already claimed by another member.`);
+              return false;
+            }
             await setDoc(pubRef, {
               memberHandle: cleanHandle,
               name: state.memberName || cleanHandle,
@@ -1117,7 +1118,6 @@
         }
       }
 
-      // Auth & Friends runtime state
       let authModalMode = 'signin';
       let isFriendsPanelOpen = false;
       let friendsFilterQuery = '';
@@ -1128,7 +1128,7 @@
       let timerInterval = null;
       let timerLabelText = 'Flat Bench Rest (3:00)';
       function getDefaultTrainingDayKey() {
-        const dow = new Date().getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+        const dow = new Date().getDay();
         const map = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri' };
         return map[dow] || 'mon';
       }
@@ -1154,7 +1154,6 @@
         fri: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80'
       };
 
-      // Club exercise catalog for adding workouts on mobile & desktop
       const WORKOUT_CATALOG = {
         Chest: [
           'Flat Barbell Bench Press',
@@ -1317,73 +1316,6 @@
         history: []
       };
 
-      const DEMO_STATE = {
-        activeDay: 'profile',
-        memberHandle: 'alexander_h',
-        memberName: 'Alexander Hernandez',
-        memberEmail: 'alexander@hernandezfit.com',
-        memberAvatar: '',
-        splitName: 'Upper / Lower Athletic',
-        workoutsPerDay: 3,
-        friends: [
-          { handle: 'coach_mike', name: 'Mike Morales', splitName: 'Weight Lifting', status: 'online' }
-        ],
-        friendMessages: {
-          coach_mike: [
-            { id: 'msg-init-1', sender: 'them', text: 'Ready for Upper/Lower this week? Let me know if you hit your bench target.', time: '9:15 AM' }
-          ]
-        },
-        friendRequests: [
-          { id: 'req-1', handle: 'sarah_fit', name: 'Sarah Jenkins', splitName: 'Cardio & Conditioning', time: '2m ago' }
-        ],
-        sundayReminderEnabled: true,
-        profile: {
-          age: 32,
-          sex: 'male',
-          heightFt: 5,
-          heightIn: 10,
-          activityMult: 1.52,
-          workoutDurationMin: 45,
-          equipmentList: ['barbell', 'dumbbell', 'bench', 'cable', 'latPulldown', 'treadmill'],
-          adjustableDumbbellRange: '0-50',
-          adjustableDumbbellStep: 5,
-          regularActivities: ['golf', 'basketball']
-        },
-        goals: {
-          startWeight: 262.0,
-          latestWeight: 255.6,
-          targetWeight: 199.0,
-          targetDate: '2027-12-06',
-          weightHistory: [
-            { id: 'wh-1', date: '2026-11-15', weight: 262.0 },
-            { id: 'wh-2', date: '2026-12-01', weight: 258.4 },
-            { id: 'wh-3', date: '2026-12-21', weight: 255.6 }
-          ]
-        },
-        nutrition: {
-          calories: 2299,
-          proteinGrams: 195,
-          carbsGrams: 211,
-          fatGrams: 75,
-          dailyLogs: { mon: { kcal: 2140, protein: 188, carbs: 195, fat: 68 } },
-          macroHistory: [{ id: 'nut-1', dayLabel: 'Mon', date: 'Dec 21', kcal: 2140, protein: 188, carbs: 195, fat: 68 }]
-        },
-        days: {
-          mon: {
-            prescribed: [
-              { id: 'mon-1', name: 'Flat Barbell Bench Press', sets: 3, reps: '5–6', defaultWeight: '145', done: false },
-              { id: 'mon-2', name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', defaultWeight: '40', done: false },
-              { id: 'mon-3', name: 'Cable Tricep Pushdowns', sets: 3, reps: '10–15', defaultWeight: '55', done: false }
-            ]
-          },
-          tue: { prescribed: [{ id: 'tue-1', name: 'Lat Pulldown', sets: 3, reps: '8–12', defaultWeight: '120', done: false }] },
-          wed: { prescribed: [{ id: 'wed-1', name: 'Seated Dumbbell Shoulder Press', sets: 3, reps: '8–12', defaultWeight: '45', done: false }] },
-          thu: { prescribed: [{ id: 'thu-1', name: 'Seated Cable Row', sets: 3, reps: '8–12', defaultWeight: '110', done: false }] },
-          fri: { prescribed: [{ id: 'fri-1', name: 'Barbell Back Squat', sets: 3, reps: '6–8', defaultWeight: '185', done: false }] }
-        },
-        history: [{ title: 'Mon — Chest & Triceps', date: 'Last Week', summary: '145 × 5, 145 × 4' }]
-      };
-
       let state = JSON.parse(JSON.stringify(EMPTY_STATE));
 
       function escapeHtml(str) {
@@ -1478,9 +1410,8 @@
       function getFriendThread(handle) {
         const clean = normalizeMemberHandle(handle);
         if (!clean) return [];
-        state.friendMessages = state.friendMessages || {};
-        if (!Array.isArray(state.friendMessages[clean])) state.friendMessages[clean] = [];
-        return state.friendMessages[clean];
+        const thread = state.friendMessages?.[clean];
+        return Array.isArray(thread) ? thread : [];
       }
 
       function formatChatTime(date = new Date()) {
@@ -2226,7 +2157,6 @@
                   `;
                 }).join('') : `<p class="text-xs text-slate-500">Sign in to load your Mon–Fri workout schedule.</p>`}
 
-                <!-- Add Workout From Catalog Card -->
                 <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Add Exercise to ${dayMeta.label}</span>
@@ -2583,7 +2513,6 @@
                     </button>
                   </form>
 
-                  <!-- Full-Screen Screenshot Viewer Modal (Temporary until submit) -->
                   <div id="nutScreenshotLightbox" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
                     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
                       <div class="shrink-0 px-4 sm:px-5 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
@@ -2720,7 +2649,6 @@
               }
             }
 
-            // Detect a 3-column horizontal macro row (Carbs | Fat | Protein) in order left-to-right
             const gramTokens = normWords
               .filter(w => !w.clean.includes('%') && /^(\d{1,3})g?$/i.test(w.clean))
               .map(w => ({
@@ -2739,7 +2667,6 @@
             if (carbLbl && fatLbl && protLbl && carbLbl.cx < fatLbl.cx && fatLbl.cx < protLbl.cx) {
               const rowY = (carbLbl.cy + fatLbl.cy + protLbl.cy) / 3;
               const rowH = Math.max(carbLbl.h, fatLbl.h, protLbl.h);
-              // Support both "value above label" (light UI) and "value below label" (MyFitnessPal dark-mode card)
               const rowTokens = gramTokens
                 .filter(t => {
                   const dyAbove = rowY - t.cy;
@@ -3056,7 +2983,6 @@
           ? Math.min(100, Math.max(0, Math.round((achievedDelta / rawDelta) * 100)))
           : 0;
 
-        // Parse YYYY-MM-DD safely in local time so chronological sorting & spacing are accurate
         const parseDateMs = (rawDate) => {
           const m = String(rawDate || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
           if (!m) return NaN;
@@ -3161,25 +3087,26 @@
                 <div class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1">
                   ${indexedWeightHist.length ? [...indexedWeightHist].reverse().map(entry => {
                     const isLocked = Boolean(entry.dateConfirmed);
+                    const entryId = entry.id || `wh-legacy-${entry.origIdx}`;
                     return `
                     <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-xs">
                       <div class="flex items-center gap-2">
                         <input
                           type="date"
-                          data-edit-weight-date="${entry.origIdx}"
+                          data-edit-weight-date="${escapeHtml(entryId)}"
                           value="${escapeHtml(entry.date || '')}"
                           aria-label="Weigh-in date"
                           ${isLocked ? 'disabled' : ''}
                           class="rounded-lg border px-2.5 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-500 ${isLocked ? 'bg-slate-200/80 border-slate-300 text-slate-500 cursor-not-allowed' : 'bg-white border-slate-300 text-slate-700'}"
                         />
                         ${isLocked
-                          ? `<button type="button" data-unlock-weight-date="${entry.origIdx}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 cursor-pointer">Edit</button>`
-                          : `<button type="button" data-confirm-weight-date="${entry.origIdx}" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Submit</button>`
+                          ? `<button type="button" data-unlock-weight-date="${escapeHtml(entryId)}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 cursor-pointer">Edit</button>`
+                          : `<button type="button" data-confirm-weight-date="${escapeHtml(entryId)}" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Submit</button>`
                         }
                       </div>
                       <div class="flex items-center gap-2.5">
                         <span class="font-extrabold text-slate-900">${Number(entry.weight || 0).toFixed(1)} lbs</span>
-                        <button type="button" data-del-weight="${entry.origIdx}" title="Remove weigh-in" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer">
+                        <button type="button" data-del-weight="${escapeHtml(entryId)}" title="Remove weigh-in" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer">
                           Remove
                         </button>
                       </div>
@@ -3267,8 +3194,10 @@
         ws.querySelectorAll('[data-del-weight]').forEach(btn => {
           btn.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to remove weigh-ins.')) return;
-            const idx = Number(btn.getAttribute('data-del-weight'));
-            if (Number.isNaN(idx) || !Array.isArray(state.goals?.weightHistory)) return;
+            const entryId = btn.getAttribute('data-del-weight');
+            if (!entryId || !Array.isArray(state.goals?.weightHistory)) return;
+            const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
+            if (idx === -1) return;
             state.goals.weightHistory.splice(idx, 1);
             if (state.goals.weightHistory.length > 0) {
               state.goals.startWeight = Number(state.goals.weightHistory[0].weight);
@@ -3286,9 +3215,11 @@
         ws.querySelectorAll('[data-edit-weight-date]').forEach(inp => {
           inp.addEventListener('change', () => {
             if (!requireSignedIn('Sign in first to edit weigh-in dates.')) return;
-            const idx = Number(inp.getAttribute('data-edit-weight-date'));
+            const entryId = inp.getAttribute('data-edit-weight-date');
             const nextDate = String(inp.value || '').trim();
-            if (Number.isNaN(idx) || !nextDate || !Array.isArray(state.goals?.weightHistory) || !state.goals.weightHistory[idx]) return;
+            if (!entryId || !nextDate || !Array.isArray(state.goals?.weightHistory)) return;
+            const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
+            if (idx === -1) return;
             state.goals.weightHistory[idx].date = nextDate;
             state.goals.weightHistory[idx].dateConfirmed = false;
             saveLocalStateBackup();
@@ -3298,9 +3229,11 @@
         ws.querySelectorAll('[data-confirm-weight-date]').forEach(btn => {
           btn.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to confirm weigh-in dates.')) return;
-            const idx = Number(btn.getAttribute('data-confirm-weight-date'));
-            if (Number.isNaN(idx) || !Array.isArray(state.goals?.weightHistory) || !state.goals.weightHistory[idx]) return;
-            const rowInp = ws.querySelector(`[data-edit-weight-date="${idx}"]`);
+            const entryId = btn.getAttribute('data-confirm-weight-date');
+            if (!entryId || !Array.isArray(state.goals?.weightHistory)) return;
+            const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
+            if (idx === -1) return;
+            const rowInp = Array.from(ws.querySelectorAll('[data-edit-weight-date]')).find(el => el.getAttribute('data-edit-weight-date') === entryId);
             const nextDate = String(rowInp?.value || state.goals.weightHistory[idx].date || '').trim();
             if (!nextDate) return;
             state.goals.weightHistory[idx].date = nextDate;
@@ -3318,10 +3251,24 @@
         ws.querySelectorAll('[data-unlock-weight-date]').forEach(btn => {
           btn.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to edit weigh-in dates.')) return;
-            const idx = Number(btn.getAttribute('data-unlock-weight-date'));
-            if (Number.isNaN(idx) || !Array.isArray(state.goals?.weightHistory) || !state.goals.weightHistory[idx]) return;
+            const entryId = btn.getAttribute('data-unlock-weight-date');
+            if (!entryId || !Array.isArray(state.goals?.weightHistory)) return;
+            const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
+            if (idx === -1) return;
             state.goals.weightHistory[idx].dateConfirmed = false;
             renderWorkspace();
+          });
+        });
+
+        ws.querySelectorAll('[data-del-workout-hist]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!requireSignedIn('Sign in first to remove workout history items.')) return;
+            const idx = Number(btn.getAttribute('data-del-workout-hist'));
+            if (Number.isNaN(idx) || !Array.isArray(state.history)) return;
+            state.history.splice(idx, 1);
+            syncProfileToCloud();
+            renderWorkspace();
+            showToast('Workout history item removed.');
           });
         });
 
@@ -3733,7 +3680,6 @@
         state.goals = state.goals || { weightHistory: [] };
         state.goals.weightHistory = Array.isArray(state.goals.weightHistory) ? state.goals.weightHistory : [];
         if (curW > 0) {
-          // Match the Progress tab starting weight to the Current Weight entered in Profile & Goals
           state.goals.startWeight = curW;
           if (state.goals.weightHistory.length === 0) {
             state.goals.latestWeight = curW;
@@ -3772,7 +3718,6 @@
         }
       }
 
-      // Auth & Modal Button Listeners
       [document.getElementById('headerAuthBtn'), document.getElementById('mobileHeaderAuthBtn')].forEach(btn => {
         btn?.addEventListener('click', async () => {
           if (isSignedIn) {
@@ -3929,7 +3874,6 @@
       });
       document.getElementById('profileSplitSelect')?.addEventListener('change', syncMuscleSubGoalSection);
 
-      // Timer buttons
       const toggleTimerRun = () => {
         if (timerInterval) {
           clearInterval(timerInterval);
@@ -3959,7 +3903,6 @@
         showToast(isTimerMuted ? 'Timer sound muted.' : 'Timer sound enabled.');
       });
 
-      // Sunday banner quick actions
       document.getElementById('sundayLogNowBtn')?.addEventListener('click', () => {
         state.activeDay = 'progress';
         renderAll();
@@ -3969,7 +3912,6 @@
         document.getElementById('sundayWeighInBanner')?.classList.add('hidden');
       });
 
-      // Quick tab navigation
       document.querySelectorAll('[data-quick-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
           const nextTab = btn.getAttribute('data-quick-tab') || 'profile';
@@ -3984,7 +3926,6 @@
         });
       });
 
-      // Friends dock listeners
       document.getElementById('desktopFriendsTabBtn')?.addEventListener('click', () => toggleFriendsPanel());
       document.getElementById('friendsPanelHeader')?.addEventListener('click', (e) => {
         if (e.target.closest('button')) return;
@@ -4082,13 +4023,14 @@
         }
 
         const timeStr = formatChatTime();
-        const thread = getFriendThread(clean);
+        state.friendMessages = state.friendMessages || {};
+        state.friendMessages[clean] = Array.isArray(state.friendMessages[clean]) ? state.friendMessages[clean] : [];
+        const thread = state.friendMessages[clean];
         thread.push({ id: `msg-${Date.now()}`, sender: 'me', text, time: timeStr });
         lastSeenMessageCounts[clean] = thread.length;
         inp.value = '';
         renderFriendChatView();
 
-        // Push to live Firestore 1-on-1 chat subcollection
         const pairId = getChatPairId(myHandle, clean);
         if (cloudDb && cloudUser && pairId) {
           try {
@@ -4107,7 +4049,6 @@
         }
       });
 
-      // Re-check every minute in case the session rolls into Sunday while open
       setInterval(() => {
         evaluateSundayWeighInReminder();
       }, 60000);
