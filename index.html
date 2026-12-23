@@ -3159,15 +3159,24 @@
                 </div>
 
                 <div class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1">
-                  ${indexedWeightHist.length ? [...indexedWeightHist].reverse().map(entry => `
+                  ${indexedWeightHist.length ? [...indexedWeightHist].reverse().map(entry => {
+                    const isLocked = Boolean(entry.dateConfirmed);
+                    return `
                     <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-xs">
-                      <input
-                        type="date"
-                        data-edit-weight-date="${entry.origIdx}"
-                        value="${escapeHtml(entry.date || '')}"
-                        aria-label="Weigh-in date"
-                        class="rounded-lg bg-white border border-slate-300 px-2.5 py-1 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500"
-                      />
+                      <div class="flex items-center gap-2">
+                        <input
+                          type="date"
+                          data-edit-weight-date="${entry.origIdx}"
+                          value="${escapeHtml(entry.date || '')}"
+                          aria-label="Weigh-in date"
+                          ${isLocked ? 'disabled' : ''}
+                          class="rounded-lg border px-2.5 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-500 ${isLocked ? 'bg-slate-200/80 border-slate-300 text-slate-500 cursor-not-allowed' : 'bg-white border-slate-300 text-slate-700'}"
+                        />
+                        ${isLocked
+                          ? `<button type="button" data-unlock-weight-date="${entry.origIdx}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 cursor-pointer">Edit</button>`
+                          : `<button type="button" data-confirm-weight-date="${entry.origIdx}" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Submit</button>`
+                        }
+                      </div>
                       <div class="flex items-center gap-2.5">
                         <span class="font-extrabold text-slate-900">${Number(entry.weight || 0).toFixed(1)} lbs</span>
                         <button type="button" data-del-weight="${entry.origIdx}" title="Remove weigh-in" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer">
@@ -3175,7 +3184,8 @@
                         </button>
                       </div>
                     </div>
-                  `).join('') : `<p class="text-xs text-slate-500">No weigh-ins logged yet.</p>`}
+                  `;
+                  }).join('') : `<p class="text-xs text-slate-500">No weigh-ins logged yet.</p>`}
                 </div>
               </section>
 
@@ -3280,13 +3290,38 @@
             const nextDate = String(inp.value || '').trim();
             if (Number.isNaN(idx) || !nextDate || !Array.isArray(state.goals?.weightHistory) || !state.goals.weightHistory[idx]) return;
             state.goals.weightHistory[idx].date = nextDate;
+            state.goals.weightHistory[idx].dateConfirmed = false;
+            saveLocalStateBackup();
+          });
+        });
+
+        ws.querySelectorAll('[data-confirm-weight-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!requireSignedIn('Sign in first to confirm weigh-in dates.')) return;
+            const idx = Number(btn.getAttribute('data-confirm-weight-date'));
+            if (Number.isNaN(idx) || !Array.isArray(state.goals?.weightHistory) || !state.goals.weightHistory[idx]) return;
+            const rowInp = ws.querySelector(`[data-edit-weight-date="${idx}"]`);
+            const nextDate = String(rowInp?.value || state.goals.weightHistory[idx].date || '').trim();
+            if (!nextDate) return;
+            state.goals.weightHistory[idx].date = nextDate;
+            state.goals.weightHistory[idx].dateConfirmed = true;
             state.goals.weightHistory.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
             state.goals.startWeight = Number(state.goals.weightHistory[0].weight);
             state.goals.latestWeight = Number(state.goals.weightHistory[state.goals.weightHistory.length - 1].weight);
             syncProfileToCloud();
             renderHeaderAndOverview();
             renderWorkspace();
-            showToast(`Updated weigh-in date to ${nextDate}.`);
+            showToast(`Confirmed date ${nextDate}.`);
+          });
+        });
+
+        ws.querySelectorAll('[data-unlock-weight-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!requireSignedIn('Sign in first to edit weigh-in dates.')) return;
+            const idx = Number(btn.getAttribute('data-unlock-weight-date'));
+            if (Number.isNaN(idx) || !Array.isArray(state.goals?.weightHistory) || !state.goals.weightHistory[idx]) return;
+            state.goals.weightHistory[idx].dateConfirmed = false;
+            renderWorkspace();
           });
         });
 
