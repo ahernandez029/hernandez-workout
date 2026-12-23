@@ -1127,8 +1127,13 @@
       let timerSeconds = 180;
       let timerInterval = null;
       let timerLabelText = 'Flat Bench Rest (3:00)';
-      let selectedTrainDay = 'mon';
-      let selectedNutritionDay = 'mon';
+      function getDefaultTrainingDayKey() {
+        const dow = new Date().getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+        const map = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri' };
+        return map[dow] || 'mon';
+      }
+      let selectedTrainDay = getDefaultTrainingDayKey();
+      let selectedNutritionDay = getDefaultTrainingDayKey();
       let forceSundayPreview = false;
       let sundayBannerDismissedDate = '';
       let sundayBrowserNotifiedDate = '';
@@ -1513,19 +1518,26 @@
 
         section.classList.remove('hidden');
         if (countText) countText.textContent = `${reqs.length} pending`;
-
-        list.innerHTML = reqs.map(req => {
-          const clean = normalizeMemberHandle(req.handle);
-          const displayHandle = `@${clean}`;
+        list.innerHTML = reqs.map(r => {
+          const clean = normalizeMemberHandle(r.handle);
+          const initials = clean.slice(0, 2).toUpperCase() || 'HC';
+          const avatarSrc = r.avatarUrl || publicDirectoryMap[clean]?.avatarUrl || '';
           return `
-            <div class="rounded-lg bg-white border border-amber-200 px-2.5 py-2 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-red-600 truncate">${escapeHtml(displayHandle)}</div>
-                <div class="text-[10px] font-semibold text-slate-500 truncate">${escapeHtml(req.splitName || 'Club Member')} · ${escapeHtml(req.time || 'new')}</div>
+            <div class="rounded-xl bg-white border border-amber-200 p-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-slate-800 to-red-700 text-white text-[10px] font-extrabold flex items-center justify-center overflow-hidden shrink-0">${renderAvatarMarkup(avatarSrc, initials)}</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-red-600 truncate">@${escapeHtml(clean)}</div>
+                  <div class="text-[10px] text-slate-500 truncate">${escapeHtml(r.splitName || 'Club Member')}</div>
+                </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-accept-req="${escapeHtml(req.id)}" class="px-2 py-1 rounded-md text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Accept</button>
-                <button type="button" data-decline-req="${escapeHtml(req.id)}" class="px-2 py-1 rounded-md text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Ignore</button>
+                <button type="button" data-accept-req="${escapeHtml(r.id)}" data-req-handle="${escapeHtml(clean)}" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+                  Accept
+                </button>
+                <button type="button" data-decline-req="${escapeHtml(r.id)}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+                  Ignore
+                </button>
               </div>
             </div>
           `;
@@ -1534,17 +1546,16 @@
         list.querySelectorAll('[data-accept-req]').forEach(btn => {
           btn.addEventListener('click', async () => {
             const reqId = btn.getAttribute('data-accept-req');
-            const found = getPendingFriendRequests().find(r => r.id === reqId);
-            if (!found) return;
+            const clean = normalizeMemberHandle(btn.getAttribute('data-req-handle'));
+            if (!clean) return;
             state.friends = state.friends || [];
-            const clean = normalizeMemberHandle(found.handle);
-            const pub = publicDirectoryMap[clean];
             if (!state.friends.some(f => normalizeMemberHandle(f.handle) === clean)) {
+              const pub = publicDirectoryMap[clean];
               state.friends.unshift({
                 handle: clean,
-                name: pub?.name || found.name || clean,
-                splitName: pub?.splitName || found.splitName || 'Club Member',
-                avatarUrl: pub?.avatarUrl || found.avatarUrl || '',
+                name: pub?.name || clean,
+                splitName: pub?.splitName || 'Club Member',
+                avatarUrl: pub?.avatarUrl || '',
                 status: 'online'
               });
             }
@@ -3356,12 +3367,20 @@
         errBox.classList.remove('hidden');
       }
 
-      function finishLocalMemberLogin(email, isNewAccount = false) {
+      function finishLocalMemberLogin(email, isAccount = false) {
         const cleanEmail = String(email || '').trim().toLowerCase();
-        const accounts = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}');
-        if (!isNewAccount && accounts[cleanEmail]?.state) {
+        if (!cleanEmail) return;
+        let accounts = {};
+        try {
+          accounts = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}');
+        } catch {
+          accounts = {};
+        }
+        if (!isAccount && accounts[cleanEmail]?.state) {
           state = { ...JSON.parse(JSON.stringify(EMPTY_STATE)), ...accounts[cleanEmail].state, memberEmail: cleanEmail };
           isSignedIn = true;
+          selectedTrainDay = getDefaultTrainingDayKey();
+          selectedNutritionDay = getDefaultTrainingDayKey();
           closeAuthModal();
           renderAll();
           showToast(`Signed in as ${getMemberDisplayId(state)}!`);
@@ -3370,6 +3389,8 @@
         state = JSON.parse(JSON.stringify(EMPTY_STATE));
         state.memberEmail = cleanEmail;
         isSignedIn = true;
+        selectedTrainDay = getDefaultTrainingDayKey();
+        selectedNutritionDay = getDefaultTrainingDayKey();
         saveLocalStateBackup();
         closeAuthModal();
         renderAll();
@@ -3864,7 +3885,14 @@
       // Quick tab navigation
       document.querySelectorAll('[data-quick-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.activeDay = btn.getAttribute('data-quick-tab') || 'profile';
+          const nextTab = btn.getAttribute('data-quick-tab') || 'profile';
+          state.activeDay = nextTab;
+          if (nextTab === 'train') {
+            selectedTrainDay = getDefaultTrainingDayKey();
+            syncDefaultTimerForDay(selectedTrainDay);
+          } else if (nextTab === 'nutrition') {
+            selectedNutritionDay = getDefaultTrainingDayKey();
+          }
           renderAll();
         });
       });
