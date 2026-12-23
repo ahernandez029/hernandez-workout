@@ -1872,30 +1872,21 @@
         document.querySelectorAll('[data-quick-tab]').forEach(btn => {
           const tab = btn.getAttribute('data-quick-tab');
           const active = tab === state.activeDay;
-          const nutCompleted = tab === 'nutrition' && isSignedIn && isNutritionDayCompleted(selectedNutritionDay);
           if (btn.hasAttribute('data-mobile-tab')) {
             const labelSpan = btn.querySelector('span');
             if (tab === 'nutrition' && labelSpan) {
-              labelSpan.textContent = nutCompleted ? 'Nutrition ✓' : 'Nutrition';
+              labelSpan.textContent = 'Nutrition';
             }
-            if (nutCompleted) {
-              btn.className = `flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl text-xs transition cursor-pointer bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-extrabold shadow-sm ${active ? 'ring-2 ring-emerald-300' : ''}`;
-            } else {
-              btn.className = `flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl text-xs transition cursor-pointer ${
-                active
-                  ? 'bg-gradient-to-r from-red-500 to-red-600 text-white font-extrabold shadow-sm'
-                  : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 font-bold'
-              }`;
-            }
+            btn.className = `flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl text-xs transition cursor-pointer ${
+              active
+                ? 'bg-gradient-to-r from-red-500 to-red-600 text-white font-extrabold shadow-sm'
+                : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 font-bold'
+            }`;
           } else {
             if (tab === 'nutrition') {
-              btn.textContent = nutCompleted ? 'Nutrition ✓' : 'Nutrition';
+              btn.textContent = 'Nutrition';
             }
-            if (nutCompleted) {
-              btn.className = `bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer shadow-sm ${active ? 'ring-2 ring-emerald-300' : ''}`;
-            } else {
-              btn.className = `${active ? 'tab-pill-active' : 'tab-pill-idle'} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer`;
-            }
+            btn.className = `${active ? 'tab-pill-active' : 'tab-pill-idle'} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer`;
           }
         });
       }
