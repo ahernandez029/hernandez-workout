@@ -3047,7 +3047,7 @@
         const macroHist = isSignedIn && Array.isArray(state.nutrition?.macroHistory) ? [...state.nutrition.macroHistory] : [];
 
         const firstRecordedW = weightHist.length ? Number(weightHist[0].weight || 0) : 0;
-        const startW = isSignedIn ? Number(g.startWeight || firstRecordedW || g.latestWeight || 0) : 0;
+        const startW = isSignedIn ? Number(g.startWeight || g.latestWeight || firstRecordedW || 0) : 0;
         const latestW = isSignedIn ? Number(g.latestWeight || startW || 0) : 0;
         const targetW = isSignedIn ? Number(g.targetWeight || 0) : 0;
         const rawDelta = Math.abs(startW - targetW);
@@ -3648,10 +3648,8 @@
         state.goals = state.goals || { weightHistory: [] };
         state.goals.weightHistory = Array.isArray(state.goals.weightHistory) ? state.goals.weightHistory : [];
         if (curW > 0) {
-          if (state.goals.weightHistory.length <= 1) {
+          if (!Number(state.goals.startWeight) || state.goals.weightHistory.length <= 1) {
             state.goals.startWeight = curW;
-          } else if (!Number(state.goals.startWeight)) {
-            state.goals.startWeight = Number(state.goals.weightHistory[0].weight || curW);
           }
           state.goals.latestWeight = curW;
           if (state.goals.weightHistory.length === 0) {
