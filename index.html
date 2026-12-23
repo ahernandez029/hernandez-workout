@@ -708,13 +708,25 @@
       let unreadChatCounts = {};
       let lastSeenMessageCounts = {};
       let isTimerMuted = false;
+      let sharedAudioCtx = null;
+
+      function getOrResumeAudioContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      }
 
       function playRestChime() {
         if (isTimerMuted) return;
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          const ctx = getOrResumeAudioContext();
+          if (!ctx) return;
           const now = ctx.currentTime;
           const duration = 0.72;
 
@@ -2946,6 +2958,10 @@
               carbs: Number(document.getElementById('nutCarbs').value || 0),
               fat: Number(document.getElementById('nutFat').value || 0)
             };
+            const prevDailyLogs = state.nutrition?.dailyLogs ? JSON.parse(JSON.stringify(state.nutrition.dailyLogs)) : {};
+            const prevMacroHistory = Array.isArray(state.nutrition?.macroHistory) ? [...state.nutrition.macroHistory] : [];
+            const hadScreenshot = Boolean(state.nutrition?.screenshot);
+
             state.nutrition.dailyLogs = state.nutrition.dailyLogs || {};
             state.nutrition.dailyLogs[selectedNutritionDay] = entry;
             state.nutrition.macroHistory = Array.isArray(state.nutrition.macroHistory) ? state.nutrition.macroHistory : [];
@@ -2955,12 +2971,22 @@
               date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
               ...entry
             });
-            state.nutrition.screenshot = '';
-            closeNutLightbox();
-            syncProfileToCloud();
-            renderHeaderAndOverview();
-            renderWorkspace();
-            showToast('Saved daily macros (screenshot cleared).');
+
+            syncProfileToCloud().then((synced) => {
+              if (synced || !cloudDb || !cloudUser) {
+                if (hadScreenshot) state.nutrition.screenshot = '';
+                closeNutLightbox();
+                renderHeaderAndOverview();
+                renderWorkspace();
+                showToast(synced ? 'Saved daily macros to cloud ✓' : 'Saved daily macros locally.');
+              } else {
+                state.nutrition.dailyLogs = prevDailyLogs;
+                state.nutrition.macroHistory = prevMacroHistory;
+                renderHeaderAndOverview();
+                renderWorkspace();
+                showToast('Cloud sync failed — screenshot kept so you can retry.');
+              }
+            });
           });
           return;
         }
@@ -3220,8 +3246,8 @@
             if (!entryId || !nextDate || !Array.isArray(state.goals?.weightHistory)) return;
             const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
             if (idx === -1) return;
-            state.goals.weightHistory[idx].date = nextDate;
-            state.goals.weightHistory[idx].dateConfirmed = false;
+            // Keep draft date in the input/state without wiping prior dateConfirmed until Submit is clicked
+            state.goals.weightHistory[idx].draftDate = nextDate;
             saveLocalStateBackup();
           });
         });
@@ -3234,9 +3260,10 @@
             const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
             if (idx === -1) return;
             const rowInp = Array.from(ws.querySelectorAll('[data-edit-weight-date]')).find(el => el.getAttribute('data-edit-weight-date') === entryId);
-            const nextDate = String(rowInp?.value || state.goals.weightHistory[idx].date || '').trim();
+            const nextDate = String(rowInp?.value || state.goals.weightHistory[idx].draftDate || state.goals.weightHistory[idx].date || '').trim();
             if (!nextDate) return;
             state.goals.weightHistory[idx].date = nextDate;
+            delete state.goals.weightHistory[idx].draftDate;
             state.goals.weightHistory[idx].dateConfirmed = true;
             state.goals.weightHistory.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
             state.goals.startWeight = Number(state.goals.weightHistory[0].weight);
@@ -3880,6 +3907,8 @@
           timerInterval = null;
           renderTimer();
         } else {
+          // Warm/resume AudioContext on explicit user gesture so mobile chimes aren't suspended
+          getOrResumeAudioContext();
           startRestCountdown(timerSeconds > 0 ? timerSeconds : 180, timerLabelText);
         }
       };
