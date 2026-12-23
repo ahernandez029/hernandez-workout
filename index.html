@@ -301,9 +301,6 @@
           <span id="friendRequestsHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-[10px] font-extrabold text-white">0 req</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button id="simulateFriendRequestBtn" type="button" title="Simulate incoming friend request" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[10px] font-bold text-amber-200 cursor-pointer">
-            +Req
-          </button>
           <button id="openAddFriendBoxBtn" type="button" title="Add Friend by @Handle" class="px-2 py-0.5 rounded bg-red-600 hover:bg-red-500 text-[11px] font-extrabold text-white cursor-pointer">
             +
           </button>
@@ -317,14 +314,14 @@
       <div id="addFriendDrawer" class="hidden p-3 bg-slate-50 border-b border-slate-200 space-y-2">
         <form id="addFriendByHandleForm" class="space-y-1.5">
           <label for="friendHandleSearchInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
-            Add Friend by @Handle
+            Send Friend Request by @Handle
           </label>
           <div class="flex items-center gap-1.5">
             <input id="friendHandleSearchInput" type="text" value="@" maxlength="25" placeholder="@member_handle" class="flex-1 rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-red-600 hover:bg-red-700 text-white cursor-pointer shrink-0">Add</button>
+            <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-red-600 hover:bg-red-700 text-white cursor-pointer shrink-0">Send</button>
           </div>
           <p id="addFriendFeedback" class="text-[11px] text-slate-500 leading-snug">
-            Try @coach_mike, @marcus_lifts, or @sarah_fit.
+            Enter a registered club member's exact @handle.
           </p>
         </form>
       </div>
@@ -693,7 +690,7 @@
       signInWithPopup,
       signOut as firebaseSignOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot, addDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     (function () {
       // Optional Cloud Sync (Firestore + Firebase Auth) when __firebase_config is present in environment
@@ -704,7 +701,13 @@
       const LOCAL_STORAGE_KEY = 'hernandez_club_state_v2_6';
       const LOCAL_ACCOUNTS_KEY = 'hernandez_club_accounts_v2_6';
       let publicDirectoryMap = {};
+      let cloudIncomingRequests = [];
+      let cloudSentRequests = [];
+      let requestsUnsub = null;
       let activeChatUnsub = null;
+      let friendChatUnsubs = {};
+      let unreadChatCounts = {};
+      let lastSeenMessageCounts = {};
       let isTimerMuted = false;
 
       // Web Audio API Referee Pea-Whistle Chime (no external audio URLs needed)
@@ -803,18 +806,18 @@
       }
 
       function subscribeToCloudChat(friendHandle) {
+        const clean = normalizeMemberHandle(friendHandle);
         if (activeChatUnsub) {
           try { activeChatUnsub(); } catch {}
           activeChatUnsub = null;
         }
-        if (!cloudDb || !cloudUser) return;
+        if (!cloudDb || !cloudUser || !clean) return;
         const myHandle = normalizeMemberHandle(state.memberHandle);
-        const pairId = getChatPairId(myHandle, friendHandle);
+        const pairId = getChatPairId(myHandle, clean);
         if (!pairId) return;
         try {
           const msgsCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages');
-          const q = query(msgsCol, orderBy('createdAt', 'asc'), limit(80));
-          activeChatUnsub = onSnapshot(q, (snap) => {
+          activeChatUnsub = onSnapshot(msgsCol, (snap) => {
             const items = [];
             snap.forEach(d => {
               const data = d.data() || {};
@@ -822,18 +825,129 @@
                 id: d.id,
                 sender: normalizeMemberHandle(data.fromHandle) === myHandle ? 'me' : 'them',
                 text: String(data.text || ''),
-                time: String(data.time || '')
+                time: String(data.time || ''),
+                createdAt: String(data.createdAt || '')
               });
             });
-            if (items.length) {
-              state.friendMessages = state.friendMessages || {};
-              state.friendMessages[normalizeMemberHandle(friendHandle)] = items;
-              renderFriendChatView();
-            }
+            items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+            state.friendMessages = state.friendMessages || {};
+            state.friendMessages[clean] = items;
+            lastSeenMessageCounts[clean] = items.length;
+            unreadChatCounts[clean] = 0;
+            renderFriendChatView();
+            renderFriendsDock();
           }, (err) => console.warn('Chat listener warning:', err));
         } catch (err) {
           console.warn('Chat subscription skipped:', err);
         }
+      }
+
+      function syncBackgroundFriendChatListeners() {
+        Object.values(friendChatUnsubs).forEach(unsub => { try { unsub(); } catch {} });
+        friendChatUnsubs = {};
+        if (!cloudDb || !cloudUser) return;
+        const myHandle = normalizeMemberHandle(state.memberHandle);
+        if (!myHandle) return;
+        const friends = Array.isArray(state.friends) ? state.friends : [];
+        friends.forEach(f => {
+          const fh = normalizeMemberHandle(f.handle);
+          const pairId = getChatPairId(myHandle, fh);
+          if (!fh || !pairId) return;
+          const msgsCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages');
+          friendChatUnsubs[fh] = onSnapshot(msgsCol, (snap) => {
+            const items = [];
+            snap.forEach(d => {
+              const data = d.data() || {};
+              items.push({
+                id: d.id,
+                sender: normalizeMemberHandle(data.fromHandle) === myHandle ? 'me' : 'them',
+                text: String(data.text || ''),
+                time: String(data.time || ''),
+                createdAt: String(data.createdAt || '')
+              });
+            });
+            items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+            state.friendMessages = state.friendMessages || {};
+            state.friendMessages[fh] = items;
+
+            if (activeChatHandle === fh) {
+              lastSeenMessageCounts[fh] = items.length;
+              unreadChatCounts[fh] = 0;
+            } else if (typeof lastSeenMessageCounts[fh] === 'number' && items.length > lastSeenMessageCounts[fh]) {
+              const newIncoming = items.slice(lastSeenMessageCounts[fh]).filter(m => m.sender === 'them').length;
+              if (newIncoming > 0) {
+                unreadChatCounts[fh] = (unreadChatCounts[fh] || 0) + newIncoming;
+                showToast(`New message from @${fh}!`);
+              }
+              lastSeenMessageCounts[fh] = items.length;
+            } else if (typeof lastSeenMessageCounts[fh] !== 'number') {
+              lastSeenMessageCounts[fh] = items.length;
+            }
+            renderFriendsDock();
+          }, (err) => console.warn('Background chat listener warning:', err));
+        });
+      }
+
+      function subscribeToCloudFriendRequests() {
+        if (requestsUnsub) {
+          try { requestsUnsub(); } catch {}
+          requestsUnsub = null;
+        }
+        if (!cloudDb || !cloudUser) return;
+        const reqCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests');
+        requestsUnsub = onSnapshot(reqCol, (snap) => {
+          const myHandle = normalizeMemberHandle(state.memberHandle);
+          if (!myHandle) return;
+          const incoming = [];
+          const sent = [];
+          let addedNewFriend = false;
+
+          snap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            const fromH = normalizeMemberHandle(d.fromHandle);
+            const toH = normalizeMemberHandle(d.toHandle);
+            if (toH === myHandle && d.status === 'pending' && fromH) {
+              incoming.push({
+                id: docSnap.id,
+                handle: fromH,
+                name: d.fromName || fromH,
+                splitName: d.fromSplitName || 'Club Member',
+                avatarUrl: d.fromAvatarUrl || '',
+                time: d.time || 'pending'
+              });
+            } else if (fromH === myHandle && toH) {
+              if (d.status === 'pending') {
+                sent.push({ id: docSnap.id, handle: toH });
+              } else if (d.status === 'accepted') {
+                state.friends = state.friends || [];
+                if (!state.friends.some(f => normalizeMemberHandle(f.handle) === toH)) {
+                  const pub = publicDirectoryMap[toH];
+                  state.friends.unshift({
+                    handle: toH,
+                    name: pub?.name || d.toName || toH,
+                    splitName: pub?.splitName || 'Club Member',
+                    avatarUrl: pub?.avatarUrl || '',
+                    status: 'online'
+                  });
+                  addedNewFriend = true;
+                }
+                deleteDoc(doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', docSnap.id)).catch(() => {});
+              }
+            }
+          });
+
+          const prevCount = cloudIncomingRequests.length;
+          cloudIncomingRequests = incoming;
+          cloudSentRequests = sent;
+          if (incoming.length > prevCount) {
+            showToast(`New friend request from @${incoming[0].handle}!`);
+          }
+          if (addedNewFriend) {
+            syncProfileToCloud();
+          }
+          syncBackgroundFriendChatListeners();
+          renderFriendsDock();
+        }, (err) => console.warn('Friend requests listener warning:', err));
       }
 
       async function loadCloudUserProfile(user) {
@@ -854,6 +968,8 @@
             };
             isSignedIn = true;
             saveLocalStateBackup();
+            subscribeToCloudFriendRequests();
+            syncBackgroundFriendChatListeners();
             renderAll();
           } else {
             // Check if there is an existing local backup for this email so we migrate it to Firestore automatically
@@ -869,6 +985,8 @@
               isSignedIn = true;
               renderAll();
               await syncProfileToCloud(true);
+              subscribeToCloudFriendRequests();
+              syncBackgroundFriendChatListeners();
             } else {
               state = JSON.parse(JSON.stringify(EMPTY_STATE));
               state.memberEmail = user.email || '';
@@ -977,6 +1095,13 @@
               await loadCloudUserProfile(user);
             } else {
               isSignedIn = false;
+              cloudIncomingRequests = [];
+              cloudSentRequests = [];
+              unreadChatCounts = {};
+              lastSeenMessageCounts = {};
+              if (requestsUnsub) { try { requestsUnsub(); } catch {} requestsUnsub = null; }
+              Object.values(friendChatUnsubs).forEach(unsub => { try { unsub(); } catch {} });
+              friendChatUnsubs = {};
               state = JSON.parse(JSON.stringify(EMPTY_STATE));
               renderAll();
             }
@@ -1156,12 +1281,6 @@
           { value: 'all_delts', label: '3D Boulder Shoulders (All Delts)' }
         ]
       };
-
-      const BUILTIN_CLUB_DIRECTORY = [
-        { handle: 'coach_mike', name: 'Mike Morales', splitName: 'Weight Lifting', status: 'online' },
-        { handle: 'marcus_lifts', name: 'Marcus Vance', splitName: 'Upper / Lower Athletic', status: 'online' },
-        { handle: 'sarah_fit', name: 'Sarah Jenkins', splitName: 'Cardio & Conditioning', status: 'online' }
-      ];
 
       const EMPTY_STATE = {
         activeDay: 'profile',
@@ -1348,7 +1467,7 @@
       }
 
       function getPendingFriendRequests() {
-        return Array.isArray(state.friendRequests) ? state.friendRequests : [];
+        return Array.isArray(cloudIncomingRequests) ? cloudIncomingRequests : [];
       }
 
       function getFriendThread(handle) {
@@ -1369,6 +1488,8 @@
 
       function renderFriendRequestsBanner() {
         const reqs = getPendingFriendRequests();
+        const totalUnreadMsgs = Object.values(unreadChatCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+        const totalBadgeCount = reqs.length + totalUnreadMsgs;
         const section = document.getElementById('friendRequestsSection');
         const list = document.getElementById('friendRequestsList');
         const countText = document.getElementById('friendRequestsCountText');
@@ -1376,12 +1497,12 @@
         const pill = document.getElementById('desktopRequestsPill');
 
         if (headerBadge) {
-          headerBadge.textContent = `${reqs.length} req`;
-          headerBadge.classList.toggle('hidden', reqs.length === 0);
+          headerBadge.textContent = reqs.length ? `${reqs.length} req` : `${totalUnreadMsgs} new`;
+          headerBadge.classList.toggle('hidden', totalBadgeCount === 0);
         }
         if (pill) {
-          pill.textContent = String(reqs.length);
-          pill.classList.toggle('hidden', reqs.length === 0);
+          pill.textContent = String(totalBadgeCount);
+          pill.classList.toggle('hidden', totalBadgeCount === 0);
         }
         if (!section || !list) return;
 
@@ -1411,11 +1532,10 @@
         }).join('');
 
         list.querySelectorAll('[data-accept-req]').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const reqId = btn.getAttribute('data-accept-req');
-            const found = (state.friendRequests || []).find(r => r.id === reqId);
+            const found = getPendingFriendRequests().find(r => r.id === reqId);
             if (!found) return;
-            state.friendRequests = (state.friendRequests || []).filter(r => r.id !== reqId);
             state.friends = state.friends || [];
             const clean = normalizeMemberHandle(found.handle);
             const pub = publicDirectoryMap[clean];
@@ -1428,17 +1548,34 @@
                 status: 'online'
               });
             }
-            syncProfileToCloud();
+            if (cloudDb && cloudUser) {
+              try {
+                await updateDoc(doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+                  status: 'accepted',
+                  toName: state.memberName || normalizeMemberHandle(state.memberHandle),
+                  acceptedAt: new Date().toISOString()
+                });
+              } catch (err) {
+                console.warn('Could not update friend request status:', err);
+              }
+            }
+            await syncProfileToCloud();
+            syncBackgroundFriendChatListeners();
             renderFriendsDock();
             showToast(`Accepted @${clean}!`);
           });
         });
 
         list.querySelectorAll('[data-decline-req]').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const reqId = btn.getAttribute('data-decline-req');
-            state.friendRequests = (state.friendRequests || []).filter(r => r.id !== reqId);
-            syncProfileToCloud();
+            if (cloudDb && cloudUser) {
+              try {
+                await deleteDoc(doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId));
+              } catch (err) {
+                console.warn('Could not remove friend request:', err);
+              }
+            }
             renderFriendsDock();
             showToast('Friend request ignored.');
           });
@@ -1449,6 +1586,7 @@
         const clean = normalizeMemberHandle(handle);
         if (!clean) return;
         activeChatHandle = clean;
+        unreadChatCounts[clean] = 0;
         subscribeToCloudChat(clean);
         renderFriendsDock();
       }
@@ -1546,6 +1684,7 @@
           const clean = normalizeMemberHandle(f.handle);
           const initials = clean.slice(0, 2).toUpperCase() || 'HC';
           const avatarSrc = f.avatarUrl || publicDirectoryMap[clean]?.avatarUrl || '';
+          const unread = Number(unreadChatCounts[clean] || 0);
           return `
             <div class="px-3.5 py-2.5 hover:bg-slate-50 flex items-center justify-between gap-2">
               <button type="button" data-open-chat="${escapeHtml(clean)}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer">
@@ -1555,7 +1694,10 @@
                   <div class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(f.splitName || 'Club Member')}</div>
                 </div>
               </button>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-red-600 text-[10px] font-extrabold text-white">${unread}</span>` : ''}
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              </div>
             </div>
           `;
         }).join('');
@@ -3449,6 +3591,8 @@
         closeOnboardingModal();
         renderAll();
         const synced = await syncProfileToCloud(true);
+        subscribeToCloudFriendRequests();
+        syncBackgroundFriendChatListeners();
         if (!synced) {
           showToast(`Saved @${cleanHandle} locally!`);
         }
@@ -3671,17 +3815,115 @@
       });
       document.getElementById('backToFriendsListBtn')?.addEventListener('click', closeFriendChat);
 
-      document.getElementById('simulateFriendRequestBtn')?.addEventListener('click', (e) => {
+      document.getElementById('openAddFriendBoxBtn')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (!requireSignedIn('Sign in first to test friend requests.')) return;
-        const candidate = BUILTIN_CLUB_DIRECTORY.find(m =>
-          !(state.friends || []).some(f => normalizeMemberHandle(f.handle) === m.handle) &&
-          !getPendingFriendRequests().some(r => normalizeMemberHandle(r.handle) === m.handle)
-        ) || { handle: 'coach_mike', name: 'Mike Morales', splitName: 'Weight Lifting' };
-        state.friendRequests = getPendingFriendRequests();
-        state.friendRequests.unshift({ id: `req-${Date.now()}`, ...candidate, time: 'just now' });
-        toggleFriendsPanel(true);
-        showToast(`New friend request from @${candidate.handle}!`);
+        const drawer = document.getElementById('addFriendDrawer');
+        drawer?.classList.toggle('hidden');
+      });
+
+      document.getElementById('addFriendByHandleForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!requireSignedIn('Sign in first to add friends.')) return;
+        const myHandle = normalizeMemberHandle(state.memberHandle);
+        if (!myHandle) {
+          showToast('Save your own @handle in Profile & Goals first.');
+          openOnboardingModal();
+          return;
+        }
+        const clean = normalizeMemberHandle(document.getElementById('friendHandleSearchInput').value);
+        const feedbackEl = document.getElementById('addFriendFeedback');
+        if (!clean || clean.length < 3) {
+          if (feedbackEl) feedbackEl.textContent = 'Enter a valid @handle (at least 3 characters).';
+          return;
+        }
+        if (clean === myHandle) {
+          if (feedbackEl) feedbackEl.textContent = 'You cannot send a friend request to yourself.';
+          return;
+        }
+        if ((state.friends || []).some(f => normalizeMemberHandle(f.handle) === clean)) {
+          if (feedbackEl) feedbackEl.textContent = `@${clean} is already on your Friends list.`;
+          return;
+        }
+        const pubMatch = publicDirectoryMap[clean];
+        if (!pubMatch) {
+          if (feedbackEl) feedbackEl.textContent = `No registered club member found with @${clean}. Ask them to save their @handle in Profile & Goals.`;
+          showToast(`Member @${clean} not found.`);
+          return;
+        }
+        if (cloudSentRequests.some(r => r.handle === clean)) {
+          if (feedbackEl) feedbackEl.textContent = `Friend request already pending for @${clean}.`;
+          return;
+        }
+        if (cloudDb && cloudUser) {
+          try {
+            const reqId = `${myHandle}__to__${clean}`;
+            await setDoc(doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+              fromHandle: myHandle,
+              fromName: state.memberName || myHandle,
+              fromSplitName: state.splitName || 'Club Member',
+              fromAvatarUrl: state.memberAvatar || '',
+              toHandle: clean,
+              toName: pubMatch.name || clean,
+              status: 'pending',
+              time: formatChatTime(),
+              createdAt: new Date().toISOString()
+            });
+            document.getElementById('friendHandleSearchInput').value = '@';
+            if (feedbackEl) feedbackEl.textContent = `Friend request sent to @${clean}!`;
+            showToast(`Sent friend request to @${clean}!`);
+          } catch (err) {
+            console.error('Send friend request error:', err);
+            showToast('Could not send request: ' + (err?.message || 'Check permissions'));
+          }
+        }
+      });
+
+      document.getElementById('friendsQuickFilterInput')?.addEventListener('input', (e) => {
+        const clean = normalizeMemberHandle(e.target.value);
+        e.target.value = `@${clean}`;
+        friendsFilterQuery = clean;
+        renderFriendsDock();
+      });
+
+      document.getElementById('friendChatForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!requireSignedIn('Sign in first to send messages.')) return;
+        const clean = normalizeMemberHandle(activeChatHandle);
+        const inp = document.getElementById('friendChatInput');
+        const text = (inp?.value || '').trim();
+        if (!clean || !text) return;
+
+        const myHandle = normalizeMemberHandle(state.memberHandle);
+        if (!myHandle) {
+          showToast('Set your @handle in Profile & Goals before sending messages.');
+          openOnboardingModal();
+          return;
+        }
+
+        const timeStr = formatChatTime();
+        const thread = getFriendThread(clean);
+        thread.push({ id: `msg-${Date.now()}`, sender: 'me', text, time: timeStr });
+        lastSeenMessageCounts[clean] = thread.length;
+        inp.value = '';
+        renderFriendChatView();
+
+        // Push to live Firestore 1-on-1 chat subcollection
+        const pairId = getChatPairId(myHandle, clean);
+        if (cloudDb && cloudUser && pairId) {
+          try {
+            const msgsCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages');
+            await addDoc(msgsCol, {
+              fromHandle: myHandle,
+              toHandle: clean,
+              text,
+              time: timeStr,
+              createdAt: new Date().toISOString()
+            });
+          } catch (err) {
+            console.error('Cloud chat send error:', err);
+            showToast('Message failed to send: ' + (err?.message || 'Check connection'));
+          }
+        }
       });
 
       document.getElementById('openAddFriendBoxBtn')?.addEventListener('click', (e) => {
