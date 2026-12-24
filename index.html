@@ -139,7 +139,7 @@
     </div>
   </div>
 
-  <!-- Mobile Club Dashboard Overview Bar (Matches Desktop Card Style) -->
+  <!-- Mobile Club Dashboard Overview Bar -->
   <section id="mobileOverviewBar" class="md:hidden px-3.5 pt-3">
     <div class="glass-panel rounded-2xl p-3.5 space-y-3">
       <div class="flex items-start justify-between gap-2">
@@ -203,7 +203,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button id="timerToggleBtn" type="button" class="btn-primary-neon px-3.5 py-1.5 rounded-xl text-xs cursor-pointer">Start Timer</button>
         <button id="timerResetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 cursor-pointer">Reset</button>
-        <button id="timerTestBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 cursor-pointer">Test Chime</button>
+        <button id="timerTestBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 cursor-pointer">Test Whistle</button>
         <button id="timerMuteBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 cursor-pointer">🔊 Sound: ON</button>
       </div>
     </section>
@@ -259,52 +259,63 @@
     </div>
   </div>
 
-  <!-- Native Fixed Bottom Tab Bar (< 768px) -->
-  <nav id="mobileBottomNav" aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-8px_24px_rgba(15,23,42,0.12)]">
-    <div class="grid grid-cols-4 gap-2 px-3 py-2.5 max-w-xl mx-auto">
-      <button type="button" data-quick-tab="profile" data-mobile-tab="profile" class="flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-sm cursor-pointer">
-        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
-        </svg>
-        <span>Profile</span>
+  <!-- Native Fixed 5-Tab Bottom Bar (< 768px) -->
+  <nav id="mobileBottomNav" aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]">
+    <div class="grid grid-cols-5 gap-1 px-2 pt-2 pb-2 max-w-xl mx-auto">
+      <button type="button" data-quick-tab="train" data-mobile-tab="train" class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 transition active:scale-95 cursor-pointer">
+        <div data-mobile-icon-wrap class="relative flex items-center justify-center px-3 py-0.5 rounded-full">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10h2v4H4v-4zm14 0h2v4h-2v-4zM7 8h2v8H7V8zm8 0h2v8h-2V8zm-6 4h6"/></svg>
+        </div>
+        <span class="text-[10px] font-medium">Train</span>
       </button>
-      <button type="button" data-quick-tab="train" data-mobile-tab="train" class="flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs cursor-pointer">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />
-        </svg>
-        <span>Train</span>
+
+      <button type="button" data-quick-tab="nutrition" data-mobile-tab="nutrition" class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 transition active:scale-95 cursor-pointer">
+        <div data-mobile-icon-wrap class="relative flex items-center justify-center px-3 py-0.5 rounded-full">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+        </div>
+        <span class="text-[10px] font-medium">Nutrition</span>
       </button>
-      <button type="button" data-quick-tab="nutrition" data-mobile-tab="nutrition" class="flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs cursor-pointer">
-        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M16.5 6.5c-1.1 0-2.1.5-2.8 1.2-.6-.7-1.6-1.2-2.7-1.2-2.4 0-4.2 2-4.2 4.7 0 3.7 3.2 7.8 5.4 7.8.7 0 1.2-.3 1.6-.3s.9.3 1.6.3c2.2 0 5.4-4.1 5.4-7.8 0-2.7-1.9-4.7-4.3-4.7zM14.2 5.2c.8-.9 1.2-2 1.1-3.2-1 .1-2.2.7-2.9 1.6-.7.8-1.2 1.9-1.1 3.1 1.1.1 2.2-.6 2.9-1.5z" />
-        </svg>
-        <span>Nutrition</span>
+
+      <button type="button" data-quick-tab="profile" data-mobile-tab="profile" class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-red-600 transition active:scale-95 cursor-pointer">
+        <div data-mobile-icon-wrap class="relative flex items-center justify-center px-3 py-0.5 rounded-full bg-red-600/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </div>
+        <span class="text-[10px] font-bold">Profile</span>
       </button>
-      <button type="button" data-quick-tab="progress" data-mobile-tab="progress" class="flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs cursor-pointer">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-4 3 3 5-6" />
-        </svg>
-        <span>Progress</span>
+
+      <button type="button" data-quick-tab="progress" data-mobile-tab="progress" class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 transition active:scale-95 cursor-pointer">
+        <div data-mobile-icon-wrap class="relative flex items-center justify-center px-3 py-0.5 rounded-full">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        </div>
+        <span class="text-[10px] font-medium">Progress</span>
+      </button>
+
+      <button type="button" data-quick-tab="friends" data-mobile-tab="friends" class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 transition active:scale-95 cursor-pointer">
+        <div data-mobile-icon-wrap class="relative flex items-center justify-center px-3 py-0.5 rounded-full">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span id="mobileFriendsTabBadge" class="hidden absolute -top-1.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center shadow animate-pulse">0</span>
+        </div>
+        <span class="text-[10px] font-medium">Friends</span>
       </button>
     </div>
   </nav>
 
-  <!-- Docked Friends List, Requests & 1-on-1 Chat Panel -->
-  <aside id="friendsDockContainer" class="hidden fixed bottom-[76px] md:bottom-0 right-2 sm:right-5 z-40 w-[48vw] max-w-[172px] md:w-[calc(100vw-1rem)] md:max-w-[320px] select-none transition-all duration-200">
-    <div id="friendsListPanel" class="hidden rounded-t-2xl bg-white border border-b-0 border-slate-300 shadow-2xl overflow-hidden flex flex-col">
+  <!-- Desktop Docked Friends List, Requests & 1-on-1 Chat Panel (>= 768px) -->
+  <aside id="friendsDockContainer" class="hidden md:block fixed bottom-0 right-5 z-40 w-[320px] select-none transition-all duration-200">
+    <div id="friendsListPanel" class="hidden rounded-t-2xl bg-white/95 backdrop-blur-md border border-b-0 border-slate-200 shadow-[0_-10px_28px_rgba(15,23,42,0.10)] overflow-hidden flex flex-col">
       <!-- Top Bar -->
-      <div id="friendsPanelHeader" class="px-3.5 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-red-900 text-white flex items-center justify-between gap-2 cursor-pointer">
+      <div id="friendsPanelHeader" class="px-3.5 py-2.5 bg-white border-b border-slate-200 text-slate-900 flex items-center justify-between gap-2 cursor-pointer">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399] shrink-0"></span>
-          <span class="text-xs font-extrabold tracking-wide truncate">Club Friends</span>
-          <span id="friendsOnlineCountBadge" class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold text-slate-100">0</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)] shrink-0"></span>
+          <span class="text-xs font-extrabold tracking-wide truncate text-slate-900">Club Friends</span>
+          <span id="friendsOnlineCountBadge" class="px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700">0</span>
           <span id="friendRequestsHeaderBadge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-[10px] font-extrabold text-white">0 req</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button id="openAddFriendBoxBtn" type="button" title="Add Friend by @Handle" class="px-2 py-0.5 rounded bg-red-600 hover:bg-red-500 text-[11px] font-extrabold text-white cursor-pointer">
+          <button id="openAddFriendBoxBtn" type="button" title="Add Friend by @Handle" class="px-2 py-0.5 rounded-lg bg-red-600 hover:bg-red-700 text-[11px] font-extrabold text-white shadow-sm cursor-pointer">
             +
           </button>
-          <button id="closeFriendsPanelBtn" type="button" title="Minimize" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-xs font-extrabold text-white cursor-pointer">
+          <button id="closeFriendsPanelBtn" type="button" title="Minimize" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-extrabold text-slate-700 cursor-pointer">
             —
           </button>
         </div>
@@ -336,7 +347,7 @@
       </div>
 
       <!-- Friends List Body -->
-      <div id="friendsListBody" class="max-h-96 md:max-h-[420px] overflow-y-auto custom-scroll divide-y divide-slate-100 bg-white"></div>
+      <div id="friendsListBody" class="max-h-[420px] overflow-y-auto custom-scroll divide-y divide-slate-100 bg-white"></div>
 
       <!-- 1-on-1 Friend Chat Thread View -->
       <div id="friendChatView" class="hidden flex-col bg-white">
@@ -354,7 +365,7 @@
           <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
         </div>
 
-        <div id="friendChatMessages" class="h-72 md:h-96 overflow-y-auto custom-scroll p-3 space-y-2 bg-slate-50/70"></div>
+        <div id="friendChatMessages" class="h-96 overflow-y-auto custom-scroll p-3 space-y-2 bg-slate-50/70"></div>
 
         <form id="friendChatForm" class="p-2 bg-white border-t border-slate-200 flex items-center gap-1.5">
           <input id="friendChatInput" type="text" maxlength="400" placeholder="Send a message..." class="flex-1 rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
@@ -371,14 +382,14 @@
       </div>
     </div>
 
-    <!-- Docked Bottom-Right Tab Pill (Mobile & Desktop) -->
-    <button id="desktopFriendsTabBtn" type="button" class="flex w-full items-center justify-between px-2.5 py-2 md:px-3.5 md:py-2.5 rounded-t-xl bg-slate-900 hover:bg-slate-800 text-white border border-b-0 border-slate-700 shadow-lg transition cursor-pointer">
-      <span class="flex items-center gap-1.5 md:gap-2 text-[11px] md:text-xs font-extrabold tracking-wide truncate">
-        <span class="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399] shrink-0"></span>
-        <span class="truncate">Friends</span>
+    <!-- Docked Bottom-Right Tab Pill (Desktop) -->
+    <button id="desktopFriendsTabBtn" type="button" class="flex w-full items-center justify-between px-3.5 py-2.5 rounded-t-2xl bg-white/95 hover:bg-white backdrop-blur-md text-slate-900 border border-b-0 border-slate-200 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] transition cursor-pointer">
+      <span class="flex items-center gap-2 text-xs font-extrabold tracking-wide truncate">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)] shrink-0"></span>
+        <span class="truncate text-slate-900">Friends</span>
         <span id="desktopRequestsPill" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-[10px] font-extrabold text-white">0</span>
       </span>
-      <span id="desktopFriendsTabCount" class="text-[11px] md:text-xs font-bold text-slate-300 shrink-0">(0)</span>
+      <span id="desktopFriendsTabCount" class="text-xs font-extrabold text-red-600 shrink-0">(0)</span>
     </button>
   </aside>
 
@@ -679,41 +690,56 @@
   <!-- Toast Banner -->
   <div id="toastBanner" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut as firebaseSignOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- Floating Scroll-Follow Rest Timer (Appears when timer is running & scrolled down) -->
+  <div id="floatingScrollTimer" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 hidden w-[calc(100%-1.5rem)] max-w-md">
+    <div class="mobile-timer-pill rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-white shadow-2xl">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-red-400 text-base shrink-0 animate-pulse">⏱</span>
+        <div class="min-w-0">
+          <div id="floatingScrollTimerDisplay" class="font-mono text-xl font-extrabold tracking-wider tabular-nums leading-none">03:00</div>
+          <div id="floatingScrollTimerLabel" class="text-[11px] text-slate-300 truncate mt-0.5">Rest Timer</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="floatingScrollTimerToggleBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 hover:bg-red-500 text-white cursor-pointer">
+          Pause
+        </button>
+        <button id="floatingScrollTimerResetBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-slate-100 cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
 
+  <script>
     (function () {
       let cloudDb = null;
       let cloudAuth = null;
       let cloudUser = null;
+      let fb = null;
       const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
       const LOCAL_STORAGE_KEY = 'hernandez_club_state_v2_6';
       const LOCAL_ACCOUNTS_KEY = 'hernandez_club_accounts_v2_6';
+      const ONLINE_THRESHOLD_MS = 3 * 60 * 1000; // 3 minutes active heartbeat window
+      const INACTIVITY_LIMIT_MS = 20 * 60 * 1000; // 20 minutes auto-sign-out
+      const PRESENCE_HEARTBEAT_MS = 60 * 1000; // 60 seconds heartbeat interval
       let publicDirectoryMap = {};
       let cloudIncomingRequests = [];
       let cloudSentRequests = [];
       let requestsUnsub = null;
-      let activeChatUnsub = null;
       let friendChatUnsubs = {};
       let unreadChatCounts = {};
       let lastSeenMessageCounts = {};
       let isTimerMuted = false;
       let sharedAudioCtx = null;
+      let lastUserActivityAt = Date.now();
+      let lastHeartbeatSentAt = 0;
+      let presenceMonitorInterval = null;
 
-      function getOrResumeAudioContext() {
+      function getSharedAudioContext() {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
-        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+        if (!sharedAudioCtx) {
           sharedAudioCtx = new AudioCtx();
         }
         if (sharedAudioCtx.state === 'suspended') {
@@ -725,15 +751,15 @@
       function playRestChime() {
         if (isTimerMuted) return;
         try {
-          const ctx = getOrResumeAudioContext();
+          const ctx = getSharedAudioContext();
           if (!ctx) return;
           const now = ctx.currentTime;
           const duration = 0.72;
-
           const osc1 = ctx.createOscillator();
           const osc2 = ctx.createOscillator();
           osc1.type = 'sine';
           osc2.type = 'triangle';
+
           osc1.frequency.setValueAtTime(2820, now);
           osc1.frequency.exponentialRampToValueAtTime(3060, now + 0.08);
           osc1.frequency.setValueAtTime(3020, now + duration - 0.1);
@@ -812,87 +838,114 @@
         return [a, b].sort().join('__');
       }
 
-      function subscribeToCloudChat(friendHandle) {
-        const clean = normalizeMemberHandle(friendHandle);
-        if (activeChatUnsub) {
-          try { activeChatUnsub(); } catch {}
-          activeChatUnsub = null;
-        }
-        if (!cloudDb || !cloudUser || !clean) return;
-        const myHandle = normalizeMemberHandle(state.memberHandle);
-        const pairId = getChatPairId(myHandle, clean);
-        if (!pairId) return;
-        try {
-          const msgsCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages');
-          activeChatUnsub = onSnapshot(msgsCol, (snap) => {
-            const items = [];
-            snap.forEach(d => {
-              const data = d.data() || {};
-              items.push({
-                id: d.id,
-                sender: normalizeMemberHandle(data.fromHandle) === myHandle ? 'me' : 'them',
-                text: String(data.text || ''),
-                time: String(data.time || ''),
-                createdAt: String(data.createdAt || '')
-              });
-            });
-            items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-            state.friendMessages = state.friendMessages || {};
-            state.friendMessages[clean] = items;
-            lastSeenMessageCounts[clean] = items.length;
-            unreadChatCounts[clean] = 0;
-            renderFriendChatView();
-            renderFriendsDock();
-          }, (err) => console.warn('Chat listener warning:', err));
-        } catch (err) {
-          console.warn('Chat subscription skipped:', err);
+      function parseChatSnapshot(snap, myHandle) {
+        const items = [];
+        snap.forEach(d => {
+          const data = d.data() || {};
+          items.push({
+            id: d.id,
+            sender: normalizeMemberHandle(data.fromHandle) === myHandle ? 'me' : 'them',
+            text: String(data.text || ''),
+            time: String(data.time || ''),
+            createdAt: String(data.createdAt || '')
+          });
+        });
+        items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        return items;
+      }
+
+      function refreshOpenChatUi(cleanHandle) {
+        renderFriendsDock();
+        if (activeChatHandle === cleanHandle) {
+          renderFriendChatView();
+          if (state.activeDay === 'friends') {
+            const feed = document.getElementById('mobilePageChatFeed');
+            if (feed) {
+              const thread = getFriendThread(cleanHandle);
+              feed.innerHTML = thread.length ? thread.map(m => {
+                const isMe = m.sender === 'me';
+                return `
+                  <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                    <div class="max-w-[82%] px-3 py-2 rounded-2xl text-xs leading-snug ${isMe ? 'bg-red-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">${escapeHtml(m.text)}</div>
+                    <span class="text-[10px] text-slate-400 mt-0.5 px-1">${escapeHtml(m.time || '')}</span>
+                  </div>
+                `;
+              }).join('') : `<div class="text-center text-xs text-slate-400 py-10">No messages yet. Say hello to @${escapeHtml(cleanHandle)}!</div>`;
+              feed.scrollTop = feed.scrollHeight;
+            } else {
+              renderWorkspace();
+            }
+          }
+        } else if (state.activeDay === 'friends') {
+          renderWorkspace();
         }
       }
 
-      function syncBackgroundFriendChatListeners() {
-        Object.values(friendChatUnsubs).forEach(unsub => { try { unsub(); } catch {} });
-        friendChatUnsubs = {};
-        if (!cloudDb || !cloudUser) return;
+      function attachFriendChatListener(friendHandle) {
+        const fh = normalizeMemberHandle(friendHandle);
+        if (!fh || !cloudDb || !cloudUser || !fb) return;
         const myHandle = normalizeMemberHandle(state.memberHandle);
         if (!myHandle) return;
-        const friends = Array.isArray(state.friends) ? state.friends : [];
-        friends.forEach(f => {
-          const fh = normalizeMemberHandle(f.handle);
-          const pairId = getChatPairId(myHandle, fh);
-          if (!fh || !pairId) return;
-          const msgsCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages');
-          friendChatUnsubs[fh] = onSnapshot(msgsCol, (snap) => {
-            const items = [];
-            snap.forEach(d => {
-              const data = d.data() || {};
-              items.push({
-                id: d.id,
-                sender: normalizeMemberHandle(data.fromHandle) === myHandle ? 'me' : 'them',
-                text: String(data.text || ''),
-                time: String(data.time || ''),
-                createdAt: String(data.createdAt || '')
-              });
-            });
-            items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-            state.friendMessages = state.friendMessages || {};
-            state.friendMessages[fh] = items;
+        const pairId = getChatPairId(myHandle, fh);
+        if (!pairId) return;
 
-            if (activeChatHandle === fh) {
-              lastSeenMessageCounts[fh] = items.length;
-              unreadChatCounts[fh] = 0;
-            } else if (typeof lastSeenMessageCounts[fh] === 'number' && items.length > lastSeenMessageCounts[fh]) {
-              const newIncoming = items.slice(lastSeenMessageCounts[fh]).filter(m => m.sender === 'them').length;
-              if (newIncoming > 0) {
-                unreadChatCounts[fh] = (unreadChatCounts[fh] || 0) + newIncoming;
-                showToast(`New message from @${fh}!`);
-              }
-              lastSeenMessageCounts[fh] = items.length;
-            } else if (typeof lastSeenMessageCounts[fh] !== 'number') {
-              lastSeenMessageCounts[fh] = items.length;
+        const subKey = `${myHandle}::${fh}`;
+        if (friendChatUnsubs[subKey]) return;
+
+        const msgsCol = fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages');
+        friendChatUnsubs[subKey] = fb.onSnapshot(msgsCol, (snap) => {
+          const currentMyHandle = normalizeMemberHandle(state.memberHandle);
+          const items = parseChatSnapshot(snap, currentMyHandle);
+          state.friendMessages = state.friendMessages || {};
+          state.friendMessages[fh] = items;
+
+          if (activeChatHandle === fh) {
+            lastSeenMessageCounts[fh] = items.length;
+            unreadChatCounts[fh] = 0;
+          } else if (typeof lastSeenMessageCounts[fh] === 'number' && items.length > lastSeenMessageCounts[fh]) {
+            const newIncoming = items.slice(lastSeenMessageCounts[fh]).filter(m => m.sender === 'them').length;
+            if (newIncoming > 0) {
+              unreadChatCounts[fh] = (unreadChatCounts[fh] || 0) + newIncoming;
+              showToast(`New message from @${fh}!`);
             }
-            renderFriendsDock();
-          }, (err) => console.warn('Background chat listener warning:', err));
+            lastSeenMessageCounts[fh] = items.length;
+          } else {
+            lastSeenMessageCounts[fh] = items.length;
+          }
+
+          refreshOpenChatUi(fh);
+        }, (err) => {
+          console.warn('Chat listener error:', err);
+          if (err?.code === 'permission-denied') {
+            showToast('Chat sync blocked by Firestore rules — publish chat read/create rules.');
+          }
         });
+      }
+
+      function syncBackgroundFriendChatListeners() {
+        if (!cloudDb || !cloudUser || !fb) return;
+        const myHandle = normalizeMemberHandle(state.memberHandle);
+        if (!myHandle) return;
+
+        const desiredHandles = new Set(
+          (Array.isArray(state.friends) ? state.friends : [])
+            .map(f => normalizeMemberHandle(f.handle))
+            .filter(Boolean)
+        );
+        if (activeChatHandle) {
+          desiredHandles.add(normalizeMemberHandle(activeChatHandle));
+        }
+
+        // Remove stale listeners only if handle changed or friend removed
+        Object.keys(friendChatUnsubs).forEach(subKey => {
+          const [subOwner, subFriend] = subKey.split('::');
+          if (subOwner !== myHandle || !desiredHandles.has(subFriend)) {
+            try { friendChatUnsubs[subKey](); } catch {}
+            delete friendChatUnsubs[subKey];
+          }
+        });
+
+        desiredHandles.forEach(fh => attachFriendChatListener(fh));
       }
 
       function subscribeToCloudFriendRequests() {
@@ -900,9 +953,9 @@
           try { requestsUnsub(); } catch {}
           requestsUnsub = null;
         }
-        if (!cloudDb || !cloudUser) return;
-        const reqCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests');
-        requestsUnsub = onSnapshot(reqCol, (snap) => {
+        if (!cloudDb || !cloudUser || !fb) return;
+        const reqCol = fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests');
+        requestsUnsub = fb.onSnapshot(reqCol, (snap) => {
           const myHandle = normalizeMemberHandle(state.memberHandle);
           if (!myHandle) return;
           const incoming = [];
@@ -938,7 +991,7 @@
                   });
                   addedNewFriend = true;
                 }
-                deleteDoc(doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', docSnap.id)).catch(() => {});
+                fb.deleteDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', docSnap.id)).catch(() => {});
               }
             }
           });
@@ -954,14 +1007,15 @@
           }
           syncBackgroundFriendChatListeners();
           renderFriendsDock();
+          if (state.activeDay === 'friends') renderWorkspace();
         }, (err) => console.warn('Friend requests listener warning:', err));
       }
 
       async function loadCloudUserProfile(user) {
-        if (!cloudDb || !user) return;
+        if (!cloudDb || !user || !fb) return;
         try {
-          const userDocRef = doc(cloudDb, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
-          const snap = await getDoc(userDocRef);
+          const userDocRef = fb.doc(cloudDb, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+          const snap = await fb.getDoc(userDocRef);
           if (snap.exists()) {
             const saved = snap.data() || {};
             state = {
@@ -1010,7 +1064,7 @@
 
       async function syncProfileToCloud(showConfirmToast = false) {
         saveLocalStateBackup();
-        if (!cloudDb || !cloudUser) return false;
+        if (!cloudDb || !cloudUser || !fb) return false;
         try {
           const safeAvatar = String(state.memberAvatar || '').length <= 102400 ? (state.memberAvatar || '') : '';
           const cleanPayload = JSON.parse(JSON.stringify({
@@ -1039,26 +1093,29 @@
             updatedAt: new Date().toISOString()
           }));
 
-          const userDocRef = doc(cloudDb, 'artifacts', appId, 'users', cloudUser.uid, 'profile', 'main');
-          await setDoc(userDocRef, cleanPayload, { merge: true });
+          const userDocRef = fb.doc(cloudDb, 'artifacts', appId, 'users', cloudUser.uid, 'profile', 'main');
+          await fb.setDoc(userDocRef, cleanPayload, { merge: true });
 
           const cleanHandle = normalizeMemberHandle(state.memberHandle);
           if (cleanHandle) {
-            const pubRef = doc(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members', cleanHandle);
-            const existingPub = await getDoc(pubRef);
+            const pubRef = fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members', cleanHandle);
+            const existingPub = await fb.getDoc(pubRef);
             const existingOwner = existingPub.exists() ? existingPub.data()?.uid : '';
             if (existingOwner && existingOwner !== cloudUser.uid) {
               showToast(`Handle @${cleanHandle} is already claimed by another member.`);
               return false;
             }
-            await setDoc(pubRef, {
+            await fb.setDoc(pubRef, {
               memberHandle: cleanHandle,
               name: state.memberName || cleanHandle,
               splitName: state.splitName || 'Club Member',
               avatarUrl: safeAvatar,
               uid: cloudUser.uid,
+              isOnline: true,
+              lastActiveAt: new Date().toISOString(),
               updatedAt: new Date().toISOString()
             }, { merge: true });
+            lastHeartbeatSentAt = Date.now();
           }
           if (showConfirmToast) {
             showToast(`Saved & synced @${cleanHandle || 'profile'} to cloud ✓`);
@@ -1066,9 +1123,83 @@
           return true;
         } catch (err) {
           console.error('Cloud profile save error:', err);
-          showToast('Cloud save error: ' + (err?.message || 'Permission or network issue'));
+          showToast('Saved locally — cloud sync error: ' + (err?.message || 'Permission or network issue'));
           return false;
         }
+      }
+
+      function isFriendCurrentlyOnline(handle) {
+        const clean = normalizeMemberHandle(handle);
+        if (!clean) return false;
+        const pub = publicDirectoryMap[clean];
+        if (!pub || pub.isOnline === false) return false;
+        const lastMs = Date.parse(pub.lastActiveAt || '');
+        if (Number.isNaN(lastMs)) return false;
+        return (Date.now() - lastMs) <= ONLINE_THRESHOLD_MS;
+      }
+
+      async function publishPresenceHeartbeat(online = true) {
+        if (!cloudDb || !cloudUser || !fb) return;
+        const cleanHandle = normalizeMemberHandle(state.memberHandle);
+        if (!cleanHandle) return;
+        try {
+          const pubRef = fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members', cleanHandle);
+          await fb.setDoc(pubRef, {
+            isOnline: Boolean(online),
+            lastActiveAt: new Date().toISOString(),
+            uid: cloudUser.uid
+          }, { merge: true });
+          if (online) lastHeartbeatSentAt = Date.now();
+        } catch (err) {
+          console.warn('Presence heartbeat skipped:', err);
+        }
+      }
+
+      async function signOutDueToInactivity() {
+        await publishPresenceHeartbeat(false);
+        if (cloudAuth && fb) {
+          await fb.signOut(cloudAuth).catch(() => {});
+        }
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+        isSignedIn = false;
+        isFriendsPanelOpen = false;
+        activeChatHandle = '';
+        document.getElementById('friendsListPanel')?.classList.add('hidden');
+        state = JSON.parse(JSON.stringify(EMPTY_STATE));
+        renderAll();
+        showToast('Signed out of chat & session after 20 minutes of inactivity.');
+      }
+
+      function startPresenceAndInactivityMonitor() {
+        const recordActivity = () => {
+          lastUserActivityAt = Date.now();
+        };
+        ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+          window.addEventListener(evt, recordActivity, { passive: true });
+        });
+        window.addEventListener('beforeunload', () => {
+          publishPresenceHeartbeat(false);
+        });
+        window.addEventListener('pagehide', () => {
+          publishPresenceHeartbeat(false);
+        });
+
+        if (presenceMonitorInterval) clearInterval(presenceMonitorInterval);
+        presenceMonitorInterval = setInterval(() => {
+          if (!isSignedIn) return;
+          const idleMs = Date.now() - lastUserActivityAt;
+          if (idleMs >= INACTIVITY_LIMIT_MS) {
+            signOutDueToInactivity();
+            return;
+          }
+          if (Date.now() - lastHeartbeatSentAt >= PRESENCE_HEARTBEAT_MS) {
+            publishPresenceHeartbeat(true);
+          }
+          renderFriendsDock();
+          if (state.activeDay === 'friends' && !activeChatHandle) {
+            renderWorkspace();
+          }
+        }, 30000);
       }
 
       async function initCloudSync() {
@@ -1086,12 +1217,18 @@
         if (!cfg || !cfg.apiKey) return;
 
         try {
-          const app = initializeApp(cfg);
-          cloudAuth = getAuth(app);
-          cloudDb = getFirestore(app);
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]);
+          fb = { ...authMod, ...fsMod };
+          const app = appMod.initializeApp(cfg);
+          cloudAuth = authMod.getAuth(app);
+          cloudDb = fsMod.getFirestore(app);
 
-          const pubCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members');
-          onSnapshot(pubCol, (snap) => {
+          const pubCol = fsMod.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members');
+          fsMod.onSnapshot(pubCol, (snap) => {
             const nextMap = {};
             snap.forEach((docSnap) => {
               const d = docSnap.data() || {};
@@ -1100,9 +1237,10 @@
             });
             publicDirectoryMap = nextMap;
             renderFriendsDock();
+            if (state.activeDay === 'friends') renderWorkspace();
           }, (err) => console.warn('Directory listener warning:', err));
 
-          onAuthStateChanged(cloudAuth, async (user) => {
+          authMod.onAuthStateChanged(cloudAuth, async (user) => {
             cloudUser = user || null;
             if (user) {
               await loadCloudUserProfile(user);
@@ -1121,6 +1259,8 @@
           });
         } catch (err) {
           console.warn('Firebase initialization fallback to local storage:', err);
+          cloudAuth = null;
+          cloudDb = null;
           const localSaved = loadLocalStateBackup();
           if (localSaved && localSaved.memberHandle) {
             state = { ...JSON.parse(JSON.stringify(EMPTY_STATE)), ...localSaved };
@@ -1197,6 +1337,7 @@
         Shoulders: [
           'Seated Dumbbell Shoulder Press',
           'Standing Barbell Overhead Press',
+          'Upright Rows (Barbell / Dumbbell / Cable)',
           'Dumbbell Lateral Raises',
           'Face Pulls (Rope)',
           'Rear Delt Cable Flyes'
@@ -1422,8 +1563,8 @@
       function getFriendThread(handle) {
         const clean = normalizeMemberHandle(handle);
         if (!clean) return [];
-        const thread = state.friendMessages?.[clean];
-        return Array.isArray(thread) ? thread : [];
+        const list = state.friendMessages?.[clean];
+        return Array.isArray(list) ? list : [];
       }
 
       function formatChatTime(date = new Date()) {
@@ -1443,6 +1584,7 @@
         const countText = document.getElementById('friendRequestsCountText');
         const headerBadge = document.getElementById('friendRequestsHeaderBadge');
         const pill = document.getElementById('desktopRequestsPill');
+        const mobileTabBadge = document.getElementById('mobileFriendsTabBadge');
 
         if (headerBadge) {
           headerBadge.textContent = reqs.length ? `${reqs.length} req` : `${totalUnreadMsgs} new`;
@@ -1451,6 +1593,10 @@
         if (pill) {
           pill.textContent = String(totalBadgeCount);
           pill.classList.toggle('hidden', totalBadgeCount === 0);
+        }
+        if (mobileTabBadge) {
+          mobileTabBadge.textContent = String(totalBadgeCount);
+          mobileTabBadge.classList.toggle('hidden', totalBadgeCount === 0);
         }
         if (!section || !list) return;
 
@@ -1502,9 +1648,9 @@
                 status: 'online'
               });
             }
-            if (cloudDb && cloudUser) {
+            if (cloudDb && cloudUser && fb) {
               try {
-                await updateDoc(doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+                await fb.updateDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
                   status: 'accepted',
                   toName: state.memberName || normalizeMemberHandle(state.memberHandle),
                   acceptedAt: new Date().toISOString()
@@ -1523,9 +1669,9 @@
         list.querySelectorAll('[data-decline-req]').forEach(btn => {
           btn.addEventListener('click', async () => {
             const reqId = btn.getAttribute('data-decline-req');
-            if (cloudDb && cloudUser) {
+            if (cloudDb && cloudUser && fb) {
               try {
-                await deleteDoc(doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId));
+                await fb.deleteDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId));
               } catch (err) {
                 console.warn('Could not remove friend request:', err);
               }
@@ -1541,17 +1687,15 @@
         if (!clean) return;
         activeChatHandle = clean;
         unreadChatCounts[clean] = 0;
-        subscribeToCloudChat(clean);
+        attachFriendChatListener(clean);
         renderFriendsDock();
+        if (state.activeDay === 'friends') renderWorkspace();
       }
 
       function closeFriendChat() {
         activeChatHandle = '';
-        if (activeChatUnsub) {
-          try { activeChatUnsub(); } catch {}
-          activeChatUnsub = null;
-        }
         renderFriendsDock();
+        if (state.activeDay === 'friends') renderWorkspace();
       }
 
       function renderFriendChatView() {
@@ -1577,10 +1721,15 @@
         const handleEl = document.getElementById('friendChatHandle');
         const avatarEl = document.getElementById('friendChatAvatarWrap');
         const messagesEl = document.getElementById('friendChatMessages');
+        const online = isFriendCurrentlyOnline(clean);
 
         if (nameEl) nameEl.textContent = `@${clean}`;
-        if (handleEl) handleEl.textContent = friend?.splitName || pubFriend?.splitName || 'Club Member';
+        if (handleEl) handleEl.textContent = `${online ? 'Online' : 'Offline'} · ${friend?.splitName || pubFriend?.splitName || 'Club Member'}`;
         if (avatarEl) avatarEl.innerHTML = renderAvatarMarkup(avatarSrc, clean.slice(0, 2).toUpperCase());
+        const statusDot = chatView.querySelector('.rounded-full.shrink-0');
+        if (statusDot) {
+          statusDot.className = `w-2 h-2 rounded-full shrink-0 ${online ? 'bg-emerald-500' : 'bg-slate-300'}`;
+        }
 
         chatView.classList.remove('hidden');
         chatView.classList.add('flex');
@@ -1588,10 +1737,10 @@
         filterBar?.classList.add('hidden');
         reqSection?.classList.add('hidden');
 
+        const thread = getFriendThread(clean);
         if (messagesEl) {
-          const thread = getFriendThread(clean);
           if (!thread.length) {
-            messagesEl.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-8">No messages yet. Say hello to @${escapeHtml(clean)}!</div>`;
+            messagesEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">No messages yet. Say hello to @${escapeHtml(clean)}!</div>`;
             return;
           }
           messagesEl.innerHTML = thread.map(m => {
@@ -1615,12 +1764,13 @@
 
       function renderFriendsDock() {
         const friends = Array.isArray(state.friends) ? state.friends : [];
+        const onlineCount = friends.filter(f => isFriendCurrentlyOnline(f.handle)).length;
         const desktopCount = document.getElementById('desktopFriendsTabCount');
         const headerBadge = document.getElementById('friendsOnlineCountBadge');
         const listBody = document.getElementById('friendsListBody');
 
-        if (desktopCount) desktopCount.textContent = `(${friends.length})`;
-        if (headerBadge) headerBadge.textContent = String(friends.length);
+        if (desktopCount) desktopCount.textContent = `(${onlineCount} online)`;
+        if (headerBadge) headerBadge.textContent = `${onlineCount}/${friends.length} online`;
 
         renderFriendRequestsBanner();
         renderFriendChatView();
@@ -1639,18 +1789,19 @@
           const initials = clean.slice(0, 2).toUpperCase() || 'HC';
           const avatarSrc = f.avatarUrl || publicDirectoryMap[clean]?.avatarUrl || '';
           const unread = Number(unreadChatCounts[clean] || 0);
+          const online = isFriendCurrentlyOnline(clean);
           return `
             <div class="px-3.5 py-2.5 hover:bg-slate-50 flex items-center justify-between gap-2">
               <button type="button" data-open-chat="${escapeHtml(clean)}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer">
                 <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-slate-800 to-red-700 text-white text-[11px] font-extrabold flex items-center justify-center overflow-hidden shrink-0">${renderAvatarMarkup(avatarSrc, initials)}</div>
                 <div class="min-w-0">
                   <div class="text-xs font-extrabold text-red-600 truncate">@${escapeHtml(clean)}</div>
-                  <div class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(f.splitName || 'Club Member')}</div>
+                  <div class="text-[11px] font-semibold text-slate-500 truncate">${online ? 'Online now' : 'Offline'} · ${escapeHtml(f.splitName || 'Club Member')}</div>
                 </div>
               </button>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-red-600 text-[10px] font-extrabold text-white">${unread}</span>` : ''}
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span title="${online ? 'Online' : 'Offline'}" class="w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
               </div>
             </div>
           `;
@@ -1695,29 +1846,34 @@
 
       function getLiftRestMeta(lift) {
         const name = String(lift?.name || '').toLowerCase();
-        const feel = Number(lift?.feel || 4);
+        const feel = Number(lift?.feel || 3);
         let sec = 120;
         if (/bench|squat|deadlift|press/i.test(name)) sec = 180;
-        else if (/row|pulldown|rdl|curl|pushdown|fly/i.test(name)) sec = 90;
-        if (feel <= 2) sec += 30;
-        else if (feel >= 5) sec = Math.max(45, sec - 15);
+        else if (/row|pulldown|rdl|curl|pushdown|fly|upright/i.test(name)) sec = 90;
+        // 1 = Easy, 5 = Hard
+        if (feel >= 4) sec += 30;
+        else if (feel <= 1) sec = Math.max(45, sec - 15);
         const mins = Math.floor(sec / 60);
         const rem = sec % 60;
         return { sec, label: `${mins}:${String(rem).padStart(2, '0')}` };
       }
+      function updateFloatingScrollTimerVisibility() {
+        const pill = document.getElementById('floatingScrollTimer');
+        if (!pill) return;
+        const shouldShow = Boolean(timerInterval) && window.scrollY > 180;
+        pill.classList.toggle('hidden', !shouldShow);
+      }
 
       function syncDefaultTimerForDay(dayKey = selectedTrainDay) {
         if (timerInterval) return;
-        const dayMeta = DAYS.find(d => d.key === dayKey) || DAYS[0];
-        const lifts = state.days?.[dayKey]?.prescribed || [];
-        const firstLift = lifts[0];
-        if (firstLift) {
+        const firstLift = state.days?.[dayKey]?.prescribed?.[0];
+        if (!firstLift) {
+          timerSeconds = 180;
+          timerLabelText = 'Rest Timer (3:00)';
+        } else {
           const info = getLiftRestMeta(firstLift);
           timerSeconds = info.sec;
           timerLabelText = `${firstLift.name} Rest (${info.label})`;
-        } else {
-          timerSeconds = 120;
-          timerLabelText = `${dayMeta.label} (${dayMeta.focus}) Rest (2:00)`;
         }
         renderTimer();
       }
@@ -1728,19 +1884,27 @@
         const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         const d = document.getElementById('restTimerDisplay');
         const mob = document.getElementById('mobileTimerDisplay');
+        const flt = document.getElementById('floatingScrollTimerDisplay');
         const lbl = document.getElementById('restTimerLabel');
         const mobLbl = document.getElementById('mobileTimerLabel');
+        const fltLbl = document.getElementById('floatingScrollTimerLabel');
         const deskBtn = document.getElementById('timerToggleBtn');
         const mobBtn = document.getElementById('mobileTimerToggleBtn');
+        const fltBtn = document.getElementById('floatingScrollTimerToggleBtn');
         if (d) d.textContent = formatted;
         if (mob) mob.textContent = formatted;
+        if (flt) flt.textContent = formatted;
         if (lbl) lbl.textContent = timerLabelText;
         if (mobLbl) mobLbl.textContent = timerLabelText;
+        if (fltLbl) fltLbl.textContent = timerLabelText;
         if (deskBtn) deskBtn.textContent = timerInterval ? 'Pause' : 'Start Timer';
         if (mobBtn) mobBtn.textContent = timerInterval ? 'Pause' : 'Start';
+        if (fltBtn) fltBtn.textContent = timerInterval ? 'Pause' : 'Start';
+        updateFloatingScrollTimerVisibility();
       }
 
       function startRestCountdown(seconds, label) {
+        getSharedAudioContext();
         if (typeof seconds === 'number' && seconds > 0) timerSeconds = seconds;
         if (label) timerLabelText = label;
         clearInterval(timerInterval);
@@ -1836,11 +2000,7 @@
         const hdrProf = document.getElementById('headerProfileBtn');
         const mobProf = document.getElementById('mobileHeaderProfileBtn');
         const signOutSec = document.getElementById('signOutSection');
-        const friendsDock = document.getElementById('friendsDockContainer');
 
-        if (friendsDock) {
-          friendsDock.classList.remove('hidden');
-        }
         if (!isSignedIn) {
           isFriendsPanelOpen = false;
           activeChatHandle = '';
@@ -1897,7 +2057,8 @@
             profile: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80',
             train: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=1200&q=80',
             nutrition: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1200&q=80',
-            progress: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80'
+            progress: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80',
+            friends: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1200&q=80'
           };
           mobileBg.src = tabPhotoMap[state.activeDay] || tabPhotoMap.profile;
         }
@@ -1969,19 +2130,18 @@
           const tab = btn.getAttribute('data-quick-tab');
           const active = tab === state.activeDay;
           if (btn.hasAttribute('data-mobile-tab')) {
-            const labelSpan = btn.querySelector('span');
-            if (tab === 'nutrition' && labelSpan) {
-              labelSpan.textContent = 'Nutrition';
-            }
-            btn.className = `flex flex-col items-center justify-center gap-1 min-h-[52px] rounded-2xl text-xs transition cursor-pointer ${
-              active
-                ? 'bg-gradient-to-r from-red-500 to-red-600 text-white font-extrabold shadow-sm'
-                : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 font-bold'
+            const iconWrap = btn.querySelector('[data-mobile-icon-wrap]');
+            const labelSpan = btn.querySelector('span:last-child');
+            btn.className = `relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition active:scale-95 cursor-pointer ${
+              active ? 'text-red-600' : 'text-slate-500 hover:text-slate-900'
             }`;
-          } else {
-            if (tab === 'nutrition') {
-              btn.textContent = 'Nutrition';
+            if (iconWrap) {
+              iconWrap.className = `relative flex items-center justify-center px-3 py-0.5 rounded-full ${active ? 'bg-red-600/10' : ''}`;
             }
+            if (labelSpan) {
+              labelSpan.className = `text-[10px] ${active ? 'font-bold' : 'font-medium'}`;
+            }
+          } else {
             btn.className = `${active ? 'tab-pill-active' : 'tab-pill-idle'} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer`;
           }
         });
@@ -1991,6 +2151,250 @@
         const ws = document.getElementById('dayWorkspace');
         const restPanel = document.getElementById('restTimerPanel');
         if (!ws) return;
+
+        if (state.activeDay === 'friends') {
+          restPanel?.classList.add('hidden');
+          restPanel?.classList.remove('md:flex');
+          const friends = Array.isArray(state.friends) ? state.friends : [];
+          const reqs = getPendingFriendRequests();
+          const cleanChat = normalizeMemberHandle(activeChatHandle);
+
+          if (!isSignedIn) {
+            ws.innerHTML = `
+              <section class="glass-panel rounded-2xl p-5 text-center space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-red-600">Club Friends</div>
+                <h3 class="text-base font-extrabold text-slate-900">Sign In to Connect with Members</h3>
+                <p class="text-xs text-slate-600">Sign in to accept friend requests, add members by @handle, and message 1-on-1.</p>
+                <button id="friendsTabSignInBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs cursor-pointer">Sign In</button>
+              </section>
+            `;
+            document.getElementById('friendsTabSignInBtn')?.addEventListener('click', () => openAuthModal('signin'));
+            return;
+          }
+
+          if (cleanChat) {
+            const friend = friends.find(f => normalizeMemberHandle(f.handle) === cleanChat);
+            const pubFriend = publicDirectoryMap[cleanChat];
+            const avatarSrc = friend?.avatarUrl || pubFriend?.avatarUrl || '';
+            const online = isFriendCurrentlyOnline(cleanChat);
+            const thread = getFriendThread(cleanChat);
+            ws.innerHTML = `
+              <section class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+                <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <button id="mobilePageBackToFriendsBtn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white cursor-pointer">← List</button>
+                    <div class="w-8 h-8 rounded-full bg-red-600 text-white text-xs font-extrabold flex items-center justify-center overflow-hidden shrink-0">${renderAvatarMarkup(avatarSrc, cleanChat.slice(0, 2).toUpperCase())}</div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold truncate">@${escapeHtml(cleanChat)}</div>
+                      <div class="text-[10px] ${online ? 'text-emerald-400' : 'text-slate-400'} truncate">${online ? 'Online now' : 'Offline'} · ${escapeHtml(friend?.splitName || pubFriend?.splitName || 'Club Member')}</div>
+                    </div>
+                  </div>
+                </div>
+                <div id="mobilePageChatFeed" class="h-80 overflow-y-auto custom-scroll p-3.5 space-y-2.5 bg-slate-50">
+                  ${thread.length ? thread.map(m => {
+                    const isMe = m.sender === 'me';
+                    return `
+                      <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[82%] px-3 py-2 rounded-2xl text-xs leading-snug ${isMe ? 'bg-red-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">${escapeHtml(m.text)}</div>
+                        <span class="text-[10px] text-slate-400 mt-0.5 px-1">${escapeHtml(m.time || '')}</span>
+                      </div>
+                    `;
+                  }).join('') : `<div class="text-center text-xs text-slate-400 py-10">No messages yet. Say hello to @${escapeHtml(cleanChat)}!</div>`}
+                </div>
+                <form id="mobilePageChatForm" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+                  <input id="mobilePageChatInput" type="text" maxlength="400" placeholder="Message @${escapeHtml(cleanChat)}..." class="flex-1 rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                  <button type="submit" class="btn-primary-neon px-4 py-2 rounded-xl text-xs cursor-pointer">Send</button>
+                </form>
+              </section>
+            `;
+            const feed = document.getElementById('mobilePageChatFeed');
+            if (feed) feed.scrollTop = feed.scrollHeight;
+            document.getElementById('mobilePageBackToFriendsBtn')?.addEventListener('click', closeFriendChat);
+            document.getElementById('mobilePageChatForm')?.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const inp = document.getElementById('mobilePageChatInput');
+              const text = (inp?.value || '').trim();
+              if (!text) return;
+              const myHandle = normalizeMemberHandle(state.memberHandle);
+              if (!myHandle) {
+                showToast('Set your @handle in Profile & Goals first.');
+                openOnboardingModal();
+                return;
+              }
+              const timeStr = formatChatTime();
+              state.friendMessages = state.friendMessages || {};
+              state.friendMessages[cleanChat] = Array.isArray(state.friendMessages[cleanChat]) ? state.friendMessages[cleanChat] : [];
+              state.friendMessages[cleanChat].push({ id: `msg-${Date.now()}`, sender: 'me', text, time: timeStr });
+              lastSeenMessageCounts[cleanChat] = state.friendMessages[cleanChat].length;
+              inp.value = '';
+              refreshOpenChatUi(cleanChat);
+              const pairId = getChatPairId(myHandle, cleanChat);
+              if (cloudDb && cloudUser && pairId && fb) {
+                try {
+                  await fb.addDoc(fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages'), {
+                    fromHandle: myHandle,
+                    toHandle: cleanChat,
+                    text,
+                    time: timeStr,
+                    createdAt: new Date().toISOString()
+                  });
+                } catch (err) {
+                  showToast('Message failed to send: ' + (err?.message || 'Check connection'));
+                }
+              }
+            });
+            return;
+          }
+
+          ws.innerHTML = `
+            <div class="space-y-4">
+              ${reqs.map(r => {
+                const clean = normalizeMemberHandle(r.handle);
+                const avatarSrc = r.avatarUrl || publicDirectoryMap[clean]?.avatarUrl || '';
+                return `
+                  <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Incoming Friend Request</span>
+                      <span class="text-[10px] font-bold text-amber-800">Pending</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center overflow-hidden shrink-0">${renderAvatarMarkup(avatarSrc, clean.slice(0, 2).toUpperCase())}</div>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs font-extrabold text-red-700 truncate">@${escapeHtml(clean)}</div>
+                        <div class="text-[11px] text-slate-600 truncate">${escapeHtml(r.splitName || 'Club Member')}</div>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" data-page-accept-req="${escapeHtml(r.id)}" data-req-handle="${escapeHtml(clean)}" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Accept</button>
+                      <button type="button" data-page-decline-req="${escapeHtml(r.id)}" class="py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">Decline</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+
+              <section class="glass-panel rounded-2xl p-3.5 space-y-2">
+                <form id="mobilePageAddFriendForm" class="flex items-center gap-2">
+                  <input id="mobilePageFriendInput" type="text" value="@" maxlength="25" placeholder="@member_handle" class="flex-1 rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                  <button type="submit" class="btn-primary-neon px-3.5 py-2 rounded-xl text-xs cursor-pointer shrink-0">+ Add</button>
+                </form>
+              </section>
+
+              <section class="glass-panel rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-extrabold text-slate-900">Club Friends (${friends.filter(f => isFriendCurrentlyOnline(f.handle)).length}/${friends.length} online)</h3>
+                  <span class="text-[11px] font-bold text-red-600">Tap to chat</span>
+                </div>
+                ${friends.length ? friends.map(f => {
+                  const clean = normalizeMemberHandle(f.handle);
+                  const avatarSrc = f.avatarUrl || publicDirectoryMap[clean]?.avatarUrl || '';
+                  const unread = Number(unreadChatCounts[clean] || 0);
+                  const online = isFriendCurrentlyOnline(clean);
+                  return `
+                    <button type="button" data-page-open-chat="${escapeHtml(clean)}" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between gap-2.5 text-left cursor-pointer">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center overflow-hidden shrink-0">${renderAvatarMarkup(avatarSrc, clean.slice(0, 2).toUpperCase())}</div>
+                        <div class="min-w-0">
+                          <div class="text-xs font-extrabold text-red-600 truncate">@${escapeHtml(clean)}</div>
+                          <div class="text-[11px] text-slate-500 truncate">${online ? 'Online now' : 'Offline'} · ${escapeHtml(f.splitName || 'Club Member')}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-red-600 text-[10px] font-extrabold text-white">${unread}</span>` : ''}
+                        <span title="${online ? 'Online' : 'Offline'}" class="w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+                      </div>
+                    </button>
+                  `;
+                }).join('') : `<p class="text-xs text-slate-500 py-2">No friends added yet. Enter a member's @handle above to send a request.</p>`}
+              </section>
+            </div>
+          `;
+
+          ws.querySelectorAll('[data-page-open-chat]').forEach(btn => {
+            btn.addEventListener('click', () => openFriendChat(btn.getAttribute('data-page-open-chat')));
+          });
+          ws.querySelectorAll('[data-page-accept-req]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const reqId = btn.getAttribute('data-page-accept-req');
+              const clean = normalizeMemberHandle(btn.getAttribute('data-req-handle'));
+              if (!clean) return;
+              state.friends = state.friends || [];
+              if (!state.friends.some(f => normalizeMemberHandle(f.handle) === clean)) {
+                const pub = publicDirectoryMap[clean];
+                state.friends.unshift({
+                  handle: clean,
+                  name: pub?.name || clean,
+                  splitName: pub?.splitName || 'Club Member',
+                  avatarUrl: pub?.avatarUrl || '',
+                  status: 'online'
+                });
+              }
+              if (cloudDb && cloudUser && fb) {
+                await fb.updateDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+                  status: 'accepted',
+                  toName: state.memberName || normalizeMemberHandle(state.memberHandle),
+                  acceptedAt: new Date().toISOString()
+                }).catch(() => {});
+              }
+              await syncProfileToCloud();
+              syncBackgroundFriendChatListeners();
+              renderFriendsDock();
+              renderWorkspace();
+              showToast(`Accepted @${clean}!`);
+            });
+          });
+          ws.querySelectorAll('[data-page-decline-req]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const reqId = btn.getAttribute('data-page-decline-req');
+              if (cloudDb && cloudUser && fb) {
+                await fb.deleteDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId)).catch(() => {});
+              }
+              renderFriendsDock();
+              renderWorkspace();
+              showToast('Friend request declined.');
+            });
+          });
+          document.getElementById('mobilePageAddFriendForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!requireSignedIn('Sign in first to add club friends.')) return;
+            const raw = document.getElementById('mobilePageFriendInput')?.value || '';
+            const clean = normalizeMemberHandle(raw);
+            if (!clean) {
+              showToast('Enter a valid @member_handle.');
+              return;
+            }
+            const myHandle = normalizeMemberHandle(state.memberHandle);
+            if (clean === myHandle) {
+              showToast("You cannot add yourself.");
+              return;
+            }
+            const pubMatch = publicDirectoryMap[clean];
+            if (!pubMatch) {
+              showToast(`No member found with @${clean}.`);
+              return;
+            }
+            if ((state.friends || []).some(f => normalizeMemberHandle(f.handle) === clean)) {
+              showToast(`@${clean} is already in your friends list.`);
+              return;
+            }
+            if (cloudDb && cloudUser && fb) {
+              const reqId = `${myHandle}__to__${clean}`;
+              await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+                fromHandle: myHandle,
+                fromName: state.memberName || myHandle,
+                fromSplitName: state.splitName || 'Club Member',
+                fromAvatarUrl: state.memberAvatar || '',
+                toHandle: clean,
+                toName: pubMatch.name || clean,
+                status: 'pending',
+                time: formatChatTime(),
+                createdAt: new Date().toISOString()
+              });
+              document.getElementById('mobilePageFriendInput').value = '@';
+              showToast(`Sent friend request to @${clean}!`);
+            }
+          });
+          return;
+        }
 
         if (state.activeDay === 'profile') {
           restPanel?.classList.add('hidden');
@@ -2017,7 +2421,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs text-slate-600">
                   <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
                     <div class="font-extrabold text-red-600 uppercase mb-1">1. Train</div>
-                    <p>Switch to <strong>Train</strong> for Mon–Fri lifts, per-set logging, and smart rest timers.</p>
+                    <p>Switch to <strong>Train</strong> for Mon–Fri lifts, per-set logging, and referee whistle rest timers.</p>
                   </div>
                   <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
                     <div class="font-extrabold text-red-600 uppercase mb-1">2. Nutrition</div>
@@ -2025,7 +2429,7 @@
                   </div>
                   <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
                     <div class="font-extrabold text-red-600 uppercase mb-1">3. Friends &amp; Chat</div>
-                    <p>Open <strong>Friends</strong> in the bottom corner to accept requests and chat 1-on-1.</p>
+                    <p>Open <strong>Friends</strong> in the bottom bar to accept requests and chat 1-on-1.</p>
                   </div>
                 </div>
               </section>
@@ -2077,7 +2481,7 @@
                     <span class="text-[10px] font-extrabold uppercase tracking-widest text-red-400">${escapeHtml(state.splitName || 'Upper / Lower Athletic')}</span>
                     <h3 class="text-lg sm:text-xl font-extrabold tracking-tight">${dayMeta.label} — ${dayMeta.focus}</h3>
                   </div>
-                  <span class="text-xs font-bold bg-white/15 border border-white/25 px-3 py-1 rounded-full shrink-0">45 Min Session</span>
+                  <span class="text-xs font-bold bg-white/15 border border-white/25 px-3 py-1 rounded-full shrink-0">${Number(state.profile?.workoutDurationMin || 45)} Min Session</span>
                 </div>
               </div>
 
@@ -2115,11 +2519,14 @@
                             <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(lift.name)}</h4>
                           </div>
                           <p class="text-xs text-slate-500 pl-8">
-                            Target: <strong>${numSets} sets × ${escapeHtml(lift.reps || '8–10')} reps</strong> · Load: <strong>${loadLabelText}</strong>
+                            Target: <strong>${numSets} sets × ${escapeHtml(lift.reps || '8–12')}</strong> · Suggested Load: <strong>${loadLabelText}</strong>
                           </p>
                         </div>
-
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                          <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden">
+                            <button type="button" data-move-lift-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move exercise up" class="px-2 py-1.5 text-xs font-extrabold ${idx === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100 cursor-pointer'}">↑</button>
+                            <button type="button" data-move-lift-down="${idx}" ${idx === lifts.length - 1 ? 'disabled' : ''} title="Move exercise down" class="px-2 py-1.5 text-xs font-extrabold border-l border-slate-200 ${idx === lifts.length - 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100 cursor-pointer'}">↓</button>
+                          </div>
                           <button type="button" data-start-rest="${escapeHtml(lift.id)}" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
                             ⏱ ${restMeta.label}
                           </button>
@@ -2156,10 +2563,10 @@
                       </div>
 
                       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
-                        <span class="font-bold text-slate-500">Session Feel (1 = Hard, 5 = Crisp):</span>
+                        <span class="font-bold text-slate-500">Session Feel (1 = Easy, 5 = Hard):</span>
                         <div class="flex items-center gap-1">
                           ${[1, 2, 3, 4, 5].map(score => `
-                            <button type="button" data-lift-feel="${escapeHtml(lift.id)}:${score}" class="w-7 h-7 rounded-lg text-xs font-extrabold cursor-pointer ${Number(lift.feel || 4) === score ? 'bg-red-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+                            <button type="button" data-lift-feel="${escapeHtml(lift.id)}:${score}" class="w-7 h-7 rounded-lg text-xs font-extrabold cursor-pointer ${Number(lift.feel || 3) === score ? 'bg-red-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
                               ${score}
                             </button>
                           `).join('')}
@@ -2169,6 +2576,7 @@
                   `;
                 }).join('') : `<p class="text-xs text-slate-500">Sign in to load your Mon–Fri workout schedule.</p>`}
 
+                <!-- Add Workout From Catalog Card -->
                 <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Add Exercise to ${dayMeta.label}</span>
@@ -2230,18 +2638,14 @@
             if (isBodyweight) {
               defaultLoad = 'BW';
             } else if (isDumbbellLiftName(liftName)) {
-              const lowerName = liftName.toLowerCase();
-              const mult = /lateral raises/.test(lowerName) ? 0.08
-                : /curl/.test(lowerName) ? 0.11
-                : /goblet/.test(lowerName) ? 0.24
-                : /row/.test(lowerName) ? 0.22
-                : 0.16;
-              defaultLoad = snapDumbbellWeightValue(bodyWeight * mult);
+              defaultLoad = snapDumbbellWeightValue(bodyWeight * 0.16);
+            } else if (/bench|squat|deadlift|leg press/i.test(liftName)) {
+              defaultLoad = String(Math.max(45, Math.round((bodyWeight * 0.55) / 5) * 5));
             } else {
-              defaultLoad = String(Math.max(5, Math.round((bodyWeight * 0.35) / 5) * 5));
+              defaultLoad = String(Math.max(25, Math.round((bodyWeight * 0.25) / 5) * 5));
             }
             state.days[selectedTrainDay].prescribed.push({
-              id: `${selectedTrainDay}-${Date.now()}`,
+              id: `${selectedTrainDay}-custom-${Date.now()}`,
               name: liftName,
               sets: 3,
               reps: isBodyweight ? '12–15' : '8–12',
@@ -2251,6 +2655,28 @@
             syncProfileToCloud();
             renderWorkspace();
             showToast(`Added ${liftName} to ${dayMeta.label}!`);
+          });
+          ws.querySelectorAll('[data-move-lift-up]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (!requireSignedIn('Sign in first to reorder workouts.')) return;
+              const idx = Number(btn.getAttribute('data-move-lift-up'));
+              const list = state.days?.[selectedTrainDay]?.prescribed;
+              if (!Array.isArray(list) || idx <= 0 || idx >= list.length) return;
+              [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+              syncProfileToCloud();
+              renderWorkspace();
+            });
+          });
+          ws.querySelectorAll('[data-move-lift-down]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (!requireSignedIn('Sign in first to reorder workouts.')) return;
+              const idx = Number(btn.getAttribute('data-move-lift-down'));
+              const list = state.days?.[selectedTrainDay]?.prescribed;
+              if (!Array.isArray(list) || idx < 0 || idx >= list.length - 1) return;
+              [list[idx], list[idx + 1]] = [list[idx + 1], list[idx]];
+              syncProfileToCloud();
+              renderWorkspace();
+            });
           });
           ws.querySelectorAll('[data-remove-lift]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -2339,19 +2765,19 @@
               const [liftId, scoreStr] = (btn.getAttribute('data-lift-feel') || '').split(':');
               const lift = lifts.find(x => x.id === liftId);
               if (!lift) return;
-              lift.feel = Number(scoreStr) || 4;
+              lift.feel = Number(scoreStr) || 3;
               syncProfileToCloud();
               renderWorkspace();
             });
           });
           document.getElementById('completeDayBtn')?.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to evaluate your workout.')) return;
-            const feels = lifts.map(l => Number(l.feel || 4));
-            const avgFeel = feels.length ? (feels.reduce((a, b) => a + b, 0) / feels.length) : 4;
-            const note = avgFeel >= 4.5
-              ? `Strong crisp session (${avgFeel.toFixed(1)}/5): bumped upcoming weights.`
-              : avgFeel <= 2.4
-                ? `High fatigue (${avgFeel.toFixed(1)}/5): trimmed 1 set on upcoming days.`
+            const feels = lifts.map(l => Number(l.feel || 3));
+            const avgFeel = feels.length ? (feels.reduce((a, b) => a + b, 0) / feels.length) : 3;
+            const note = avgFeel <= 2.0
+              ? `Easy, crisp session (${avgFeel.toFixed(1)}/5): bumped upcoming weights.`
+              : avgFeel >= 4.2
+                ? `Hard session / high fatigue (${avgFeel.toFixed(1)}/5): trimmed 1 set on upcoming days.`
                 : `Balanced session (${avgFeel.toFixed(1)}/5): held upcoming targets steady.`;
             state.lastDayEvaluation = { dayLabel: dayMeta.label, note };
             state.history = state.history || [];
@@ -2525,6 +2951,7 @@
                     </button>
                   </form>
 
+                  <!-- Full-Screen Screenshot Viewer Modal (Temporary until submit) -->
                   <div id="nutScreenshotLightbox" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
                     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
                       <div class="shrink-0 px-4 sm:px-5 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
@@ -2949,7 +3376,7 @@
             if (e.target.id === 'nutScreenshotLightbox') closeNutLightbox();
           });
 
-          document.getElementById('nutForm')?.addEventListener('submit', (e) => {
+          document.getElementById('nutForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!requireSignedIn('Sign in first to log macros.')) return;
             const entry = {
@@ -2958,10 +3385,6 @@
               carbs: Number(document.getElementById('nutCarbs').value || 0),
               fat: Number(document.getElementById('nutFat').value || 0)
             };
-            const prevDailyLogs = state.nutrition?.dailyLogs ? JSON.parse(JSON.stringify(state.nutrition.dailyLogs)) : {};
-            const prevMacroHistory = Array.isArray(state.nutrition?.macroHistory) ? [...state.nutrition.macroHistory] : [];
-            const hadScreenshot = Boolean(state.nutrition?.screenshot);
-
             state.nutrition.dailyLogs = state.nutrition.dailyLogs || {};
             state.nutrition.dailyLogs[selectedNutritionDay] = entry;
             state.nutrition.macroHistory = Array.isArray(state.nutrition.macroHistory) ? state.nutrition.macroHistory : [];
@@ -2971,22 +3394,19 @@
               date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
               ...entry
             });
-
-            syncProfileToCloud().then((synced) => {
-              if (synced || !cloudDb || !cloudUser) {
-                if (hadScreenshot) state.nutrition.screenshot = '';
-                closeNutLightbox();
-                renderHeaderAndOverview();
-                renderWorkspace();
-                showToast(synced ? 'Saved daily macros to cloud ✓' : 'Saved daily macros locally.');
-              } else {
-                state.nutrition.dailyLogs = prevDailyLogs;
-                state.nutrition.macroHistory = prevMacroHistory;
-                renderHeaderAndOverview();
-                renderWorkspace();
-                showToast('Cloud sync failed — screenshot kept so you can retry.');
-              }
-            });
+            const hadScreenshot = Boolean(state.nutrition.screenshot);
+            const synced = await syncProfileToCloud();
+            if (synced || !cloudDb || !cloudUser) {
+              state.nutrition.screenshot = '';
+            }
+            closeNutLightbox();
+            renderHeaderAndOverview();
+            renderWorkspace();
+            if (hadScreenshot && !synced && cloudDb && cloudUser) {
+              showToast('Saved locally (screenshot kept until cloud sync succeeds).');
+            } else {
+              showToast('Saved daily macros (screenshot cleared).');
+            }
           });
           return;
         }
@@ -2995,6 +3415,11 @@
         restPanel?.classList.add('hidden');
         restPanel?.classList.remove('md:flex');
         const g = isSignedIn ? (state.goals || {}) : {};
+        if (isSignedIn && Array.isArray(g.weightHistory)) {
+          g.weightHistory.forEach((item, idx) => {
+            if (!item.id) item.id = `wh-legacy-${idx}-${String(item.date || '').replace(/[^0-9]/g, '')}`;
+          });
+        }
         const weightHist = isSignedIn && Array.isArray(g.weightHistory) ? [...g.weightHistory] : [];
         const workoutHist = isSignedIn && Array.isArray(state.history) ? [...state.history] : [];
         const macroHist = isSignedIn && Array.isArray(state.nutrition?.macroHistory) ? [...state.nutrition.macroHistory] : [];
@@ -3113,26 +3538,26 @@
                 <div class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1">
                   ${indexedWeightHist.length ? [...indexedWeightHist].reverse().map(entry => {
                     const isLocked = Boolean(entry.dateConfirmed);
-                    const entryId = entry.id || `wh-legacy-${entry.origIdx}`;
+                    const rowKey = escapeHtml(entry.id || String(entry.origIdx));
                     return `
                     <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-xs">
                       <div class="flex items-center gap-2">
                         <input
                           type="date"
-                          data-edit-weight-date="${escapeHtml(entryId)}"
-                          value="${escapeHtml(entry.date || '')}"
+                          data-edit-weight-date="${rowKey}"
+                          value="${escapeHtml(entry.draftDate || entry.date || '')}"
                           aria-label="Weigh-in date"
                           ${isLocked ? 'disabled' : ''}
                           class="rounded-lg border px-2.5 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-500 ${isLocked ? 'bg-slate-200/80 border-slate-300 text-slate-500 cursor-not-allowed' : 'bg-white border-slate-300 text-slate-700'}"
                         />
                         ${isLocked
-                          ? `<button type="button" data-unlock-weight-date="${escapeHtml(entryId)}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 cursor-pointer">Edit</button>`
-                          : `<button type="button" data-confirm-weight-date="${escapeHtml(entryId)}" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Submit</button>`
+                          ? `<button type="button" data-unlock-weight-date="${rowKey}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 cursor-pointer">Edit</button>`
+                          : `<button type="button" data-confirm-weight-date="${rowKey}" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Submit</button>`
                         }
                       </div>
                       <div class="flex items-center gap-2.5">
                         <span class="font-extrabold text-slate-900">${Number(entry.weight || 0).toFixed(1)} lbs</span>
-                        <button type="button" data-del-weight="${escapeHtml(entryId)}" title="Remove weigh-in" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer">
+                        <button type="button" data-del-weight="${rowKey}" title="Remove weigh-in" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer">
                           Remove
                         </button>
                       </div>
@@ -3217,19 +3642,22 @@
           </div>
         `;
 
+        const findWeightIdxByKey = (key) => {
+          if (!Array.isArray(state.goals?.weightHistory)) return -1;
+          const byId = state.goals.weightHistory.findIndex(item => item.id === key);
+          if (byId !== -1) return byId;
+          const numIdx = Number(key);
+          return (!Number.isNaN(numIdx) && state.goals.weightHistory[numIdx]) ? numIdx : -1;
+        };
+
         ws.querySelectorAll('[data-del-weight]').forEach(btn => {
           btn.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to remove weigh-ins.')) return;
-            const entryId = btn.getAttribute('data-del-weight');
-            if (!entryId || !Array.isArray(state.goals?.weightHistory)) return;
-            const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
+            const idx = findWeightIdxByKey(btn.getAttribute('data-del-weight'));
             if (idx === -1) return;
             state.goals.weightHistory.splice(idx, 1);
             if (state.goals.weightHistory.length > 0) {
-              state.goals.startWeight = Number(state.goals.weightHistory[0].weight);
               state.goals.latestWeight = Number(state.goals.weightHistory[state.goals.weightHistory.length - 1].weight);
-            } else {
-              state.goals.startWeight = Number(state.goals.latestWeight || 0);
             }
             syncProfileToCloud();
             renderHeaderAndOverview();
@@ -3241,32 +3669,26 @@
         ws.querySelectorAll('[data-edit-weight-date]').forEach(inp => {
           inp.addEventListener('change', () => {
             if (!requireSignedIn('Sign in first to edit weigh-in dates.')) return;
-            const entryId = inp.getAttribute('data-edit-weight-date');
+            const idx = findWeightIdxByKey(inp.getAttribute('data-edit-weight-date'));
             const nextDate = String(inp.value || '').trim();
-            if (!entryId || !nextDate || !Array.isArray(state.goals?.weightHistory)) return;
-            const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
-            if (idx === -1) return;
-            // Keep draft date in the input/state without wiping prior dateConfirmed until Submit is clicked
+            if (idx === -1 || !nextDate) return;
             state.goals.weightHistory[idx].draftDate = nextDate;
-            saveLocalStateBackup();
           });
         });
 
         ws.querySelectorAll('[data-confirm-weight-date]').forEach(btn => {
           btn.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to confirm weigh-in dates.')) return;
-            const entryId = btn.getAttribute('data-confirm-weight-date');
-            if (!entryId || !Array.isArray(state.goals?.weightHistory)) return;
-            const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
+            const key = btn.getAttribute('data-confirm-weight-date');
+            const idx = findWeightIdxByKey(key);
             if (idx === -1) return;
-            const rowInp = Array.from(ws.querySelectorAll('[data-edit-weight-date]')).find(el => el.getAttribute('data-edit-weight-date') === entryId);
+            const rowInp = ws.querySelector(`[data-edit-weight-date="${CSS.escape(key)}"]`);
             const nextDate = String(rowInp?.value || state.goals.weightHistory[idx].draftDate || state.goals.weightHistory[idx].date || '').trim();
             if (!nextDate) return;
             state.goals.weightHistory[idx].date = nextDate;
             delete state.goals.weightHistory[idx].draftDate;
             state.goals.weightHistory[idx].dateConfirmed = true;
             state.goals.weightHistory.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
-            state.goals.startWeight = Number(state.goals.weightHistory[0].weight);
             state.goals.latestWeight = Number(state.goals.weightHistory[state.goals.weightHistory.length - 1].weight);
             syncProfileToCloud();
             renderHeaderAndOverview();
@@ -3278,9 +3700,7 @@
         ws.querySelectorAll('[data-unlock-weight-date]').forEach(btn => {
           btn.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to edit weigh-in dates.')) return;
-            const entryId = btn.getAttribute('data-unlock-weight-date');
-            if (!entryId || !Array.isArray(state.goals?.weightHistory)) return;
-            const idx = state.goals.weightHistory.findIndex((item, i) => (item.id || `wh-legacy-${i}`) === entryId);
+            const idx = findWeightIdxByKey(btn.getAttribute('data-unlock-weight-date'));
             if (idx === -1) return;
             state.goals.weightHistory[idx].dateConfirmed = false;
             renderWorkspace();
@@ -3322,7 +3742,7 @@
           if (state.goals.weightHistory.length === 0 && !Number(state.goals.startWeight)) {
             state.goals.startWeight = wVal;
           }
-          state.goals.weightHistory.push({ id: `wh-${Date.now()}`, date: dVal, weight: wVal });
+          state.goals.weightHistory.push({ id: `wh-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, date: dVal, weight: wVal });
           state.goals.latestWeight = wVal;
           syncProfileToCloud();
           renderHeaderAndOverview();
@@ -3704,18 +4124,13 @@
           regularActivities: selectedActs
         };
 
-        state.goals = state.goals || { weightHistory: [] };
-        state.goals.weightHistory = Array.isArray(state.goals.weightHistory) ? state.goals.weightHistory : [];
+        state.goals = state.goals || { startWeight: 0, latestWeight: 0, targetWeight: 0, targetDate: '2027-12-06', weightHistory: [] };
         if (curW > 0) {
-          state.goals.startWeight = curW;
+          if (!Number(state.goals.startWeight)) state.goals.startWeight = curW;
+          state.goals.latestWeight = curW;
+          state.goals.weightHistory = Array.isArray(state.goals.weightHistory) ? state.goals.weightHistory : [];
           if (state.goals.weightHistory.length === 0) {
-            state.goals.latestWeight = curW;
-            state.goals.weightHistory.push({ id: `wh-${Date.now()}`, date: getTodayIsoDate(), weight: curW });
-          } else if (state.goals.weightHistory.length === 1 && !state.goals.weightHistory[0].id?.startsWith('wh-user-')) {
-            state.goals.latestWeight = curW;
-            state.goals.weightHistory[0].weight = curW;
-          } else if (!Number(state.goals.latestWeight)) {
-            state.goals.latestWeight = curW;
+            state.goals.weightHistory.push({ id: `wh-init-${Date.now()}`, date: getTodayIsoDate(), weight: curW });
           }
         }
         if (goalW > 0) state.goals.targetWeight = goalW;
@@ -3723,34 +4138,43 @@
 
         state.nutrition = {
           ...(state.nutrition || {}),
-          calories: macros.calories,
-          proteinGrams: macros.proteinGrams,
-          carbsGrams: macros.carbsGrams,
-          fatGrams: macros.fatGrams
+          ...macros
         };
 
         const hasExistingSchedule = DAYS.some(d => (state.days?.[d.key]?.prescribed || []).length > 0);
-        if (splitChoice !== 'Keep Current Schedule' || !hasExistingSchedule) {
-          if (splitChoice !== 'Keep Current Schedule') state.splitName = splitChoice;
+        if (splitChoice !== 'Keep Current Schedule') {
+          state.splitName = splitChoice;
+          state.days = buildPrescribedWorkoutsForSplit(splitChoice, perDay, curW || 185, selectedEquip);
+        } else if (!hasExistingSchedule) {
+          state.splitName = state.splitName || 'Upper / Lower Athletic';
           state.days = buildPrescribedWorkoutsForSplit(state.splitName, perDay, curW || 185, selectedEquip);
         }
 
         closeOnboardingModal();
         renderAll();
-        const synced = await syncProfileToCloud(true);
+        await syncProfileToCloud(true);
         subscribeToCloudFriendRequests();
         syncBackgroundFriendChatListeners();
-        if (!synced) {
-          showToast(`Saved @${cleanHandle} locally!`);
-        }
       }
 
-      [document.getElementById('headerAuthBtn'), document.getElementById('mobileHeaderAuthBtn')].forEach(btn => {
-        btn?.addEventListener('click', async () => {
+      function bindGlobalUiEvents() {
+        document.querySelectorAll('[data-quick-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tab = btn.getAttribute('data-quick-tab') || 'profile';
+            state.activeDay = tab;
+            if (tab === 'train') selectedTrainDay = getDefaultTrainingDayKey();
+            if (tab === 'nutrition') selectedNutritionDay = getDefaultTrainingDayKey();
+            renderAll();
+          });
+        });
+
+        const handleAuthButtonClick = async () => {
           if (isSignedIn) {
-            if (cloudAuth) {
-              try { await firebaseSignOut(cloudAuth); } catch {}
+            await publishPresenceHeartbeat(false);
+            if (cloudAuth && fb) {
+              await fb.signOut(cloudAuth).catch(() => {});
             }
+            localStorage.removeItem(LOCAL_STORAGE_KEY);
             isSignedIn = false;
             state = JSON.parse(JSON.stringify(EMPTY_STATE));
             renderAll();
@@ -3758,257 +4182,150 @@
           } else {
             openAuthModal('signin');
           }
-        });
-      });
+        };
 
-      [document.getElementById('headerSignUpBtn'), document.getElementById('mobileHeaderSignUpBtn')].forEach(btn => {
-        btn?.addEventListener('click', () => openAuthModal('signup'));
-      });
+        document.getElementById('headerAuthBtn')?.addEventListener('click', handleAuthButtonClick);
+        document.getElementById('mobileHeaderAuthBtn')?.addEventListener('click', handleAuthButtonClick);
+        document.getElementById('headerSignUpBtn')?.addEventListener('click', () => openAuthModal('signup'));
+        document.getElementById('mobileHeaderSignUpBtn')?.addEventListener('click', () => openAuthModal('signup'));
+        document.getElementById('headerProfileBtn')?.addEventListener('click', openOnboardingModal);
+        document.getElementById('mobileHeaderProfileBtn')?.addEventListener('click', openOnboardingModal);
+        document.getElementById('mobileOverviewProfileBtn')?.addEventListener('click', openOnboardingModal);
 
-      document.getElementById('closeCloudModalBtn')?.addEventListener('click', closeAuthModal);
-      document.getElementById('authModeSignInTab')?.addEventListener('click', () => openAuthModal('signin'));
-      document.getElementById('authModeSignUpTab')?.addEventListener('click', () => openAuthModal('signup'));
+        document.getElementById('closeCloudModalBtn')?.addEventListener('click', closeAuthModal);
+        document.getElementById('authModeSignInTab')?.addEventListener('click', () => openAuthModal('signin'));
+        document.getElementById('authModeSignUpTab')?.addEventListener('click', () => openAuthModal('signup'));
 
-      document.getElementById('signOutBtn')?.addEventListener('click', async () => {
-        if (cloudAuth) {
-          try { await firebaseSignOut(cloudAuth); } catch {}
-        }
-        isSignedIn = false;
-        state = JSON.parse(JSON.stringify(EMPTY_STATE));
-        closeAuthModal();
-        renderAll();
-        showToast('Signed out.');
-      });
-
-      document.getElementById('memberAuthForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = (document.getElementById('authEmailInput')?.value || '').trim();
-        const password = document.getElementById('authPasswordInput')?.value || '';
-        if (!email || !password) return;
-        try {
-          if (cloudAuth) {
-            if (authModalMode === 'signup') {
-              await createUserWithEmailAndPassword(cloudAuth, email, password);
-            } else {
-              await signInWithEmailAndPassword(cloudAuth, email, password);
-            }
-            closeAuthModal();
+        document.getElementById('memberAuthForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('authEmailInput')?.value?.trim() || '';
+          const password = document.getElementById('authPasswordInput')?.value || '';
+          if (!email || password.length < 6) {
+            showAuthError('Enter a valid email and a password of at least 6 characters.');
             return;
+          }
+          if (cloudAuth && fb) {
+            try {
+              if (authModalMode === 'signup') {
+                await fb.createUserWithEmailAndPassword(cloudAuth, email, password);
+              } else {
+                await fb.signInWithEmailAndPassword(cloudAuth, email, password);
+              }
+              closeAuthModal();
+              showToast(`Signed in as ${email}!`);
+              return;
+            } catch (err) {
+              showAuthError(err?.message || 'Authentication failed.');
+              return;
+            }
           }
           finishLocalMemberLogin(email, authModalMode === 'signup');
-        } catch (err) {
-          showAuthError(err?.message || 'Authentication failed. Check your email and password.');
-        }
-      });
+        });
 
-      document.getElementById('googleAuthBtn')?.addEventListener('click', async () => {
-        try {
-          if (cloudAuth) {
-            const provider = new GoogleAuthProvider();
-            await signInWithPopup(cloudAuth, provider);
-            closeAuthModal();
-            return;
+        document.getElementById('googleAuthBtn')?.addEventListener('click', async () => {
+          if (cloudAuth && fb) {
+            try {
+              const provider = new fb.GoogleAuthProvider();
+              await fb.signInWithPopup(cloudAuth, provider);
+              closeAuthModal();
+              showToast('Signed in with Google!');
+              return;
+            } catch (err) {
+              showAuthError(err?.message || 'Google Sign-In failed or blocked in preview.');
+              return;
+            }
           }
           finishLocalMemberLogin('member@hernandezfit.com', false);
-        } catch (err) {
-          showAuthError(err?.message || 'Google sign-in was cancelled or blocked.');
-        }
-      });
+        });
 
-      [document.getElementById('headerProfileBtn'), document.getElementById('mobileHeaderProfileBtn'), document.getElementById('mobileOverviewProfileBtn')].forEach(btn => {
-        btn?.addEventListener('click', openOnboardingModal);
-      });
-      document.getElementById('profileAvatarFileInput')?.addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        if (!String(file.type || '').startsWith('image/')) {
-          showToast('Please select a valid image file (JPG, PNG, or WebP).');
-          e.target.value = '';
-          return;
-        }
-        if (file.size > 10 * 1024 * 1024) {
-          showToast('Image must be smaller than 10 MB.');
-          e.target.value = '';
-          return;
-        }
-        try {
-          const compressed = await compressImageToThumbnail(file, 160, 0.82);
-          if (compressed.length > 102400) {
-            showToast('Compressed image exceeded 100 KB limit. Try a simpler photo.');
-            return;
+        document.getElementById('signOutBtn')?.addEventListener('click', async () => {
+          closeAuthModal();
+          await handleAuthButtonClick();
+        });
+
+        // Timer controls
+        const toggleTimer = () => {
+          getSharedAudioContext();
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            renderTimer();
+          } else {
+            startRestCountdown(timerSeconds > 0 ? timerSeconds : 180, timerLabelText);
           }
-          draftMemberAvatar = compressed;
-          syncOnboardingAvatarPreview();
-          showToast('Thumbnail photo ready — tap Submit to save!');
-        } catch (err) {
-          showToast('Could not process that image. Try another photo.');
-        } finally {
-          e.target.value = '';
-        }
-      });
-      document.getElementById('removeProfileAvatarBtn')?.addEventListener('click', () => {
-        draftMemberAvatar = '';
-        syncOnboardingAvatarPreview();
-        showToast('Thumbnail removed — tap Submit to apply.');
-      });
-      document.getElementById('profileHandleInput')?.addEventListener('input', syncOnboardingAvatarPreview);
-      document.getElementById('toggleSundayReminderBtn')?.addEventListener('click', async () => {
-        if (!requireSignedIn('Sign in first to manage reminders.')) return;
-        state.sundayReminderEnabled = state.sundayReminderEnabled === false;
-        if (state.sundayReminderEnabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
-          try { await Notification.requestPermission(); } catch {}
-        }
-        syncSundayReminderModalBtn();
-        evaluateSundayWeighInReminder();
-        syncProfileToCloud();
-        showToast(state.sundayReminderEnabled ? 'Sunday weigh-in reminders enabled.' : 'Sunday weigh-in reminders paused.');
-      });
-      document.getElementById('testSundayReminderBtn')?.addEventListener('click', async () => {
-        if (!requireSignedIn('Sign in first to preview the Sunday reminder.')) return;
-        if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-          try { await Notification.requestPermission(); } catch {}
-        }
-        forceSundayPreview = true;
-        sundayBannerDismissedDate = '';
-        sundayBrowserNotifiedDate = '';
-        closeOnboardingModal();
-        evaluateSundayWeighInReminder();
-      });
-      document.getElementById('closeOnboardingBtn')?.addEventListener('click', closeOnboardingModal);
-      document.querySelectorAll('[data-action="clear-profile"]').forEach(btn => {
-        btn.addEventListener('click', clearOnboardingFields);
-      });
-      document.querySelectorAll('[data-action="submit-profile"]').forEach(btn => {
-        btn.addEventListener('click', submitOnboardingFields);
-      });
-      document.getElementById('equipPresetBodyweightBtn')?.addEventListener('click', () => {
-        renderOnboardingChecklists([], Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(cb => cb.value));
-        showToast('Selected Bodyweight Only.');
-      });
-      document.getElementById('equipPresetHomeDbBtn')?.addEventListener('click', () => {
-        renderOnboardingChecklists(['adjustableDumbbell', 'bench', 'bands'], Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(cb => cb.value));
-        syncAdjustableDumbbellPanel();
-        showToast('Selected Home Dumbbells + Bench.');
-      });
-      document.getElementById('equipPresetFullGymBtn')?.addEventListener('click', () => {
-        renderOnboardingChecklists(EQUIPMENT_ITEMS.map(i => i.key), Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(cb => cb.value));
-        syncAdjustableDumbbellPanel();
-        showToast('Selected Full Gym Equipment.');
-      });
-      ['profileAgeInput', 'profileSexSelect', 'profileHeightFtInput', 'profileHeightInInput', 'profileActivitySelect', 'profileStartWeightInput', 'profileGoalWeightInput', 'profileTargetDateInput'].forEach(id => {
-        document.getElementById(id)?.addEventListener('input', calculateOnboardingMacros);
-        document.getElementById(id)?.addEventListener('change', calculateOnboardingMacros);
-      });
-      document.getElementById('profileSplitSelect')?.addEventListener('change', syncMuscleSubGoalSection);
-
-      const toggleTimerRun = () => {
-        if (timerInterval) {
+        };
+        const resetTimer = () => {
           clearInterval(timerInterval);
           timerInterval = null;
-          renderTimer();
-        } else {
-          // Warm/resume AudioContext on explicit user gesture so mobile chimes aren't suspended
-          getOrResumeAudioContext();
-          startRestCountdown(timerSeconds > 0 ? timerSeconds : 180, timerLabelText);
-        }
-      };
-      const resetTimerRun = () => {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        syncDefaultTimerForDay(selectedTrainDay);
-      };
-      document.getElementById('timerToggleBtn')?.addEventListener('click', toggleTimerRun);
-      document.getElementById('mobileTimerToggleBtn')?.addEventListener('click', toggleTimerRun);
-      document.getElementById('timerResetBtn')?.addEventListener('click', resetTimerRun);
-      document.getElementById('mobileTimerResetBtn')?.addEventListener('click', resetTimerRun);
-      document.getElementById('timerTestBtn')?.addEventListener('click', () => {
-        playRestChime();
-        showToast(isTimerMuted ? 'Sound is muted — unmute to hear chime.' : 'Rest chime tested!');
-      });
-      document.getElementById('timerMuteBtn')?.addEventListener('click', () => {
-        isTimerMuted = !isTimerMuted;
-        const btn = document.getElementById('timerMuteBtn');
-        if (btn) btn.textContent = isTimerMuted ? '🔇 Sound: OFF' : '🔊 Sound: ON';
-        showToast(isTimerMuted ? 'Timer sound muted.' : 'Timer sound enabled.');
-      });
+          syncDefaultTimerForDay(selectedTrainDay);
+        };
+        document.getElementById('timerToggleBtn')?.addEventListener('click', toggleTimer);
+        document.getElementById('mobileTimerToggleBtn')?.addEventListener('click', toggleTimer);
+        document.getElementById('floatingScrollTimerToggleBtn')?.addEventListener('click', toggleTimer);
+        document.getElementById('timerResetBtn')?.addEventListener('click', resetTimer);
+        document.getElementById('mobileTimerResetBtn')?.addEventListener('click', resetTimer);
+        document.getElementById('floatingScrollTimerResetBtn')?.addEventListener('click', resetTimer);
+        window.addEventListener('scroll', updateFloatingScrollTimerVisibility, { passive: true });
+        document.getElementById('timerTestBtn')?.addEventListener('click', () => {
+          getSharedAudioContext();
+          playRestChime();
+          showToast('Playing referee whistle!');
+        });
+        document.getElementById('timerMuteBtn')?.addEventListener('click', () => {
+          isTimerMuted = !isTimerMuted;
+          const btn = document.getElementById('timerMuteBtn');
+          if (btn) btn.textContent = isTimerMuted ? '🔇 Sound: OFF' : '🔊 Sound: ON';
+          showToast(isTimerMuted ? 'Timer sound muted.' : 'Timer sound enabled.');
+        });
 
-      document.getElementById('sundayLogNowBtn')?.addEventListener('click', () => {
-        state.activeDay = 'progress';
-        renderAll();
-      });
-      document.getElementById('dismissSundayBannerBtn')?.addEventListener('click', () => {
-        sundayBannerDismissedDate = getTodayIsoDate();
-        document.getElementById('sundayWeighInBanner')?.classList.add('hidden');
-      });
-
-      document.querySelectorAll('[data-quick-tab]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const nextTab = btn.getAttribute('data-quick-tab') || 'profile';
-          state.activeDay = nextTab;
-          if (nextTab === 'train') {
-            selectedTrainDay = getDefaultTrainingDayKey();
-            syncDefaultTimerForDay(selectedTrainDay);
-          } else if (nextTab === 'nutrition') {
-            selectedNutritionDay = getDefaultTrainingDayKey();
-          }
+        // Sunday Weigh-In Banner buttons
+        document.getElementById('sundayLogNowBtn')?.addEventListener('click', () => {
+          state.activeDay = 'progress';
           renderAll();
         });
-      });
+        document.getElementById('dismissSundayBannerBtn')?.addEventListener('click', () => {
+          sundayBannerDismissedDate = getTodayIsoDate();
+          evaluateSundayWeighInReminder();
+        });
 
-      document.getElementById('desktopFriendsTabBtn')?.addEventListener('click', () => toggleFriendsPanel());
-      document.getElementById('friendsPanelHeader')?.addEventListener('click', (e) => {
-        if (e.target.closest('button')) return;
-        toggleFriendsPanel(false);
-      });
-      document.getElementById('closeFriendsPanelBtn')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleFriendsPanel(false);
-      });
-      document.getElementById('backToFriendsListBtn')?.addEventListener('click', closeFriendChat);
-
-      document.getElementById('openAddFriendBoxBtn')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const drawer = document.getElementById('addFriendDrawer');
-        drawer?.classList.toggle('hidden');
-      });
-
-      document.getElementById('addFriendByHandleForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!requireSignedIn('Sign in first to add friends.')) return;
-        const myHandle = normalizeMemberHandle(state.memberHandle);
-        if (!myHandle) {
-          showToast('Save your own @handle in Profile & Goals first.');
-          openOnboardingModal();
-          return;
-        }
-        const clean = normalizeMemberHandle(document.getElementById('friendHandleSearchInput').value);
-        const feedbackEl = document.getElementById('addFriendFeedback');
-        if (!clean || clean.length < 3) {
-          if (feedbackEl) feedbackEl.textContent = 'Enter a valid @handle (at least 3 characters).';
-          return;
-        }
-        if (clean === myHandle) {
-          if (feedbackEl) feedbackEl.textContent = 'You cannot send a friend request to yourself.';
-          return;
-        }
-        if ((state.friends || []).some(f => normalizeMemberHandle(f.handle) === clean)) {
-          if (feedbackEl) feedbackEl.textContent = `@${clean} is already on your Friends list.`;
-          return;
-        }
-        const pubMatch = publicDirectoryMap[clean];
-        if (!pubMatch) {
-          if (feedbackEl) feedbackEl.textContent = `No registered club member found with @${clean}. Ask them to save their @handle in Profile & Goals.`;
-          showToast(`Member @${clean} not found.`);
-          return;
-        }
-        if (cloudSentRequests.some(r => r.handle === clean)) {
-          if (feedbackEl) feedbackEl.textContent = `Friend request already pending for @${clean}.`;
-          return;
-        }
-        if (cloudDb && cloudUser) {
-          try {
+        // Desktop Friends Dock bindings
+        document.getElementById('desktopFriendsTabBtn')?.addEventListener('click', () => toggleFriendsPanel(true));
+        document.getElementById('closeFriendsPanelBtn')?.addEventListener('click', () => toggleFriendsPanel(false));
+        document.getElementById('openAddFriendBoxBtn')?.addEventListener('click', () => {
+          document.getElementById('addFriendDrawer')?.classList.toggle('hidden');
+        });
+        document.getElementById('backToFriendsListBtn')?.addEventListener('click', closeFriendChat);
+        document.getElementById('friendsQuickFilterInput')?.addEventListener('input', (e) => {
+          friendsFilterQuery = e.target.value || '';
+          renderFriendsDock();
+        });
+        document.getElementById('addFriendByHandleForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!requireSignedIn('Sign in first to add club friends.')) return;
+          const raw = document.getElementById('friendHandleSearchInput')?.value || '';
+          const clean = normalizeMemberHandle(raw);
+          const feedback = document.getElementById('addFriendFeedback');
+          if (!clean) {
+            if (feedback) feedback.textContent = 'Enter a valid @member_handle.';
+            return;
+          }
+          const myHandle = normalizeMemberHandle(state.memberHandle);
+          if (clean === myHandle) {
+            if (feedback) feedback.textContent = 'You cannot add yourself.';
+            return;
+          }
+          const pubMatch = publicDirectoryMap[clean];
+          if (!pubMatch) {
+            if (feedback) feedback.textContent = `No registered member found with @${clean}.`;
+            return;
+          }
+          if ((state.friends || []).some(f => normalizeMemberHandle(f.handle) === clean)) {
+            if (feedback) feedback.textContent = `@${clean} is already in your friends list.`;
+            return;
+          }
+          if (cloudDb && cloudUser && fb) {
             const reqId = `${myHandle}__to__${clean}`;
-            await setDoc(doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+            await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
               fromHandle: myHandle,
               fromName: state.memberName || myHandle,
               fromSplitName: state.splitName || 'Club Member',
@@ -4020,70 +4337,102 @@
               createdAt: new Date().toISOString()
             });
             document.getElementById('friendHandleSearchInput').value = '@';
-            if (feedbackEl) feedbackEl.textContent = `Friend request sent to @${clean}!`;
+            if (feedback) feedback.textContent = `Sent friend request to @${clean}!`;
             showToast(`Sent friend request to @${clean}!`);
-          } catch (err) {
-            console.error('Send friend request error:', err);
-            showToast('Could not send request: ' + (err?.message || 'Check permissions'));
+          } else {
+            state.friends = state.friends || [];
+            state.friends.unshift({ handle: clean, name: pubMatch.name || clean, splitName: pubMatch.splitName || 'Club Member', status: 'online' });
+            saveLocalStateBackup();
+            renderFriendsDock();
+            showToast(`Added @${clean} locally!`);
           }
-        }
-      });
+        });
+        document.getElementById('friendChatForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const cleanChat = normalizeMemberHandle(activeChatHandle);
+          const inp = document.getElementById('friendChatInput');
+          const text = (inp?.value || '').trim();
+          if (!cleanChat || !text) return;
+          const myHandle = normalizeMemberHandle(state.memberHandle);
+          const timeStr = formatChatTime();
+          state.friendMessages = state.friendMessages || {};
+          state.friendMessages[cleanChat] = Array.isArray(state.friendMessages[cleanChat]) ? state.friendMessages[cleanChat] : [];
+          state.friendMessages[cleanChat].push({ id: `msg-${Date.now()}`, sender: 'me', text, time: timeStr });
+          lastSeenMessageCounts[cleanChat] = state.friendMessages[cleanChat].length;
+          inp.value = '';
+          refreshOpenChatUi(cleanChat);
+          const pairId = getChatPairId(myHandle, cleanChat);
+          if (cloudDb && cloudUser && pairId && fb) {
+            try {
+              await fb.addDoc(fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages'), {
+                fromHandle: myHandle,
+                toHandle: cleanChat,
+                text,
+                time: timeStr,
+                createdAt: new Date().toISOString()
+              });
+            } catch (err) {
+              showToast('Message failed to send: ' + (err?.message || 'Check connection'));
+            }
+          }
+        });
 
-      document.getElementById('friendsQuickFilterInput')?.addEventListener('input', (e) => {
-        const clean = normalizeMemberHandle(e.target.value);
-        e.target.value = `@${clean}`;
-        friendsFilterQuery = clean;
-        renderFriendsDock();
-      });
-
-      document.getElementById('friendChatForm')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!requireSignedIn('Sign in first to send messages.')) return;
-        const clean = normalizeMemberHandle(activeChatHandle);
-        const inp = document.getElementById('friendChatInput');
-        const text = (inp?.value || '').trim();
-        if (!clean || !text) return;
-
-        const myHandle = normalizeMemberHandle(state.memberHandle);
-        if (!myHandle) {
-          showToast('Set your @handle in Profile & Goals before sending messages.');
-          openOnboardingModal();
-          return;
-        }
-
-        const timeStr = formatChatTime();
-        state.friendMessages = state.friendMessages || {};
-        state.friendMessages[clean] = Array.isArray(state.friendMessages[clean]) ? state.friendMessages[clean] : [];
-        const thread = state.friendMessages[clean];
-        thread.push({ id: `msg-${Date.now()}`, sender: 'me', text, time: timeStr });
-        lastSeenMessageCounts[clean] = thread.length;
-        inp.value = '';
-        renderFriendChatView();
-
-        const pairId = getChatPairId(myHandle, clean);
-        if (cloudDb && cloudUser && pairId) {
+        // Onboarding Modal bindings
+        document.getElementById('closeOnboardingBtn')?.addEventListener('click', closeOnboardingModal);
+        document.querySelectorAll('[data-action="clear-profile"]').forEach(btn => btn.addEventListener('click', clearOnboardingFields));
+        document.querySelectorAll('[data-action="submit-profile"]').forEach(btn => btn.addEventListener('click', submitOnboardingFields));
+        document.getElementById('profileHandleInput')?.addEventListener('input', syncOnboardingAvatarPreview);
+        document.getElementById('profileSplitSelect')?.addEventListener('change', syncMuscleSubGoalSection);
+        ['profileAgeInput', 'profileSexSelect', 'profileHeightFtInput', 'profileHeightInInput', 'profileActivitySelect', 'profileStartWeightInput', 'profileGoalWeightInput'].forEach(id => {
+          document.getElementById(id)?.addEventListener('input', calculateOnboardingMacros);
+          document.getElementById(id)?.addEventListener('change', calculateOnboardingMacros);
+        });
+        document.getElementById('profileAvatarFileInput')?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
           try {
-            const msgsCol = collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages');
-            await addDoc(msgsCol, {
-              fromHandle: myHandle,
-              toHandle: clean,
-              text,
-              time: timeStr,
-              createdAt: new Date().toISOString()
-            });
+            draftMemberAvatar = await compressImageToThumbnail(file, 160, 0.82);
+            syncOnboardingAvatarPreview();
+            showToast('Profile photo ready — tap Submit to save.');
           } catch (err) {
-            console.error('Cloud chat send error:', err);
-            showToast('Message failed to send: ' + (err?.message || 'Check connection'));
+            showToast(err?.message || 'Could not process photo.');
           }
-        }
-      });
+        });
+        document.getElementById('removeProfileAvatarBtn')?.addEventListener('click', () => {
+          draftMemberAvatar = '';
+          syncOnboardingAvatarPreview();
+        });
+        document.getElementById('equipPresetBodyweightBtn')?.addEventListener('click', () => {
+          renderOnboardingChecklists([], Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(cb => cb.value));
+        });
+        document.getElementById('equipPresetHomeDbBtn')?.addEventListener('click', () => {
+          renderOnboardingChecklists(['bench', 'inclineBench', 'dumbbell', 'bands'], Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(cb => cb.value));
+        });
+        document.getElementById('equipPresetFullGymBtn')?.addEventListener('click', () => {
+          renderOnboardingChecklists(EQUIPMENT_ITEMS.map(i => i.key), Array.from(document.querySelectorAll('.onboard-act-cb:checked')).map(cb => cb.value));
+        });
+        document.getElementById('toggleSundayReminderBtn')?.addEventListener('click', () => {
+          state.sundayReminderEnabled = state.sundayReminderEnabled === false;
+          syncSundayReminderModalBtn();
+          evaluateSundayWeighInReminder();
+        });
+        document.getElementById('testSundayReminderBtn')?.addEventListener('click', () => {
+          forceSundayPreview = true;
+          sundayBannerDismissedDate = '';
+          sundayBrowserNotifiedDate = '';
+          if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+            Notification.requestPermission().finally(() => evaluateSundayWeighInReminder());
+          } else {
+            evaluateSundayWeighInReminder();
+          }
+          showToast('Sunday Weigh-In Reminder banner previewed!');
+        });
+      }
 
-      setInterval(() => {
-        evaluateSundayWeighInReminder();
-      }, 60000);
-
-      initCloudSync();
+      bindGlobalUiEvents();
       renderAll();
+      startPresenceAndInactivityMonitor();
+      initCloudSync();
     })();
   </script>
 </body>
