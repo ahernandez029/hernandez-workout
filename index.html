@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Hernandez Workout Plan — Club Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="stylesheet" href="./css/club.css" />
+</head>
+<body class="min-h-screen flex flex-col antialiased pb-24 md:pb-0">
+  <!-- Mobile Header (< 768px) -->
+  <div id="mobileAppHeader" class="md:hidden relative overflow-hidden bg-slate-900 text-white min-h-[148px] flex flex-col justify-end">
+    <img id="mobileHeaderBgImg" src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80" alt="Mobile header" class="absolute inset-0 w-full h-full object-cover opacity-65" />
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/45 to-slate-950/90"></div>
+    <div class="relative z-10 px-4 safe-top-header pb-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="mobileHeaderAvatarWrap" class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center font-extrabold text-sm overflow-hidden border border-white/25 shrink-0">L</div>
+        <div class="min-w-0">
+          <div id="mobileHeaderTitle" class="text-base font-extrabold truncate">Hello, Lalo</div>
+          <div id="mobileHeaderSubtitle" class="text-xs text-slate-200 truncate">@lalo · Member Club</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="mobileDemoBtn" type="button" class="px-2.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 cursor-pointer">Demo</button>
+        <button id="mobileProfileModalBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-red-700 cursor-pointer">Goals</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Rest Timer Bar (Shown on Train tab) -->
+  <div id="mobileFloatingTimerBar" class="md:hidden hidden px-3.5 py-2.5">
+    <div class="mobile-timer-pill rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-white">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="text-red-400 text-lg shrink-0">⏱</span>
+        <div class="min-w-0">
+          <div id="mobileTimerDisplay" class="font-mono text-2xl font-extrabold tracking-wider tabular-nums leading-none">03:00</div>
+          <div id="mobileTimerLabel" class="text-xs text-slate-300 truncate mt-1">Rest Timer (3:00)</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="mobileTimerToggleBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white cursor-pointer">Start</button>
+        <button id="mobileTimerResetBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/15 text-slate-100 cursor-pointer">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Overview Card (< 768px) -->
+  <section id="mobileOverviewBar" class="md:hidden px-3.5 pt-3">
+    <div class="glass-panel rounded-2xl p-3.5 space-y-2.5">
+      <div class="text-[10px] font-extrabold uppercase tracking-widest text-red-600">Club Dashboard</div>
+      <h2 id="mobileOverviewGreeting" class="text-base font-extrabold text-slate-900 truncate">Welcome back, Lalo</h2>
+      <p id="mobileOverviewSubtext" class="text-[11px] text-slate-600 truncate">Active Split: Improve Chest · 4 exercises/day</p>
+      <div id="mobileOverviewCards" class="grid grid-cols-3 gap-2"></div>
+    </div>
+  </section>
+
+  <div class="max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-3 pb-6 md:py-6 space-y-5 flex-1">
+    <!-- Desktop Header (>= 768px) -->
+    <header class="hidden md:flex glass-panel rounded-2xl p-6 items-center justify-between gap-4 relative overflow-hidden bg-slate-900 text-white">
+      <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1400&q=80" alt="Desktop header" class="absolute inset-0 w-full h-full object-cover opacity-55" />
+      <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-slate-950/45"></div>
+      <div class="relative z-10 flex items-center gap-3.5">
+        <div id="desktopHeaderAvatarWrap" class="w-14 h-14 rounded-2xl bg-red-600 border-2 border-white/30 flex items-center justify-center font-extrabold text-lg overflow-hidden shrink-0">L</div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Hernandez Workout Plan</h1>
+          <p class="text-xs sm:text-sm text-slate-200">Strength, conditioning, and macro tracking in one club dashboard.</p>
+        </div>
+      </div>
+      <div class="relative z-10 flex items-center gap-2.5">
+        <button id="desktopDemoBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">⚡ Reset Demo</button>
+        <button id="desktopProfileModalBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-sm cursor-pointer">Profile &amp; Goals</button>
+      </div>
+    </header>
+
+    <!-- Desktop Rest Timer Bar (Shown on Train tab >= 768px) -->
+    <section id="restTimerPanel" class="hidden glass-panel rounded-2xl p-4 sm:p-5 flex-col md:flex-row md:items-center md:justify-between gap-4 border border-slate-200">
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Timer</span>
+        <div id="restTimerDisplay" class="text-3xl sm:text-4xl font-extrabold font-mono tracking-wider text-slate-900 tabular-nums">03:00</div>
+        <span id="restTimerLabel" class="hidden sm:inline text-xs font-semibold text-slate-500">Rest Timer (3:00)</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="timerToggleBtn" type="button" class="btn-primary-neon px-3.5 py-1.5 rounded-xl text-xs cursor-pointer">Start Timer</button>
+        <button id="timerResetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 cursor-pointer">Reset</button>
+        <button id="timerTestBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 cursor-pointer">Test Whistle</button>
+        <button id="timerMuteBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 cursor-pointer">🔊 Sound: ON</button>
+      </div>
+    </section>
+
+    <!-- Desktop Overview Bar (>= 768px) -->
+    <section class="hidden md:block glass-panel rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-extrabold uppercase tracking-widest text-red-600">Club Dashboard</div>
+          <h2 id="dashboardGreeting" class="text-xl font-extrabold text-slate-900 mt-0.5">Welcome back, Lalo</h2>
+          <p id="dashboardSubtext" class="text-xs sm:text-sm text-slate-600 mt-0.5">Active Split: Improve Chest · 4 exercises/day</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-tab="profile" class="tab-pill-active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer">Profile</button>
+          <button type="button" data-tab="train" class="tab-pill-idle px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer">Train</button>
+          <button type="button" data-tab="nutrition" class="tab-pill-idle px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer">Nutrition</button>
+          <button type="button" data-tab="progress" class="tab-pill-idle px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer">Progress</button>
+        </div>
+      </div>
+      <div id="dashboardSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Active Page Workspace -->
+    <main id="pageWorkspace"></main>
+  </div>
+
+  <!-- Mobile 5-Tab Bottom Bar (< 768px) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom-nav">
+    <div class="grid grid-cols-5 gap-1 px-2 pt-2 pb-1 max-w-xl mx-auto">
+      <button type="button" data-tab="train" class="min-h-[48px] flex flex-col items-center justify-center rounded-xl text-slate-500 text-[10px] font-medium cursor-pointer">Train</button>
+      <button type="button" data-tab="nutrition" class="min-h-[48px] flex flex-col items-center justify-center rounded-xl text-slate-500 text-[10px] font-medium cursor-pointer">Nutrition</button>
+      <button type="button" data-tab="profile" class="min-h-[48px] flex flex-col items-center justify-center rounded-xl text-red-600 text-[10px] font-bold cursor-pointer">Profile</button>
+      <button type="button" data-tab="progress" class="min-h-[48px] flex flex-col items-center justify-center rounded-xl text-slate-500 text-[10px] font-medium cursor-pointer">Progress</button>
+      <button type="button" data-tab="friends" class="relative min-h-[48px] flex flex-col items-center justify-center rounded-xl text-slate-500 text-[10px] font-medium cursor-pointer">
+        <span>Friends</span>
+        <span id="mobileFriendsBadge" class="hidden absolute top-1 right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Desktop Docked Friends Panel (>= 768px) -->
+  <aside id="friendsDockMount" class="hidden md:block fixed bottom-0 right-5 z-40 w-[320px] max-h-[75vh]"></aside>
+
+  <!-- Floating Scroll-Follow Rest Timer -->
+  <div id="floatingScrollTimer" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 hidden w-[calc(100%-1.5rem)] max-w-md">
+    <div class="mobile-timer-pill rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-white shadow-2xl">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-red-400 text-base shrink-0 animate-pulse">⏱</span>
+        <div class="min-w-0">
+          <div id="floatingScrollTimerDisplay" class="font-mono text-xl font-extrabold tracking-wider tabular-nums leading-none">03:00</div>
+          <div id="floatingScrollTimerLabel" class="text-[11px] text-slate-300 truncate mt-0.5">Rest Timer</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="floatingScrollTimerToggleBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 text-white cursor-pointer">Pause</button>
+        <button id="floatingScrollTimerResetBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-slate-100 cursor-pointer">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mount -->
+  <div id="modalMount"></div>
+
+  <!-- Toast -->
+  <div id="toastBanner" class="fixed bottom-20 md:bottom-5 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
