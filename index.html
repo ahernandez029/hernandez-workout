@@ -97,7 +97,7 @@
         </div>
         <div class="min-w-0">
           <div id="mobileHeaderTitle" class="text-base font-extrabold tracking-tight truncate">Hernandez Workout</div>
-          <div id="mobileHeaderSubtitle" class="text-xs text-slate-200 truncate">Member Club · v2.7</div>
+          <div id="mobileHeaderSubtitle" class="text-xs text-slate-200 truncate">Member Club · v2.8</div>
         </div>
       </div>
 
@@ -176,7 +176,7 @@
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2.5">
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Hernandez Workout Plan</h1>
-            <span class="bg-white/15 border border-white/25 text-white text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">v2.7</span>
+            <span class="bg-white/15 border border-white/25 text-white text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">v2.8</span>
           </div>
           <p id="headerSubtitle" class="text-xs sm:text-sm text-slate-200">Strength, conditioning, and macro tracking in one club dashboard.</p>
         </div>
@@ -221,7 +221,7 @@
           <div class="text-[11px] font-extrabold uppercase tracking-widest text-red-600">Club Dashboard</div>
           <h2 id="dashboardGreeting" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Hernandez Club Dashboard</h2>
           <p id="dashboardSubtext" class="text-xs sm:text-sm text-slate-600 mt-0.5">
-            Click ⚡ Preview Demo or Sign In to load your profile, Mon–Fri workouts, and nutrition targets.
+            Click ⚡ Preview Demo, Sign In, or Sign Up to load your profile, Mon–Fri workouts, and nutrition targets.
           </p>
         </div>
 
@@ -728,8 +728,8 @@
       let cloudUser = null;
       let fb = null;
       const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-      const LOCAL_STORAGE_KEY = 'hernandez_club_state_v2_7';
-      const LOCAL_ACCOUNTS_KEY = 'hernandez_club_accounts_v2_7';
+      const LOCAL_STORAGE_KEY = 'hernandez_club_state_v2_9';
+      const LOCAL_ACCOUNTS_KEY = 'hernandez_club_accounts_v2_9';
       const ONLINE_THRESHOLD_MS = 3 * 60 * 1000;
       const INACTIVITY_LIMIT_MS = 20 * 60 * 1000;
       const PRESENCE_HEARTBEAT_MS = 60 * 1000;
@@ -812,7 +812,7 @@
 
       function saveLocalStateBackup() {
         try {
-          if (!isSignedIn) return;
+          if (!isSignedIn || isPreviewDemoActive) return;
           const cleanCopy = JSON.parse(JSON.stringify(state));
           if (cleanCopy.nutrition) delete cleanCopy.nutrition.screenshot;
           localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cleanCopy));
@@ -893,7 +893,7 @@
 
       function attachFriendChatListener(friendHandle) {
         const fh = normalizeMemberHandle(friendHandle);
-        if (!fh || !cloudDb || !cloudUser || !fb) return;
+        if (!fh || !cloudDb || !cloudUser || !fb || isPreviewDemoActive) return;
         const myHandle = normalizeMemberHandle(state.memberHandle);
         if (!myHandle) return;
         const pairId = getChatPairId(myHandle, fh);
@@ -933,7 +933,7 @@
       }
 
       function syncBackgroundFriendChatListeners() {
-        if (!cloudDb || !cloudUser || !fb) return;
+        if (!cloudDb || !cloudUser || !fb || isPreviewDemoActive) return;
         const myHandle = normalizeMemberHandle(state.memberHandle);
         if (!myHandle) return;
 
@@ -962,7 +962,7 @@
           try { requestsUnsub(); } catch {}
           requestsUnsub = null;
         }
-        if (!cloudDb || !cloudUser || !fb) return;
+        if (!cloudDb || !cloudUser || !fb || isPreviewDemoActive) return;
         const reqCol = fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests');
         requestsUnsub = fb.onSnapshot(reqCol, (snap) => {
           const myHandle = normalizeMemberHandle(state.memberHandle);
@@ -1073,7 +1073,7 @@
 
       async function syncProfileToCloud(showConfirmToast = false) {
         saveLocalStateBackup();
-        if (!cloudDb || !cloudUser || !fb) return false;
+        if (!cloudDb || !cloudUser || !fb || isPreviewDemoActive) return false;
         try {
           const safeAvatar = String(state.memberAvatar || '').length <= 102400 ? (state.memberAvatar || '') : '';
           const cleanPayload = JSON.parse(JSON.stringify({
@@ -1151,7 +1151,7 @@
       }
 
       async function publishPresenceHeartbeat(online = true) {
-        if (!cloudDb || !cloudUser || !fb) return;
+        if (!cloudDb || !cloudUser || !fb || isPreviewDemoActive) return;
         const cleanHandle = normalizeMemberHandle(state.memberHandle);
         if (!cleanHandle) return;
         try {
@@ -1310,7 +1310,7 @@
         { key: 'tue', label: 'Tue', focus: 'Back & Biceps' },
         { key: 'wed', label: 'Wed', focus: 'Shoulders & Core' },
         { key: 'thu', label: 'Thu', focus: 'Upper Strength' },
-        { key: 'fri', label: 'Fri', focus: 'Legs & Conditioning' }
+        { key: 'fri', label: 'Fri', focus: 'Legs, Core & Conditioning' }
       ];
 
       const DAY_CATALOG_GROUPS = {
@@ -1559,11 +1559,11 @@
         const equip = EQUIPMENT_ITEMS.map(i => i.key);
         state = {
           activeDay: 'train',
-          memberHandle: 'alex_lifts',
-          memberName: 'Alex Hernandez',
-          memberEmail: 'alex.demo@hernandezfit.com',
+          memberHandle: 'lalo',
+          memberName: 'Lalo Hernandez',
+          memberEmail: 'lalo.demo@hernandezfit.com',
           memberAvatar: '',
-          splitName: 'Upper / Lower Athletic',
+          splitName: 'Improve Chest',
           workoutsPerDay: 4,
           sundayReminderEnabled: true,
           profile: {
@@ -1605,7 +1605,7 @@
               { id: 'demo-m2', dayLabel: 'TUE', date: 'Dec 22', kcal: 2310, protein: 192, carbs: 230, fat: 70 }
             ]
           },
-          days: buildPrescribedWorkoutsForSplit('Upper / Lower Athletic', 4, 211.4, equip),
+          days: buildPrescribedWorkoutsForSplit('Improve Chest', 4, 211.4, equip),
           history: [
             { title: 'Tue — Back & Biceps', date: 'Yesterday', summary: 'Balanced session (3.0/5): held upcoming targets steady.' },
             { title: 'Mon — Chest & Triceps', date: '2 days ago', summary: 'Easy, crisp session (2.0/5): bumped upcoming weights.' }
@@ -1641,7 +1641,7 @@
         selectedNutritionDay = getDefaultTrainingDayKey();
         closeAuthModal();
         renderAll();
-        showToast('⚡ Preview Demo loaded (@alex_lifts) — explore Train, Nutrition, Progress & Friends!');
+        showToast('⚡ Preview Demo loaded (@lalo) — explore Profile, Train, Nutrition, Progress & Friends!');
       }
 
       function escapeHtml(str) {
@@ -1662,10 +1662,15 @@
         return clean ? `@${clean}` : '';
       }
 
+      function formatCapitalizedMemberName(memberObj = state) {
+        const cleanHandle = normalizeMemberHandle(memberObj?.memberHandle || memberObj?.handle || '');
+        const rawFallback = String(memberObj?.memberName || memberObj?.name || '').trim().replace(/^@+/, '');
+        const base = cleanHandle || rawFallback || 'Member';
+        return base.charAt(0).toUpperCase() + base.slice(1);
+      }
+
       function getMemberDisplayId(memberObj = state) {
-        const handle = formatMemberHandle(memberObj?.memberHandle || memberObj?.handle || '');
-        if (handle) return handle;
-        return String(memberObj?.memberName || memberObj?.name || 'Member').trim() || 'Member';
+        return formatCapitalizedMemberName(memberObj);
       }
 
       function renderAvatarMarkup(avatarUrl, fallbackText = 'HC') {
@@ -2203,7 +2208,7 @@
         }
         document.getElementById('mobileHeaderTitle').textContent = isSignedIn ? `Hello, ${displayMemberId}` : 'Hernandez Workout';
         document.getElementById('mobileHeaderSubtitle').textContent = isSignedIn
-          ? `${handleLabel || 'Claim your @handle'} · ${isPreviewDemoActive ? 'Preview Demo' : 'Member v2.7'}`
+          ? `${handleLabel || 'Claim your @handle'} · ${isPreviewDemoActive ? 'Preview Demo' : 'Member v2.9'}`
           : 'Tap ⚡ Demo, Sign In, or Sign Up to load your plan';
 
         const initials = (normalizeMemberHandle(state.memberHandle) || 'HC').slice(0, 2).toUpperCase();
@@ -2251,12 +2256,12 @@
         if (mobGoalsBtn) mobGoalsBtn.classList.toggle('hidden', !isSignedIn);
         if (mobGreeting) {
           mobGreeting.textContent = isSignedIn
-            ? displayMemberId
+            ? `Welcome back, ${displayMemberId}`
             : 'Hernandez Club Dashboard';
         }
         if (mobSub) {
           mobSub.textContent = isSignedIn
-            ? state.splitName
+            ? `Active Split: ${state.splitName} · ${state.workoutsPerDay || 3} exercises/day`
             : 'Tap ⚡ Demo or Sign In to unlock your plan.';
         }
         if (mobCards) {
@@ -2282,12 +2287,12 @@
 
         if (greeting) {
           greeting.textContent = isSignedIn
-            ? `${displayMemberId} — Club Dashboard${isPreviewDemoActive ? ' (Preview Demo)' : ''}`
+            ? `Welcome back, ${displayMemberId}`
             : 'Hernandez Club Dashboard';
         }
         if (subtext) {
           subtext.textContent = isSignedIn
-            ? `${handleLabel ? `Member ID: ${handleLabel} · ` : ''}Split: ${state.splitName}`
+            ? `Active Split: ${state.splitName} · ${state.workoutsPerDay || 3} exercises/day`
             : 'Click ⚡ Preview Demo, Sign In, or Sign Up to load your profile, Mon–Fri workouts, and nutrition targets.';
         }
         if (cards) {
@@ -3582,13 +3587,13 @@
             });
             const hadScreenshot = Boolean(state.nutrition.screenshot);
             const synced = await syncProfileToCloud();
-            if (synced || !cloudDb || !cloudUser) {
+            if (synced || !cloudDb || !cloudUser || isPreviewDemoActive) {
               state.nutrition.screenshot = '';
             }
             closeNutLightbox();
             renderHeaderAndOverview();
             renderWorkspace();
-            if (hadScreenshot && !synced && cloudDb && cloudUser) {
+            if (hadScreenshot && !synced && cloudDb && cloudUser && !isPreviewDemoActive) {
               showToast('Saved locally (screenshot kept until cloud sync succeeds).');
             } else {
               showToast('Saved daily macros (screenshot cleared).');
