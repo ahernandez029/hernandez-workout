@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -683,6 +683,9 @@
             <button id="testSundayReminderBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
               Test Sunday Alert
             </button>
+            <button id="enableBrowserAlertsBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white hover:bg-slate-100 border border-amber-300 text-amber-900 cursor-pointer">
+              Enable Browser Alerts
+            </button>
           </div>
         </div>
 
@@ -760,6 +763,83 @@
       let presenceMonitorInterval = null;
       let isAuthSubmitting = false;
       let isOnboardingSubmitting = false;
+      const notifiedEventIds = new Set();
+      let hasLoadedInitialRequests = false;
+      const seededChatPairs = new Set();
+
+      function syncBrowserAlertsBtn() {
+        const btn = document.getElementById('enableBrowserAlertsBtn');
+        if (!btn) return;
+        if (typeof Notification === 'undefined') {
+          btn.textContent = 'Alerts Unsupported';
+          btn.disabled = true;
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          btn.textContent = 'Browser Alerts: ON ✓';
+          btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 border border-emerald-300 text-emerald-900 cursor-pointer';
+        } else if (Notification.permission === 'denied') {
+          btn.textContent = 'Alerts Blocked';
+          btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-600 cursor-pointer';
+        } else {
+          btn.textContent = 'Enable Browser Alerts';
+          btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white hover:bg-slate-100 border border-amber-300 text-amber-900 cursor-pointer';
+        }
+      }
+
+      function showClubPopup({ id, title, body, actionLabel = 'Open', onAction }) {
+        if (id && notifiedEventIds.has(id)) return;
+        if (id) notifiedEventIds.add(id);
+
+        let stack = document.getElementById('clubPopupStack');
+        if (!stack) {
+          stack = document.createElement('div');
+          stack.id = 'clubPopupStack';
+          stack.className = 'fixed top-4 right-4 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none';
+          document.body.appendChild(stack);
+        }
+
+        const card = document.createElement('div');
+        card.className = 'pointer-events-auto rounded-2xl bg-slate-900 text-white border border-red-500/50 shadow-2xl p-3.5 flex items-start justify-between gap-3';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-400">${escapeHtml(title)}</div>
+            <div class="text-xs text-slate-100 mt-0.5 break-words">${escapeHtml(body)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-popup-open class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-red-600 hover:bg-red-500 text-white cursor-pointer">
+              ${escapeHtml(actionLabel)}
+            </button>
+            <button type="button" data-popup-close class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white/15 text-slate-200 cursor-pointer">
+              ✕
+            </button>
+          </div>
+        `;
+
+        const dismiss = () => card.remove();
+        card.querySelector('[data-popup-open]')?.addEventListener('click', () => {
+          onAction?.();
+          dismiss();
+        });
+        card.querySelector('[data-popup-close]')?.addEventListener('click', dismiss);
+        stack.appendChild(card);
+
+        setTimeout(dismiss, 6000);
+
+        if (
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'granted' &&
+          (document.hidden || !document.hasFocus())
+        ) {
+          try {
+            const n = new Notification(title, { body, tag: id || 'club-alert' });
+            n.onclick = () => {
+              window.focus();
+              onAction?.();
+            };
+          } catch {}
+        }
+      }
 
       function getSharedAudioContext() {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -937,17 +1017,31 @@
           state.friendMessages = state.friendMessages || {};
           state.friendMessages[fh] = items;
 
-          if (activeChatHandle === fh) {
+          if (!seededChatPairs.has(pairId)) {
+            items.forEach(m => { if (m.id) notifiedEventIds.add(`msg:${m.id}`); });
+            seededChatPairs.add(pairId);
+            lastSeenMessageCounts[fh] = items.length;
+          } else if (activeChatHandle === fh && !document.hidden && document.hasFocus()) {
+            items.forEach(m => { if (m.id) notifiedEventIds.add(`msg:${m.id}`); });
             lastSeenMessageCounts[fh] = items.length;
             unreadChatCounts[fh] = 0;
-          } else if (typeof lastSeenMessageCounts[fh] === 'number' && items.length > lastSeenMessageCounts[fh]) {
-            const newIncoming = items.slice(lastSeenMessageCounts[fh]).filter(m => m.sender === 'them').length;
-            if (newIncoming > 0) {
-              unreadChatCounts[fh] = (unreadChatCounts[fh] || 0) + newIncoming;
-              showToast(`New message from @${fh}!`);
-            }
-            lastSeenMessageCounts[fh] = items.length;
           } else {
+            const incomingNew = items.filter(m => m.sender === 'them' && m.id && !notifiedEventIds.has(`msg:${m.id}`));
+            if (incomingNew.length > 0) {
+              unreadChatCounts[fh] = (unreadChatCounts[fh] || 0) + incomingNew.length;
+              const latest = incomingNew[incomingNew.length - 1];
+              showClubPopup({
+                id: `msg:${latest.id}`,
+                title: `New Message · @${fh}`,
+                body: latest.text || 'Sent you a message.',
+                actionLabel: 'Reply',
+                onAction: () => {
+                  state.activeDay = 'friends';
+                  openFriendChat(fh);
+                  renderAll();
+                }
+              });
+            }
             lastSeenMessageCounts[fh] = items.length;
           }
 
@@ -1046,11 +1140,27 @@
             }
           });
 
-          const prevCount = cloudIncomingRequests.length;
           cloudIncomingRequests = incoming;
           cloudSentRequests = sent;
-          if (incoming.length > prevCount) {
-            showToast(`New friend request from @${incoming[0].handle}!`);
+          if (!hasLoadedInitialRequests) {
+            incoming.forEach(r => { if (r.id) notifiedEventIds.add(`req:${r.id}`); });
+            hasLoadedInitialRequests = true;
+          } else {
+            incoming.forEach(r => {
+              if (!r.id || notifiedEventIds.has(`req:${r.id}`)) return;
+              showClubPopup({
+                id: `req:${r.id}`,
+                title: 'Friend Request',
+                body: `@${r.handle} wants to connect.`,
+                actionLabel: 'Review',
+                onAction: () => {
+                  activeChatHandle = '';
+                  state.activeDay = 'friends';
+                  toggleFriendsPanel(true);
+                  renderAll();
+                }
+              });
+            });
           }
           if (addedNewFriend) {
             syncProfileToCloud();
@@ -1301,6 +1411,8 @@
               isSignedIn = false;
               cloudIncomingRequests = [];
               cloudSentRequests = [];
+              hasLoadedInitialRequests = false;
+              seededChatPairs.clear();
               unreadChatCounts = {};
               lastSeenMessageCounts = {};
               if (requestsUnsub) { try { requestsUnsub(); } catch {} requestsUnsub = null; }
@@ -2677,7 +2789,14 @@
                       <div class="flex flex-wrap items-start justify-between gap-2">
                         <div class="space-y-0.5 min-w-0">
                           <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                            <select
+                              data-reorder-select="${idx}"
+                              aria-label="Change position for ${escapeHtml(lift.name)}"
+                              title="Tap to change workout position"
+                              class="w-9 h-7 rounded-lg bg-slate-900 hover:bg-red-600 text-white text-xs font-extrabold text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors"
+                            >
+                              ${lifts.map((_, posIdx) => `<option value="${posIdx}" ${posIdx === idx ? 'selected' : ''} class="bg-white text-slate-900 font-bold">${posIdx + 1}</option>`).join('')}
+                            </select>
                             <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(lift.name)}</h4>
                           </div>
                           <p class="text-xs text-slate-500 pl-8">
@@ -2863,6 +2982,22 @@
             renderWorkspace();
             showToast(`Moved ${moved.name} to #${toIdx + 1}`);
           };
+
+          ws.querySelectorAll('[data-reorder-select]').forEach(sel => {
+            sel.addEventListener('change', (e) => {
+              const fromIdx = Number(sel.getAttribute('data-reorder-select'));
+              const toIdx = Number(e.target.value);
+              if (Number.isNaN(fromIdx) || Number.isNaN(toIdx) || fromIdx === toIdx) {
+                sel.value = String(fromIdx);
+                return;
+              }
+              if (!requireSignedIn('Sign in first to reorder workouts.')) {
+                sel.value = String(fromIdx);
+                return;
+              }
+              reorderLifts(fromIdx, toIdx);
+            });
+          });
 
           const clearDropIndicators = () => {
             ws.querySelectorAll('[data-lift-index]').forEach(card => {
@@ -4740,6 +4875,22 @@
           }
           showToast('Sunday Weigh-In Reminder banner previewed!');
         });
+        document.getElementById('enableBrowserAlertsBtn')?.addEventListener('click', async () => {
+          if (typeof Notification === 'undefined') {
+            showToast('Browser notifications are not supported here.');
+            return;
+          }
+          if (Notification.permission === 'default') {
+            await Notification.requestPermission().catch(() => {});
+          }
+          syncBrowserAlertsBtn();
+          showToast(
+            Notification.permission === 'granted'
+              ? 'Browser alerts enabled!'
+              : 'Browser alerts were not enabled.'
+          );
+        });
+        syncBrowserAlertsBtn();
       }
 
       bindGlobalUiEvents();
