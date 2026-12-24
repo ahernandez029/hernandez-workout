@@ -97,11 +97,14 @@
         </div>
         <div class="min-w-0">
           <div id="mobileHeaderTitle" class="text-base font-extrabold tracking-tight truncate">Hernandez Workout</div>
-          <div id="mobileHeaderSubtitle" class="text-xs text-slate-200 truncate">Member Club · v2.6</div>
+          <div id="mobileHeaderSubtitle" class="text-xs text-slate-200 truncate">Member Club · v2.7</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="mobileHeaderDemoBtn" type="button" class="px-2.5 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-slate-950 shadow-sm cursor-pointer">
+          ⚡ Demo
+        </button>
         <button id="mobileHeaderProfileBtn" type="button" title="Profile & Goals" class="hidden w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -146,7 +149,7 @@
         <div class="min-w-0">
           <div class="text-[10px] font-extrabold uppercase tracking-widest text-red-600">Club Dashboard</div>
           <h2 id="mobileOverviewGreeting" class="text-base font-extrabold text-slate-900 truncate">Hernandez Club Dashboard</h2>
-          <p id="mobileOverviewSubtext" class="text-[11px] text-slate-600 truncate">Sign in to load your profile &amp; schedule.</p>
+          <p id="mobileOverviewSubtext" class="text-[11px] text-slate-600 truncate">Tap ⚡ Demo or Sign In to load your profile.</p>
         </div>
         <button id="mobileOverviewProfileBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white shrink-0 cursor-pointer">
           Goals
@@ -173,13 +176,16 @@
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2.5">
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Hernandez Workout Plan</h1>
-            <span class="bg-white/15 border border-white/25 text-white text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">v2.6</span>
+            <span class="bg-white/15 border border-white/25 text-white text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">v2.7</span>
           </div>
           <p id="headerSubtitle" class="text-xs sm:text-sm text-slate-200">Strength, conditioning, and macro tracking in one club dashboard.</p>
         </div>
       </div>
 
       <div class="relative z-10 flex flex-wrap items-center gap-2.5">
+        <button id="headerPreviewDemoBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-amber-400 hover:bg-amber-300 border border-amber-200 text-slate-950 shadow-sm transition cursor-pointer">
+          ⚡ Preview Demo
+        </button>
         <button id="headerProfileBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white/95 hover:bg-white border border-slate-300 text-slate-900 shadow-sm transition cursor-pointer">
           Profile &amp; Goals
         </button>
@@ -215,7 +221,7 @@
           <div class="text-[11px] font-extrabold uppercase tracking-widest text-red-600">Club Dashboard</div>
           <h2 id="dashboardGreeting" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Hernandez Club Dashboard</h2>
           <p id="dashboardSubtext" class="text-xs sm:text-sm text-slate-600 mt-0.5">
-            Sign in or create your club account to load your profile, workouts, and nutrition targets.
+            Click ⚡ Preview Demo or Sign In to load your profile, Mon–Fri workouts, and nutrition targets.
           </p>
         </div>
 
@@ -403,6 +409,10 @@
         </div>
         <button id="closeCloudModalBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Close</button>
       </div>
+
+      <button id="modalQuickDemoBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 border border-amber-300 text-slate-950 shadow-sm cursor-pointer">
+        ⚡ Quick Preview Demo (@alex_lifts)
+      </button>
 
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
         <button id="authModeSignInTab" type="button" class="py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer">Sign In</button>
@@ -718,11 +728,11 @@
       let cloudUser = null;
       let fb = null;
       const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-      const LOCAL_STORAGE_KEY = 'hernandez_club_state_v2_6';
-      const LOCAL_ACCOUNTS_KEY = 'hernandez_club_accounts_v2_6';
-      const ONLINE_THRESHOLD_MS = 3 * 60 * 1000; // 3 minutes active heartbeat window
-      const INACTIVITY_LIMIT_MS = 20 * 60 * 1000; // 20 minutes auto-sign-out
-      const PRESENCE_HEARTBEAT_MS = 60 * 1000; // 60 seconds heartbeat interval
+      const LOCAL_STORAGE_KEY = 'hernandez_club_state_v2_7';
+      const LOCAL_ACCOUNTS_KEY = 'hernandez_club_accounts_v2_7';
+      const ONLINE_THRESHOLD_MS = 3 * 60 * 1000;
+      const INACTIVITY_LIMIT_MS = 20 * 60 * 1000;
+      const PRESENCE_HEARTBEAT_MS = 60 * 1000;
       let publicDirectoryMap = {};
       let cloudIncomingRequests = [];
       let cloudSentRequests = [];
@@ -936,7 +946,6 @@
           desiredHandles.add(normalizeMemberHandle(activeChatHandle));
         }
 
-        // Remove stale listeners only if handle changed or friend removed
         Object.keys(friendChatUnsubs).forEach(subKey => {
           const [subOwner, subFriend] = subKey.split('::');
           if (subOwner !== myHandle || !desiredHandles.has(subFriend)) {
@@ -1131,6 +1140,9 @@
       function isFriendCurrentlyOnline(handle) {
         const clean = normalizeMemberHandle(handle);
         if (!clean) return false;
+        if (isPreviewDemoActive && ['coach_mike', 'marcus_lifts', 'sarah_fit'].includes(clean)) {
+          return clean !== 'sarah_fit';
+        }
         const pub = publicDirectoryMap[clean];
         if (!pub || pub.isOnline === false) return false;
         const lastMs = Date.parse(pub.lastActiveAt || '');
@@ -1162,6 +1174,7 @@
         }
         localStorage.removeItem(LOCAL_STORAGE_KEY);
         isSignedIn = false;
+        isPreviewDemoActive = false;
         isFriendsPanelOpen = false;
         activeChatHandle = '';
         document.getElementById('friendsListPanel')?.classList.add('hidden');
@@ -1243,8 +1256,9 @@
           authMod.onAuthStateChanged(cloudAuth, async (user) => {
             cloudUser = user || null;
             if (user) {
+              isPreviewDemoActive = false;
               await loadCloudUserProfile(user);
-            } else {
+            } else if (!isPreviewDemoActive) {
               isSignedIn = false;
               cloudIncomingRequests = [];
               cloudSentRequests = [];
@@ -1275,6 +1289,7 @@
       let friendsFilterQuery = '';
       let activeChatHandle = '';
       let isSignedIn = false;
+      let isPreviewDemoActive = false;
       let draftMemberAvatar = '';
       let timerSeconds = 180;
       let timerInterval = null;
@@ -1298,6 +1313,14 @@
         { key: 'fri', label: 'Fri', focus: 'Legs & Conditioning' }
       ];
 
+      const DAY_CATALOG_GROUPS = {
+        mon: ['Chest', 'Triceps'],
+        tue: ['Back', 'Biceps'],
+        wed: ['Shoulders', 'Core'],
+        thu: ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps'],
+        fri: ['Legs', 'Core', 'Cardio & Conditioning', 'Sports & Athletic']
+      };
+
       const DAY_PHOTOS = {
         mon: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=1400&q=80',
         tue: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1400&q=80',
@@ -1312,47 +1335,105 @@
           'Incline Dumbbell Press',
           'Incline Barbell Press',
           'Decline Barbell Bench Press',
+          'Flat Dumbbell Bench Press',
+          'Dumbbell Chest Flyes',
           'Cable Chest Flyes (Mid)',
+          'Low-to-High Cable Flyes',
+          'Pec Deck / Machine Chest Fly',
+          'Chest Dips (Weighted / Bodyweight)',
           'Push-Ups (Weighted / Tempo)'
         ],
         Triceps: [
           'Cable Tricep Pushdowns (Rope)',
+          'Straight-Bar Cable Tricep Pushdowns',
           'Leaning Overhead Cable Tricep Extension',
           'Close-Grip Barbell Bench Press',
-          'Dumbbell Overhead Tricep Extension'
+          'EZ-Bar Skullcrushers',
+          'Dumbbell Overhead Tricep Extension',
+          'Single-Arm Cable Tricep Kickback',
+          'Bench Dips (Weighted)',
+          'Diamond Push-Ups'
         ],
         Back: [
           'Lat Pulldown (Wide Overhand)',
+          'Lat Pulldown (Underhand / Supinated)',
           'Lat Pulldown (Rope)',
           'Single-Arm Cable Pull',
           'Seated Cable Row (V-Bar)',
           'Single-Arm Dumbbell Row',
-          'Barbell Bent-Over Row'
+          'Barbell Bent-Over Row',
+          'Chest-Supported T-Bar / Dumbbell Row',
+          'Straight-Arm Cable Pulldown',
+          'Pull-Ups / Chin-Ups (Assisted or Weighted)',
+          'Back Hyperextensions'
         ],
         Biceps: [
           'EZ-Bar Bicep Curls',
+          'Standing Barbell Curls',
           'Incline Dumbbell Curls',
-          'Hammer Curls (Dumbbell / Rope)'
+          'Hammer Curls (Dumbbell / Rope)',
+          'Preacher Curls (EZ-Bar / Machine)',
+          'Cable Bicep Curls (Straight Bar)',
+          'Concentration Curls',
+          'Reverse-Grip EZ-Bar Curls'
         ],
         Shoulders: [
           'Seated Dumbbell Shoulder Press',
           'Standing Barbell Overhead Press',
+          'Arnold Press (Dumbbell)',
+          'Machine Shoulder Press',
           'Upright Rows (Barbell / Dumbbell / Cable)',
           'Dumbbell Lateral Raises',
+          'Cable Lateral Raises',
           'Face Pulls (Rope)',
-          'Rear Delt Cable Flyes'
+          'Rear Delt Cable / Machine Flyes'
         ],
         Legs: [
           'Barbell Back Squat',
+          'Barbell Front Squat',
           'Dumbbell Goblet Squat',
+          'Hack Squat Machine',
           'Romanian Deadlift (RDL)',
+          'Conventional Barbell Deadlift',
+          'Trap-Bar Deadlift',
           'Leg Press',
-          'Standing / Seated Calf Raises'
+          'Bulgarian Split Squats',
+          'Walking Dumbbell Lunges',
+          'Seated / Lying Leg Curls',
+          'Leg Extensions & Calf Raises'
         ],
         Core: [
           'Cable Rope Crunch',
           'Hanging Knee / Leg Raises',
+          'Ab Wheel Rollouts',
+          'Decline Weighted Sit-Ups',
+          'Russian Twists (Medicine Ball / Plate)',
+          'Pallof Press (Anti-Rotation Cable)',
+          'Dead Bug / Bird-Dog Core Hold',
           'Weighted Plank (Seconds)'
+        ],
+        'Cardio & Conditioning': [
+          'Incline Treadmill Walk (12-3-30)',
+          'Treadmill Sprint Intervals (HIIT)',
+          'Assault / Air Bike Sprints',
+          'Rowing Machine (500m / 2000m Intervals)',
+          'StairMaster Climb (Steady / Tempo)',
+          'Jump Rope (Speed / Double-Unders)',
+          'Battle Rope Alternating Waves',
+          'Prowler / Sled Push & Sprint',
+          'Kettlebell Swings (Russian / American)',
+          'Burpees & Mountain Climbers'
+        ],
+        'Sports & Athletic': [
+          'Box Jumps (Explosive Vertical)',
+          'Depth Jumps & Broad Jumps',
+          'Lateral Skater Bounds',
+          'Agility Ladder Quick-Feet Drills',
+          'Pro Agility 5-10-5 Shuttle Sprints',
+          'Rotational Medicine Ball Slams / Throws',
+          'Sled Lateral Shuffle & Sprint',
+          'Single-Leg Hop & Stick Balance',
+          'Farmer Carries (Heavy Grip & Core)'
         ]
       };
 
@@ -1471,6 +1552,98 @@
 
       let state = JSON.parse(JSON.stringify(EMPTY_STATE));
 
+      function activatePreviewDemo() {
+        isPreviewDemoActive = true;
+        isSignedIn = true;
+        const today = getTodayIsoDate();
+        const equip = EQUIPMENT_ITEMS.map(i => i.key);
+        state = {
+          activeDay: 'train',
+          memberHandle: 'alex_lifts',
+          memberName: 'Alex Hernandez',
+          memberEmail: 'alex.demo@hernandezfit.com',
+          memberAvatar: '',
+          splitName: 'Upper / Lower Athletic',
+          workoutsPerDay: 4,
+          sundayReminderEnabled: true,
+          profile: {
+            age: 31,
+            sex: 'male',
+            heightFt: 5,
+            heightIn: 10,
+            activityMult: 1.52,
+            workoutDurationMin: 60,
+            equipmentList: equip,
+            adjustableDumbbellRange: '0-50',
+            adjustableDumbbellStep: 5,
+            regularActivities: ['basketball', 'running']
+          },
+          goals: {
+            startWeight: 224.0,
+            latestWeight: 211.4,
+            targetWeight: 195.0,
+            targetDate: '2027-06-01',
+            weightHistory: [
+              { id: 'demo-w1', date: '2026-11-01', weight: 224.0, dateConfirmed: true },
+              { id: 'demo-w2', date: '2026-11-15', weight: 219.6, dateConfirmed: true },
+              { id: 'demo-w3', date: '2026-12-01', weight: 215.2, dateConfirmed: true },
+              { id: 'demo-w4', date: today, weight: 211.4, dateConfirmed: true }
+            ]
+          },
+          nutrition: {
+            calories: 2410,
+            proteinGrams: 195,
+            carbsGrams: 245,
+            fatGrams: 75,
+            dailyLogs: {
+              mon: { kcal: 2380, protein: 198, carbs: 240, fat: 72 },
+              tue: { kcal: 2310, protein: 192, carbs: 230, fat: 70 },
+              wed: { kcal: 1983, protein: 194, carbs: 156, fat: 69 }
+            },
+            macroHistory: [
+              { id: 'demo-m1', dayLabel: 'WED', date: 'Dec 23', kcal: 1983, protein: 194, carbs: 156, fat: 69 },
+              { id: 'demo-m2', dayLabel: 'TUE', date: 'Dec 22', kcal: 2310, protein: 192, carbs: 230, fat: 70 }
+            ]
+          },
+          days: buildPrescribedWorkoutsForSplit('Upper / Lower Athletic', 4, 211.4, equip),
+          history: [
+            { title: 'Tue — Back & Biceps', date: 'Yesterday', summary: 'Balanced session (3.0/5): held upcoming targets steady.' },
+            { title: 'Mon — Chest & Triceps', date: '2 days ago', summary: 'Easy, crisp session (2.0/5): bumped upcoming weights.' }
+          ],
+          friends: [
+            { handle: 'coach_mike', name: 'Coach Mike', splitName: 'Weight Lifting', status: 'online' },
+            { handle: 'marcus_lifts', name: 'Marcus Rivera', splitName: 'Improve Chest', status: 'online' },
+            { handle: 'sarah_fit', name: 'Sarah Chen', splitName: 'Cardio & Conditioning', status: 'offline' }
+          ],
+          friendMessages: {
+            coach_mike: [
+              { id: 'dm-1', sender: 'them', text: 'Solid bench session Monday! Ready for today’s lifts?', time: '9:14 AM' },
+              { id: 'dm-2', sender: 'me', text: 'Locked in. Testing the new 87-exercise picker too!', time: '9:16 AM' }
+            ],
+            marcus_lifts: [
+              { id: 'dm-3', sender: 'them', text: 'Hit 225x3 on flat bench today!', time: '11:05 AM' }
+            ]
+          }
+        };
+
+        cloudIncomingRequests = [
+          {
+            id: 'demo-req-1',
+            handle: 'jordan_athletics',
+            name: 'Jordan Brooks',
+            splitName: 'Basketball',
+            avatarUrl: '',
+            time: 'Just now'
+          }
+        ];
+
+        selectedTrainDay = getDefaultTrainingDayKey();
+        selectedNutritionDay = getDefaultTrainingDayKey();
+        closeAuthModal();
+        renderAll();
+        showToast('⚡ Preview Demo loaded (@alex_lifts) — explore Train, Nutrition, Progress & Friends!');
+      }
+
       function escapeHtml(str) {
         return String(str ?? '')
           .replace(/&/g, '&amp;')
@@ -1546,13 +1719,13 @@
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.add('hidden'), 2500);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
       }
 
       function requireSignedIn(hint) {
         if (isSignedIn) return true;
         openAuthModal('signin');
-        showToast(hint || 'Sign in first to use this feature.');
+        showToast(hint || 'Sign in or tap ⚡ Preview Demo first.');
         return false;
       }
 
@@ -1648,7 +1821,8 @@
                 status: 'online'
               });
             }
-            if (cloudDb && cloudUser && fb) {
+            cloudIncomingRequests = cloudIncomingRequests.filter(r => r.id !== reqId);
+            if (cloudDb && cloudUser && fb && !isPreviewDemoActive) {
               try {
                 await fb.updateDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
                   status: 'accepted',
@@ -1669,7 +1843,8 @@
         list.querySelectorAll('[data-decline-req]').forEach(btn => {
           btn.addEventListener('click', async () => {
             const reqId = btn.getAttribute('data-decline-req');
-            if (cloudDb && cloudUser && fb) {
+            cloudIncomingRequests = cloudIncomingRequests.filter(r => r.id !== reqId);
+            if (cloudDb && cloudUser && fb && !isPreviewDemoActive) {
               try {
                 await fb.deleteDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId));
               } catch (err) {
@@ -1813,7 +1988,7 @@
       }
 
       function toggleFriendsPanel(forceState) {
-        if (!requireSignedIn('Sign in first to open your Club Friends list.')) return;
+        if (!requireSignedIn('Sign in or tap ⚡ Preview Demo first to open your Club Friends list.')) return;
         const panel = document.getElementById('friendsListPanel');
         isFriendsPanelOpen = typeof forceState === 'boolean' ? forceState : !isFriendsPanelOpen;
         if (panel) panel.classList.toggle('hidden', !isFriendsPanelOpen);
@@ -1850,13 +2025,13 @@
         let sec = 120;
         if (/bench|squat|deadlift|press/i.test(name)) sec = 180;
         else if (/row|pulldown|rdl|curl|pushdown|fly|upright/i.test(name)) sec = 90;
-        // 1 = Easy, 5 = Hard
         if (feel >= 4) sec += 30;
         else if (feel <= 1) sec = Math.max(45, sec - 15);
         const mins = Math.floor(sec / 60);
         const rem = sec % 60;
         return { sec, label: `${mins}:${String(rem).padStart(2, '0')}` };
       }
+
       function updateFloatingScrollTimerVisibility() {
         const pill = document.getElementById('floatingScrollTimer');
         if (!pill) return;
@@ -1997,6 +2172,8 @@
         const mobAuth = document.getElementById('mobileHeaderAuthBtn');
         const hdrSignUp = document.getElementById('headerSignUpBtn');
         const mobSignUp = document.getElementById('mobileHeaderSignUpBtn');
+        const hdrDemo = document.getElementById('headerPreviewDemoBtn');
+        const mobDemo = document.getElementById('mobileHeaderDemoBtn');
         const hdrProf = document.getElementById('headerProfileBtn');
         const mobProf = document.getElementById('mobileHeaderProfileBtn');
         const signOutSec = document.getElementById('signOutSection');
@@ -2012,6 +2189,8 @@
         if (mobAuth) mobAuth.textContent = isSignedIn ? 'Sign Out' : 'Sign In';
         if (hdrSignUp) hdrSignUp.classList.toggle('hidden', isSignedIn);
         if (mobSignUp) mobSignUp.classList.toggle('hidden', isSignedIn);
+        if (hdrDemo) hdrDemo.classList.toggle('hidden', isSignedIn);
+        if (mobDemo) mobDemo.classList.toggle('hidden', isSignedIn);
         if (hdrProf) hdrProf.classList.toggle('hidden', !isSignedIn);
         if (mobProf) mobProf.classList.toggle('hidden', !isSignedIn);
         if (signOutSec) signOutSec.classList.toggle('hidden', !isSignedIn);
@@ -2023,7 +2202,9 @@
           mobTimerBar.classList.toggle('block', showMobTimer);
         }
         document.getElementById('mobileHeaderTitle').textContent = isSignedIn ? `Hello, ${displayMemberId}` : 'Hernandez Workout';
-        document.getElementById('mobileHeaderSubtitle').textContent = isSignedIn ? `${handleLabel || 'Claim your @handle'} · Member v2.6` : 'Tap Sign In or Sign Up to load your plan';
+        document.getElementById('mobileHeaderSubtitle').textContent = isSignedIn
+          ? `${handleLabel || 'Claim your @handle'} · ${isPreviewDemoActive ? 'Preview Demo' : 'Member v2.7'}`
+          : 'Tap ⚡ Demo, Sign In, or Sign Up to load your plan';
 
         const initials = (normalizeMemberHandle(state.memberHandle) || 'HC').slice(0, 2).toUpperCase();
         const mobAvatarWrap = document.getElementById('mobileHeaderAvatarWrap');
@@ -2076,7 +2257,7 @@
         if (mobSub) {
           mobSub.textContent = isSignedIn
             ? state.splitName
-            : 'Tap Sign In or Sign Up to unlock your plan.';
+            : 'Tap ⚡ Demo or Sign In to unlock your plan.';
         }
         if (mobCards) {
           mobCards.innerHTML = `
@@ -2101,13 +2282,13 @@
 
         if (greeting) {
           greeting.textContent = isSignedIn
-            ? `${displayMemberId} — Club Dashboard`
+            ? `${displayMemberId} — Club Dashboard${isPreviewDemoActive ? ' (Preview Demo)' : ''}`
             : 'Hernandez Club Dashboard';
         }
         if (subtext) {
           subtext.textContent = isSignedIn
             ? `${handleLabel ? `Member ID: ${handleLabel} · ` : ''}Split: ${state.splitName}`
-            : 'Click Sign In or Sign Up to load your profile, Mon–Fri workouts, and nutrition targets.';
+            : 'Click ⚡ Preview Demo, Sign In, or Sign Up to load your profile, Mon–Fri workouts, and nutrition targets.';
         }
         if (cards) {
           cards.innerHTML = `
@@ -2164,10 +2345,14 @@
               <section class="glass-panel rounded-2xl p-5 text-center space-y-3">
                 <div class="text-xs font-extrabold uppercase tracking-wider text-red-600">Club Friends</div>
                 <h3 class="text-base font-extrabold text-slate-900">Sign In to Connect with Members</h3>
-                <p class="text-xs text-slate-600">Sign in to accept friend requests, add members by @handle, and message 1-on-1.</p>
-                <button id="friendsTabSignInBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs cursor-pointer">Sign In</button>
+                <p class="text-xs text-slate-600">Sign in or launch Preview Demo to accept friend requests, add members by @handle, and message 1-on-1.</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                  <button id="friendsTabDemoBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 cursor-pointer">⚡ Preview Demo</button>
+                  <button id="friendsTabSignInBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs cursor-pointer">Sign In</button>
+                </div>
               </section>
             `;
+            document.getElementById('friendsTabDemoBtn')?.addEventListener('click', activatePreviewDemo);
             document.getElementById('friendsTabSignInBtn')?.addEventListener('click', () => openAuthModal('signin'));
             return;
           }
@@ -2229,7 +2414,7 @@
               inp.value = '';
               refreshOpenChatUi(cleanChat);
               const pairId = getChatPairId(myHandle, cleanChat);
-              if (cloudDb && cloudUser && pairId && fb) {
+              if (cloudDb && cloudUser && pairId && fb && !isPreviewDemoActive) {
                 try {
                   await fb.addDoc(fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages'), {
                     fromHandle: myHandle,
@@ -2328,7 +2513,8 @@
                   status: 'online'
                 });
               }
-              if (cloudDb && cloudUser && fb) {
+              cloudIncomingRequests = cloudIncomingRequests.filter(r => r.id !== reqId);
+              if (cloudDb && cloudUser && fb && !isPreviewDemoActive) {
                 await fb.updateDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
                   status: 'accepted',
                   toName: state.memberName || normalizeMemberHandle(state.memberHandle),
@@ -2345,7 +2531,8 @@
           ws.querySelectorAll('[data-page-decline-req]').forEach(btn => {
             btn.addEventListener('click', async () => {
               const reqId = btn.getAttribute('data-page-decline-req');
-              if (cloudDb && cloudUser && fb) {
+              cloudIncomingRequests = cloudIncomingRequests.filter(r => r.id !== reqId);
+              if (cloudDb && cloudUser && fb && !isPreviewDemoActive) {
                 await fb.deleteDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId)).catch(() => {});
               }
               renderFriendsDock();
@@ -2368,7 +2555,7 @@
               return;
             }
             const pubMatch = publicDirectoryMap[clean];
-            if (!pubMatch) {
+            if (!pubMatch && !isPreviewDemoActive) {
               showToast(`No member found with @${clean}.`);
               return;
             }
@@ -2376,7 +2563,7 @@
               showToast(`@${clean} is already in your friends list.`);
               return;
             }
-            if (cloudDb && cloudUser && fb) {
+            if (cloudDb && cloudUser && fb && !isPreviewDemoActive) {
               const reqId = `${myHandle}__to__${clean}`;
               await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
                 fromHandle: myHandle,
@@ -2391,6 +2578,13 @@
               });
               document.getElementById('mobilePageFriendInput').value = '@';
               showToast(`Sent friend request to @${clean}!`);
+            } else {
+              state.friends = state.friends || [];
+              state.friends.unshift({ handle: clean, name: pubMatch?.name || clean, splitName: pubMatch?.splitName || 'Club Member', status: 'online' });
+              document.getElementById('mobilePageFriendInput').value = '@';
+              renderFriendsDock();
+              renderWorkspace();
+              showToast(`Added @${clean} in preview!`);
             }
           });
           return;
@@ -2401,7 +2595,7 @@
           restPanel?.classList.remove('md:flex');
           ws.innerHTML = `
             <div class="space-y-4">
-              <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[140px] flex items-end bg-slate-900">
+              <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[150px] flex items-end bg-slate-900">
                 <img
                   src="https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1400&q=80"
                   onerror="this.onerror=null;this.src='https://placehold.co/1400x360/0f172a/f8fafc?text=CLUB+PROFILE';"
@@ -2409,33 +2603,37 @@
                   class="absolute inset-0 w-full h-full object-cover"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent"></div>
-                <div class="relative z-10 w-full p-4 sm:p-5 flex items-end justify-between gap-2 text-white">
+                <div class="relative z-10 w-full p-4 sm:p-5 flex flex-wrap items-end justify-between gap-2 text-white">
                   <div>
                     <span class="text-[10px] font-extrabold uppercase tracking-widest text-red-400">Member Hub</span>
                     <h3 class="text-lg sm:text-xl font-extrabold tracking-tight">Strength, Conditioning &amp; Nutrition</h3>
                   </div>
-                  ${isSignedIn ? `<button id="openProfileModalFromTabBtn" type="button" class="btn-primary-neon px-3.5 py-2 rounded-xl text-xs cursor-pointer shrink-0">Edit Profile</button>` : ''}
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${!isSignedIn ? `<button id="profileTabLaunchDemoBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">⚡ Preview Demo</button>` : ''}
+                    ${isSignedIn ? `<button id="openProfileModalFromTabBtn" type="button" class="btn-primary-neon px-3.5 py-2 rounded-xl text-xs cursor-pointer">Edit Profile</button>` : ''}
+                  </div>
                 </div>
               </div>
               <section class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs text-slate-600">
                   <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
                     <div class="font-extrabold text-red-600 uppercase mb-1">1. Train</div>
-                    <p>Switch to <strong>Train</strong> for Mon–Fri lifts, per-set logging, and referee whistle rest timers.</p>
+                    <p>Switch to <strong>Train</strong> for Mon–Fri lifts, per-set logging, the 87-exercise auto-filtered catalog, and referee whistle rest timers.</p>
                   </div>
                   <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
                     <div class="font-extrabold text-red-600 uppercase mb-1">2. Nutrition</div>
-                    <p>Log daily calories, protein, carbs, and fat against your calculated targets.</p>
+                    <p>Upload MyFitnessPal screenshots with spatial OCR for Calories, Carbs, Fat, and Protein.</p>
                   </div>
                   <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
                     <div class="font-extrabold text-red-600 uppercase mb-1">3. Friends &amp; Chat</div>
-                    <p>Open <strong>Friends</strong> in the bottom bar to accept requests and chat 1-on-1.</p>
+                    <p>Open <strong>Friends</strong> in the bottom dock or mobile bar to accept requests and chat 1-on-1.</p>
                   </div>
                 </div>
               </section>
             </div>
           `;
           document.getElementById('openProfileModalFromTabBtn')?.addEventListener('click', openOnboardingModal);
+          document.getElementById('profileTabLaunchDemoBtn')?.addEventListener('click', activatePreviewDemo);
           return;
         }
 
@@ -2574,26 +2772,29 @@
                       </div>
                     </article>
                   `;
-                }).join('') : `<p class="text-xs text-slate-500">Sign in to load your Mon–Fri workout schedule.</p>`}
+                }).join('') : `
+                  <div class="glass-panel rounded-2xl p-5 text-center space-y-2.5">
+                    <p class="text-xs text-slate-600">Sign in or launch <strong>⚡ Preview Demo</strong> to load your Mon–Fri workout schedule.</p>
+                    <button id="trainTabDemoBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 cursor-pointer">⚡ Load Preview Demo</button>
+                  </div>
+                `}
 
                 <!-- Add Workout From Catalog Card -->
                 <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Add Exercise to ${dayMeta.label}</span>
-                    <span class="text-[11px] text-slate-500">Pick from catalog or type a custom lift</span>
+                    <span class="text-[11px] text-slate-500">Filtered to ${escapeHtml(dayMeta.focus)} (or switch category)</span>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <select id="trainCatalogSelect" class="sm:col-span-5 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900">
-                      <option value="">Choose from Workout Catalog...</option>
-                      ${Object.entries(WORKOUT_CATALOG).map(([group, items]) => `
-                        <optgroup label="${escapeHtml(group)}">
-                          ${items.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}
-                        </optgroup>
-                      `).join('')}
+                    <select id="trainCatalogCategorySelect" aria-label="Filter workout category" class="sm:col-span-3 rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-extrabold text-slate-800">
+                      <option value="day" selected>${escapeHtml(dayMeta.label)} Focus</option>
+                      <option value="all">All Categories (${Object.values(WORKOUT_CATALOG).reduce((a, b) => a + b.length, 0)})</option>
+                      ${Object.keys(WORKOUT_CATALOG).map(group => `<option value="${escapeHtml(group)}">${escapeHtml(group)}</option>`).join('')}
                     </select>
-                    <input id="trainCustomLiftInput" type="text" placeholder="Or custom lift name..." class="sm:col-span-4 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-900" />
-                    <button id="addTrainWorkoutBtn" type="button" class="btn-primary-neon sm:col-span-3 px-3.5 py-2 rounded-xl text-xs cursor-pointer">
-                      + Add Workout
+                    <select id="trainCatalogSelect" class="sm:col-span-4 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900"></select>
+                    <input id="trainCustomLiftInput" type="text" placeholder="Or custom lift / drill..." class="sm:col-span-3 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-900" />
+                    <button id="addTrainWorkoutBtn" type="button" class="btn-primary-neon sm:col-span-2 px-3.5 py-2 rounded-xl text-xs cursor-pointer">
+                      + Add
                     </button>
                   </div>
                 </div>
@@ -2610,12 +2811,33 @@
             </div>
           `;
 
+          document.getElementById('trainTabDemoBtn')?.addEventListener('click', activatePreviewDemo);
           ws.querySelectorAll('[data-train-day]').forEach(btn => {
             btn.addEventListener('click', () => {
               selectedTrainDay = btn.getAttribute('data-train-day') || 'mon';
               syncDefaultTimerForDay(selectedTrainDay);
               renderWorkspace();
             });
+          });
+          const populateTrainCatalogDropdown = (filterMode = 'day') => {
+            const catSelect = document.getElementById('trainCatalogSelect');
+            if (!catSelect) return;
+            const allowedGroups = filterMode === 'all'
+              ? Object.keys(WORKOUT_CATALOG)
+              : filterMode === 'day'
+                ? (DAY_CATALOG_GROUPS[selectedTrainDay] || Object.keys(WORKOUT_CATALOG))
+                : [filterMode];
+            const entries = Object.entries(WORKOUT_CATALOG).filter(([grp]) => allowedGroups.includes(grp));
+            catSelect.innerHTML = `<option value="">Choose exercise (${entries.reduce((a, [, arr]) => a + arr.length, 0)} available)...</option>` +
+              entries.map(([group, items]) => `
+                <optgroup label="${escapeHtml(group)}">
+                  ${items.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}
+                </optgroup>
+              `).join('');
+          };
+          populateTrainCatalogDropdown('day');
+          document.getElementById('trainCatalogCategorySelect')?.addEventListener('change', (e) => {
+            populateTrainCatalogDropdown(e.target.value || 'day');
           });
           document.getElementById('trainCatalogSelect')?.addEventListener('change', (e) => {
             const customInp = document.getElementById('trainCustomLiftInput');
@@ -2632,14 +2854,20 @@
             }
             state.days = state.days || {};
             state.days[selectedTrainDay] = state.days[selectedTrainDay] || { prescribed: [] };
-            const isBodyweight = /push-up|plank|knee raises/i.test(liftName);
+            const isCardioOrDrill = /treadmill|bike|rowing|stairmaster|jump rope|battle rope|sled|burpee|box jump|depth jump|skater|ladder|shuttle|hop|sprint|interval/i.test(liftName);
+            const isBodyweight = /push-up|plank|knee raises|pull-up|chin-up|dip|dead bug|hyperextension/i.test(liftName);
             const bodyWeight = Math.max(110, Number(state.goals?.latestWeight || state.goals?.startWeight || 185));
             let defaultLoad = '65';
-            if (isBodyweight) {
+            let defaultReps = '8–12';
+            if (isCardioOrDrill) {
               defaultLoad = 'BW';
+              defaultReps = /treadmill|bike|rowing|stairmaster/i.test(liftName) ? '10–15 min' : '30–45s';
+            } else if (isBodyweight) {
+              defaultLoad = 'BW';
+              defaultReps = /plank|hold/i.test(liftName) ? '45s' : '12–15';
             } else if (isDumbbellLiftName(liftName)) {
               defaultLoad = snapDumbbellWeightValue(bodyWeight * 0.16);
-            } else if (/bench|squat|deadlift|leg press/i.test(liftName)) {
+            } else if (/bench|squat|deadlift|leg press|hack squat/i.test(liftName)) {
               defaultLoad = String(Math.max(45, Math.round((bodyWeight * 0.55) / 5) * 5));
             } else {
               defaultLoad = String(Math.max(25, Math.round((bodyWeight * 0.25) / 5) * 5));
@@ -2648,7 +2876,7 @@
               id: `${selectedTrainDay}-custom-${Date.now()}`,
               name: liftName,
               sets: 3,
-              reps: isBodyweight ? '12–15' : '8–12',
+              reps: defaultReps,
               defaultWeight: defaultLoad,
               done: false
             });
@@ -2972,7 +3200,7 @@
                   <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 leading-relaxed">
                     <span class="font-extrabold text-red-600 uppercase tracking-wider text-[11px]">Coach Note:</span>
                     ${!isSignedIn
-                      ? 'Sign in or create your club account to calculate your daily calorie &amp; protein targets.'
+                      ? 'Sign in or tap ⚡ Preview Demo to calculate your daily calorie &amp; protein targets.'
                       : Number(log.protein || 0) >= targetProtein * 0.9
                         ? 'Protein pacing is on track for recovery.'
                         : `Aim for ${Math.max(10, targetProtein - Number(log.protein || 0))}g more protein today (lean meats, Greek yogurt, or whey).`}
@@ -3036,7 +3264,7 @@
             const normWords = words.map(w => {
               const b = w.bbox || {};
               const raw = String(w.text || '').trim();
-              const clean = normalizeOcrText(raw).toLowerCase().replace(/[^a-z0-9%()/.]/g, '');
+              const clean = normalizeOcrText(raw).toLowerCase().replace(/[^a-z0-9%()./]/g, '');
               return {
                 clean,
                 cx: ((b.x0 || 0) + (b.x1 || 0)) / 2,
@@ -3045,27 +3273,31 @@
               };
             }).filter(w => w.clean.length > 0);
 
+            const parseLeadingGrams = (token) => {
+              if (!token || token.includes('%')) return 0;
+              // Matches "69g", "69", or "69g/80" (stops before "/" goal)
+              const m = token.match(/^(\d{1,3})\s*g?(?:\/\d+)?$/i);
+              if (!m) return 0;
+              const val = Number(m[1]);
+              return val >= 1 && val <= 650 ? val : 0;
+            };
+
             const findGramNearLabel = (labelRegex) => {
               const lbl = normWords.find(w => labelRegex.test(w.clean));
               if (!lbl) return 0;
               const candidates = normWords
-                .filter(cand => {
-                  if (cand === lbl || cand.clean.includes('%')) return false;
-                  const m = cand.clean.match(/^(\d{1,3})g?$/i);
-                  if (!m) return false;
-                  const val = Number(m[1]);
-                  if (val < 1 || val > 650) return false;
+                .map(cand => ({ val: parseLeadingGrams(cand.clean), cand }))
+                .filter(({ val, cand }) => {
+                  if (!val || cand === lbl) return false;
                   const dx = Math.abs(cand.cx - lbl.cx);
-                  const dy = lbl.cy - cand.cy;
-                  return dy > 0 && dy < lbl.h * 6.5 && dx < 140;
+                  const dy = Math.abs(cand.cy - lbl.cy);
+                  return dy < lbl.h * 5.5 && dx < 160;
                 })
-                .map(cand => ({
-                  val: Number(cand.clean.match(/^(\d{1,3})g?$/i)[1]),
-                  cx: cand.cx,
-                  dy: lbl.cy - cand.cy,
-                  dx: Math.abs(cand.cx - lbl.cx)
+                .map(({ val, cand }) => ({
+                  val,
+                  score: Math.abs(cand.cy - lbl.cy) + Math.abs(cand.cx - lbl.cx) * 1.4
                 }))
-                .sort((a, b) => (a.dy + a.dx * 1.4) - (b.dy + b.dx * 1.4));
+                .sort((a, b) => a.score - b.score);
 
               return candidates.length ? candidates[0].val : 0;
             };
@@ -3075,28 +3307,18 @@
             if (calWord) {
               let bestDist = Infinity;
               for (const cand of normWords) {
-                if (cand === calWord || cand.clean.includes('%') || cand.clean.endsWith('g')) continue;
+                if (cand === calWord || cand.clean.includes('%') || cand.clean.includes('g')) continue;
                 const m = cand.clean.match(/^(\d{3,4})$/);
                 if (!m) continue;
                 const val = Number(m[1]);
                 if (val < 300 || val > 8000) continue;
                 const dist = Math.hypot(cand.cx - calWord.cx, cand.cy - calWord.cy);
-                if (dist < 220 && dist < bestDist) {
+                if (dist < 240 && dist < bestDist) {
                   bestDist = dist;
                   kcal = val;
                 }
               }
             }
-
-            const gramTokens = normWords
-              .filter(w => !w.clean.includes('%') && /^(\d{1,3})g?$/i.test(w.clean))
-              .map(w => ({
-                val: Number(w.clean.match(/^(\d{1,3})g?$/i)[1]),
-                cx: w.cx,
-                cy: w.cy,
-                h: w.h
-              }))
-              .filter(t => t.val >= 1 && t.val <= 650);
 
             const carbLbl = normWords.find(w => /^(carbs?|carbohydrates?)$/.test(w.clean));
             const fatLbl = normWords.find(w => /^fat$/.test(w.clean));
@@ -3106,35 +3328,27 @@
             if (carbLbl && fatLbl && protLbl && carbLbl.cx < fatLbl.cx && fatLbl.cx < protLbl.cx) {
               const rowY = (carbLbl.cy + fatLbl.cy + protLbl.cy) / 3;
               const rowH = Math.max(carbLbl.h, fatLbl.h, protLbl.h);
-              const rowTokens = gramTokens
-                .filter(t => {
-                  const dyAbove = rowY - t.cy;
-                  const dyBelow = t.cy - rowY;
-                  const inAboveBand = dyAbove > rowH * 0.6 && dyAbove < rowH * 6.5;
-                  const inBelowBand = dyBelow > rowH * 0.6 && dyBelow < rowH * 3.2;
-                  return inAboveBand || inBelowBand;
-                })
+              const rowTokens = normWords
+                .map(w => ({ val: parseLeadingGrams(w.clean), cx: w.cx, cy: w.cy }))
+                .filter(t => t.val > 0 && Math.abs(t.cy - rowY) < rowH * 5.0)
                 .sort((a, b) => a.cx - b.cx);
 
               if (rowTokens.length >= 3) {
-                const pickClosestToX = (targetX, usedSet) => {
+                const used = new Set();
+                const pickClosest = (targetX) => {
                   let best = null;
                   let bestDist = Infinity;
                   for (const tok of rowTokens) {
-                    if (usedSet.has(tok)) continue;
-                    const dist = Math.abs(tok.cx - targetX);
-                    if (dist < bestDist) {
-                      bestDist = dist;
-                      best = tok;
-                    }
+                    if (used.has(tok)) continue;
+                    const d = Math.abs(tok.cx - targetX);
+                    if (d < bestDist) { bestDist = d; best = tok; }
                   }
-                  if (best) usedSet.add(best);
+                  if (best) used.add(best);
                   return best ? best.val : 0;
                 };
-                const used = new Set();
-                rowMacros.carbs = pickClosestToX(carbLbl.cx, used);
-                rowMacros.fat = pickClosestToX(fatLbl.cx, used);
-                rowMacros.protein = pickClosestToX(protLbl.cx, used);
+                rowMacros.carbs = pickClosest(carbLbl.cx);
+                rowMacros.fat = pickClosest(fatLbl.cx);
+                rowMacros.protein = pickClosest(protLbl.cx);
               }
             }
 
@@ -3163,52 +3377,24 @@
               if (calMatch) kcal = Number(calMatch[1]);
             }
 
-            if (!carbs && !fat && !protein) {
-              const pctAndGrams = normalized.match(/(?:\d{1,3}%\s+){0,3}(\d{1,3})\s*g\s+(\d{1,3})\s*g\s+(\d{1,3})\s*g/i);
-              if (pctAndGrams) {
-                carbs = Number(pctAndGrams[1]);
-                fat = Number(pctAndGrams[2]);
-                protein = Number(pctAndGrams[3]);
-              }
-            }
-
             const extractGrams = (text) => {
               if (!text || /%/.test(text)) return 0;
-              const gram = text.match(/\b(\d{1,3})\s*g\b/i);
+              const gram = text.match(/\b(\d{1,3})\s*g(?:\s*\/\s*\d+)?\b/i);
               return gram ? Number(gram[1]) : 0;
             };
 
-            const usedGramValues = new Set([carbs, fat, protein].filter(Boolean));
-            const pickLineGrams = (text) => {
-              const val = extractGrams(text);
-              if (!val) return 0;
-              if (usedGramValues.has(val) && (carbs === fat || fat === protein || carbs === protein)) {
-                return 0;
-              }
-              return val;
-            };
-
             for (let i = 0; i < lines.length; i++) {
-              const line = lines[i];
-              const lower = line.toLowerCase();
-              const prev = lines[i - 1] || '';
-              const prev2 = lines[i - 2] || '';
+              const lower = lines[i].toLowerCase();
               const next = lines[i + 1] || '';
+              const prev = lines[i - 1] || '';
               if (!carbs && /\b(carbs?|carbohydrates?)\b/.test(lower)) {
-                carbs = extractGrams(prev) || extractGrams(prev2) || extractGrams(line) || extractGrams(next);
-                if (carbs) usedGramValues.add(carbs);
+                carbs = extractGrams(lines[i]) || extractGrams(next) || extractGrams(prev);
               }
               if (!fat && /\b(total\s+)?fat\b/.test(lower) && !/\b(saturated|trans|poly|mono)\b/.test(lower)) {
-                fat = pickLineGrams(prev) || pickLineGrams(prev2) || pickLineGrams(line) || pickLineGrams(next);
-                if (fat) usedGramValues.add(fat);
+                fat = extractGrams(lines[i]) || extractGrams(next) || extractGrams(prev);
               }
               if (!protein && /\bprotein\b/.test(lower)) {
-                protein = pickLineGrams(prev) || pickLineGrams(prev2) || pickLineGrams(line) || pickLineGrams(next);
-                if (protein) usedGramValues.add(protein);
-              }
-              if (!kcal && /\b(calories|total calories|net calories|k?cal)\b/.test(lower)) {
-                const m = prev.match(/\b(\d{3,4})\b/) || line.match(/\b(\d{3,4})\b/) || next.match(/\b(\d{3,4})\b/);
-                if (m) kcal = Number(m[1]);
+                protein = extractGrams(lines[i]) || extractGrams(next) || extractGrams(prev);
               }
             }
 
@@ -3301,7 +3487,7 @@
               }
 
               if (!parsed.kcal || !parsed.protein || !parsed.carbs || !parsed.fat) {
-                const macroCardImg = await preprocessForOcr(dataUrl, { x: 0.02, y: 0.25, w: 0.96, h: 0.14 }, 2.1);
+                const macroCardImg = await preprocessForOcr(dataUrl, { x: 0.02, y: 0.30, w: 0.96, h: 0.18 }, 2.1);
                 const macroRes = await window.Tesseract.recognize(macroCardImg, 'eng');
                 const macroText = macroRes?.data?.text || '';
                 logs.push(`[Macro Card]\n${macroText.trim()}`);
@@ -3849,6 +4035,7 @@
       function finishLocalMemberLogin(email, isAccount = false) {
         const cleanEmail = String(email || '').trim().toLowerCase();
         if (!cleanEmail) return;
+        isPreviewDemoActive = false;
         let accounts = {};
         try {
           accounts = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}');
@@ -4030,7 +4217,7 @@
           fri: [
             { name: hasEquip(['barbell', 'squatRack']) ? 'Barbell Back Squat' : 'Dumbbell Goblet Squat', sets: 3, reps: '6–8', defaultWeight: hasEquip(['barbell', 'squatRack']) ? estLoad(0.75) : estLoad(0.26, 'Dumbbell Goblet Squat') },
             { name: 'Romanian Deadlift (RDL)', sets: 3, reps: '8–10', defaultWeight: estLoad(0.6) },
-            { name: hasEquip(['legPress']) ? 'Leg Press' : 'Standing / Seated Calf Raises', sets: 3, reps: '10–12', defaultWeight: estLoad(0.85) },
+            { name: hasEquip(['legPress']) ? 'Leg Press' : 'Leg Extensions & Calf Raises', sets: 3, reps: '10–12', defaultWeight: estLoad(0.85) },
             { name: 'Weighted Plank (Seconds)', sets: 3, reps: '45s', defaultWeight: 'BW' }
           ]
         };
@@ -4176,6 +4363,8 @@
             }
             localStorage.removeItem(LOCAL_STORAGE_KEY);
             isSignedIn = false;
+            isPreviewDemoActive = false;
+            cloudIncomingRequests = [];
             state = JSON.parse(JSON.stringify(EMPTY_STATE));
             renderAll();
             showToast('Signed out.');
@@ -4184,6 +4373,9 @@
           }
         };
 
+        document.getElementById('headerPreviewDemoBtn')?.addEventListener('click', activatePreviewDemo);
+        document.getElementById('mobileHeaderDemoBtn')?.addEventListener('click', activatePreviewDemo);
+        document.getElementById('modalQuickDemoBtn')?.addEventListener('click', activatePreviewDemo);
         document.getElementById('headerAuthBtn')?.addEventListener('click', handleAuthButtonClick);
         document.getElementById('mobileHeaderAuthBtn')?.addEventListener('click', handleAuthButtonClick);
         document.getElementById('headerSignUpBtn')?.addEventListener('click', () => openAuthModal('signup'));
@@ -4315,7 +4507,7 @@
             return;
           }
           const pubMatch = publicDirectoryMap[clean];
-          if (!pubMatch) {
+          if (!pubMatch && !isPreviewDemoActive) {
             if (feedback) feedback.textContent = `No registered member found with @${clean}.`;
             return;
           }
@@ -4323,7 +4515,7 @@
             if (feedback) feedback.textContent = `@${clean} is already in your friends list.`;
             return;
           }
-          if (cloudDb && cloudUser && fb) {
+          if (cloudDb && cloudUser && fb && !isPreviewDemoActive) {
             const reqId = `${myHandle}__to__${clean}`;
             await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
               fromHandle: myHandle,
@@ -4341,10 +4533,11 @@
             showToast(`Sent friend request to @${clean}!`);
           } else {
             state.friends = state.friends || [];
-            state.friends.unshift({ handle: clean, name: pubMatch.name || clean, splitName: pubMatch.splitName || 'Club Member', status: 'online' });
+            state.friends.unshift({ handle: clean, name: pubMatch?.name || clean, splitName: pubMatch?.splitName || 'Club Member', status: 'online' });
+            document.getElementById('friendHandleSearchInput').value = '@';
             saveLocalStateBackup();
             renderFriendsDock();
-            showToast(`Added @${clean} locally!`);
+            showToast(`Added @${clean} in preview!`);
           }
         });
         document.getElementById('friendChatForm')?.addEventListener('submit', async (e) => {
@@ -4362,7 +4555,7 @@
           inp.value = '';
           refreshOpenChatUi(cleanChat);
           const pairId = getChatPairId(myHandle, cleanChat);
-          if (cloudDb && cloudUser && pairId && fb) {
+          if (cloudDb && cloudUser && pairId && fb && !isPreviewDemoActive) {
             try {
               await fb.addDoc(fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages'), {
                 fromHandle: myHandle,
