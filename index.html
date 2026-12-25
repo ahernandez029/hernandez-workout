@@ -2466,11 +2466,11 @@
       function isNutritionDayCompleted(dayKey = selectedNutritionDay) {
         const log = state.nutrition?.dailyLogs?.[dayKey];
         if (!log) return false;
-        const targetKcal = Math.max(1000, Number(state.nutrition?.calories || 2299));
-        const targetProtein = Math.max(40, Number(state.nutrition?.proteinGrams || 195));
         const loggedKcal = Number(log.kcal || 0);
         const loggedProtein = Number(log.protein || 0);
-        return loggedKcal > 0 && (loggedKcal >= targetKcal * 0.85 || loggedProtein >= targetProtein * 0.85);
+        const loggedCarbs = Number(log.carbs || 0);
+        const loggedFat = Number(log.fat || 0);
+        return (loggedKcal + loggedProtein + loggedCarbs + loggedFat) > 0;
       }
 
       function renderHeaderAndOverview() {
