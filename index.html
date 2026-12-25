@@ -1481,33 +1481,69 @@
       const WORKOUT_DAY_FOCUS_PRESETS = [
         {
           id: 'chest_triceps',
-          label: 'Chest / Triceps',
+          label: 'Chest & Triceps',
           catalogGroups: ['Chest', 'Triceps'],
           photo: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=1400&q=80'
         },
         {
           id: 'back_biceps',
-          label: 'Back / Biceps',
+          label: 'Back & Biceps',
           catalogGroups: ['Back', 'Biceps'],
           photo: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1400&q=80'
         },
         {
           id: 'shoulders',
-          label: 'Shoulders',
+          label: 'Shoulders & Core',
           catalogGroups: ['Shoulders', 'Core'],
           photo: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=80'
-        },
-        {
-          id: 'legs_cardio',
-          label: 'Legs / Cardio',
-          catalogGroups: ['Legs', 'Cardio & Conditioning', 'Core', 'Sports & Athletic'],
-          photo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80'
         },
         {
           id: 'upper_strength',
           label: 'Upper Strength',
           catalogGroups: ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps'],
           photo: 'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'legs_cardio',
+          label: 'Legs & Conditioning',
+          catalogGroups: ['Legs', 'Cardio & Conditioning', 'Core', 'Sports & Athletic'],
+          photo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'full_body',
+          label: 'Full Body',
+          catalogGroups: ['Chest', 'Back', 'Shoulders', 'Legs', 'Core'],
+          photo: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'upper_athletic',
+          label: 'Upper Body Athletic',
+          catalogGroups: ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Core'],
+          photo: 'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'lower_athletic',
+          label: 'Lower Body Athletic',
+          catalogGroups: ['Legs', 'Core', 'Sports & Athletic'],
+          photo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'cardio_conditioning',
+          label: 'Cardio & Conditioning',
+          catalogGroups: ['Cardio & Conditioning', 'Core', 'Sports & Athletic'],
+          photo: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'sports_athletic',
+          label: 'Sports & Athletic Performance',
+          catalogGroups: ['Sports & Athletic', 'Legs', 'Core', 'Cardio & Conditioning'],
+          photo: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'arms_core',
+          label: 'Arms & Core',
+          catalogGroups: ['Biceps', 'Triceps', 'Core'],
+          photo: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1400&q=80'
         }
       ];
 
@@ -1544,9 +1580,6 @@
         if (!priorKey) return null;
         const priorMeta = DAYS.find(d => d.key === priorKey);
         const priorFocus = getEffectiveDayFocus(priorKey);
-        // Only restrict the 4 primary selectable workout types (or if prior day is one of them)
-        const fourCoreIds = ['chest_triceps', 'back_biceps', 'shoulders', 'legs_cardio'];
-        if (!fourCoreIds.includes(priorFocus.presetId)) return null;
         return {
           priorDayKey: priorKey,
           priorDayLabel: priorMeta ? priorMeta.label : priorKey.toUpperCase(),
@@ -1585,7 +1618,14 @@
             { name: 'Face Pulls (Rope)', sets: 3, reps: '12–15', defaultWeight: estLoad(0.18) },
             { name: 'Upright Rows (Barbell / Dumbbell / Cable)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.22) },
             { name: 'Rear Delt Cable / Machine Flyes', sets: 3, reps: '12–15', defaultWeight: estLoad(0.14) },
-            { name: 'Arnold Press (Dumbbell)', sets: 3, reps: '8–10', defaultWeight: estLoad(0.18, 'Arnold Press (Dumbbell)') }
+            { name: 'Hanging Knee / Leg Raises', sets: 3, reps: '12–15', defaultWeight: 'BW' }
+          ],
+          upper_strength: [
+            { name: 'Incline Barbell Press', sets: 3, reps: '6–8', defaultWeight: estLoad(0.55) },
+            { name: 'Lat Pulldown (Rope)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.4) },
+            { name: 'Single-Arm Cable Pull', sets: 3, reps: '10–12', defaultWeight: estLoad(0.2) },
+            { name: 'EZ-Bar Bicep Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.25) },
+            { name: 'Cable Lateral Raises', sets: 3, reps: '12–15', defaultWeight: estLoad(0.08) }
           ],
           legs_cardio: [
             { name: hasEquip(['barbell', 'squatRack']) ? 'Barbell Back Squat' : 'Dumbbell Goblet Squat', sets: 3, reps: '6–8', defaultWeight: hasEquip(['barbell', 'squatRack']) ? estLoad(0.75) : estLoad(0.26, 'Dumbbell Goblet Squat') },
@@ -1595,12 +1635,47 @@
             { name: 'Seated / Lying Leg Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.32) },
             { name: 'StairMaster Climb (Steady / Tempo)', sets: 1, reps: '12–15 min', defaultWeight: 'BW' }
           ],
-          upper_strength: [
-            { name: 'Incline Barbell Press', sets: 3, reps: '6–8', defaultWeight: estLoad(0.55) },
-            { name: 'Lat Pulldown (Rope)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.4) },
-            { name: 'Single-Arm Cable Pull', sets: 3, reps: '10–12', defaultWeight: estLoad(0.2) },
+          full_body: [
+            { name: hasEquip(['barbell', 'squatRack']) ? 'Barbell Back Squat' : 'Dumbbell Goblet Squat', sets: 3, reps: '8–10', defaultWeight: hasEquip(['barbell', 'squatRack']) ? estLoad(0.7) : estLoad(0.25, 'Dumbbell Goblet Squat') },
+            { name: hasEquip(['barbell', 'bench']) ? 'Flat Barbell Bench Press' : 'Incline Dumbbell Press', sets: 3, reps: '8–10', defaultWeight: hasEquip(['barbell', 'bench']) ? estLoad(0.6) : estLoad(0.22, 'Incline Dumbbell Press') },
+            { name: hasEquip(['latPulldown', 'cable']) ? 'Lat Pulldown (Wide Overhand)' : 'Single-Arm Dumbbell Row', sets: 3, reps: '10–12', defaultWeight: estLoad(0.45) },
+            { name: 'Seated Dumbbell Shoulder Press', sets: 3, reps: '10–12', defaultWeight: estLoad(0.18, 'Seated Dumbbell Shoulder Press') },
+            { name: 'Romanian Deadlift (RDL)', sets: 3, reps: '8–10', defaultWeight: estLoad(0.55) }
+          ],
+          upper_athletic: [
+            { name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', defaultWeight: estLoad(0.22, 'Incline Dumbbell Press') },
+            { name: 'Chest-Supported T-Bar / Dumbbell Row', sets: 3, reps: '10–12', defaultWeight: estLoad(0.22, 'Chest-Supported T-Bar / Dumbbell Row') },
+            { name: 'Arnold Press (Dumbbell)', sets: 3, reps: '8–10', defaultWeight: estLoad(0.18, 'Arnold Press (Dumbbell)') },
+            { name: 'Pull-Ups / Chin-Ups (Assisted or Weighted)', sets: 3, reps: '8–10', defaultWeight: 'BW' },
+            { name: 'Pallof Press (Anti-Rotation Cable)', sets: 3, reps: '12–15', defaultWeight: estLoad(0.14) }
+          ],
+          lower_athletic: [
+            { name: 'Trap-Bar Deadlift', sets: 3, reps: '6–8', defaultWeight: estLoad(0.75) },
+            { name: 'Bulgarian Split Squats', sets: 3, reps: '8–10', defaultWeight: estLoad(0.16, 'Bulgarian Split Squats') },
+            { name: 'Box Jumps (Explosive Vertical)', sets: 3, reps: '6–8', defaultWeight: 'BW' },
+            { name: 'Seated / Lying Leg Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.32) },
+            { name: 'Weighted Plank (Seconds)', sets: 3, reps: '45s', defaultWeight: 'BW' }
+          ],
+          cardio_conditioning: [
+            { name: 'Incline Treadmill Walk (12-3-30)', sets: 1, reps: '20–30 min', defaultWeight: 'BW' },
+            { name: 'Rowing Machine (500m / 2000m Intervals)', sets: 4, reps: '500m', defaultWeight: 'BW' },
+            { name: 'Assault / Air Bike Sprints', sets: 6, reps: '30s', defaultWeight: 'BW' },
+            { name: 'Kettlebell Swings (Russian / American)', sets: 3, reps: '15–20', defaultWeight: estLoad(0.22) },
+            { name: 'Battle Rope Alternating Waves', sets: 4, reps: '30s', defaultWeight: 'BW' }
+          ],
+          sports_athletic: [
+            { name: 'Box Jumps (Explosive Vertical)', sets: 3, reps: '6–8', defaultWeight: 'BW' },
+            { name: 'Lateral Skater Bounds', sets: 3, reps: '10–12', defaultWeight: 'BW' },
+            { name: 'Pro Agility 5-10-5 Shuttle Sprints', sets: 4, reps: '30s', defaultWeight: 'BW' },
+            { name: 'Rotational Medicine Ball Slams / Throws', sets: 3, reps: '10–12', defaultWeight: '20' },
+            { name: 'Farmer Carries (Heavy Grip & Core)', sets: 3, reps: '40s', defaultWeight: estLoad(0.25) }
+          ],
+          arms_core: [
             { name: 'EZ-Bar Bicep Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.25) },
-            { name: 'Cable Lateral Raises', sets: 3, reps: '12–15', defaultWeight: estLoad(0.08) }
+            { name: 'Cable Tricep Pushdowns (Rope)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.18) },
+            { name: 'Hammer Curls (Dumbbell / Rope)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.14, 'Hammer Curls (Dumbbell / Rope)') },
+            { name: 'Leaning Overhead Cable Tricep Extension', sets: 3, reps: '10–12', defaultWeight: estLoad(0.14) },
+            { name: 'Cable Rope Crunch', sets: 3, reps: '12–15', defaultWeight: estLoad(0.25) }
           ]
         };
 
@@ -2857,9 +2932,7 @@
           const dayMeta = DAYS.find(d => d.key === selectedTrainDay) || DAYS[0];
           const activeDayFocus = getEffectiveDayFocus(selectedTrainDay);
           const restrictedPrior = getPriorDayRestrictedPreset(selectedTrainDay);
-          const selectableDayTypes = WORKOUT_DAY_FOCUS_PRESETS.filter(p =>
-            ['chest_triceps', 'back_biceps', 'shoulders', 'legs_cardio'].includes(p.id) || p.id === activeDayFocus.presetId
-          );
+          const selectableDayTypes = WORKOUT_DAY_FOCUS_PRESETS;
           const lifts = state.days?.[selectedTrainDay]?.prescribed || [];
           const completedCount = lifts.filter(l => l.done).length;
 
@@ -4104,7 +4177,7 @@
                       <text x="${c.x}" y="${svgH - 6}" text-anchor="middle" fill="#64748b" font-size="10">${escapeHtml(String(c.date).slice(5) || c.date)}</text>
                     `).join('')}
                   </svg>
-                </div>
+                  </div>
 
                 <div class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1">
                   ${indexedWeightHist.length ? [...indexedWeightHist].reverse().map(entry => {
