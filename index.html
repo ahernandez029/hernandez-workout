@@ -97,6 +97,24 @@
     .workout-drop-target-below {
       border-bottom: 3px solid #dc2626 !important;
     }
+    .exercise-thumb-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .exercise-thumb-btn:hover {
+      transform: scale(1.04);
+      border-color: #dc2626;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
@@ -707,6 +725,27 @@
         <button type="button" data-action="submit-profile" class="btn-primary-neon px-4 py-2 rounded-xl text-xs cursor-pointer">
           Submit
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercise Thumbnail Enlarge Modal -->
+  <div id="exercisePreviewModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="shrink-0 px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-red-400">Exercise Preview</div>
+          <h3 id="exercisePreviewTitle" class="text-base sm:text-lg font-extrabold truncate">Exercise</h3>
+          <p id="exercisePreviewMeta" class="text-xs text-slate-300 truncate">Strength | Equipment</p>
+        </div>
+        <button id="closeExercisePreviewBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer shrink-0">
+          Close
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto custom-scroll flex-1 min-h-0">
+        <div id="exercisePreviewMediaWrap" class="w-full rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center p-2"></div>
+        <div id="exercisePreviewFilename" class="text-[11px] font-mono text-slate-500 text-center"></div>
+        <div id="exercisePreviewInstructions" class="space-y-2 text-xs sm:text-sm text-slate-700"></div>
       </div>
     </div>
   </div>
@@ -1796,6 +1835,256 @@
           'Farmer Carries (Heavy Grip & Core)'
         ]
       };
+
+      const EXERCISE_GALLERY_BASE = './assets/exercises';
+
+      // Exact slug mapping matching HernandezFit Workout Gallery Checklist (<slug>.webp)
+      const EXERCISE_GALLERY_SLUGS = {
+        // 1. Chest
+        'Flat Barbell Bench Press': 'flat-barbell-bench-press',
+        'Incline Dumbbell Press': 'incline-dumbbell-press',
+        'Incline Barbell Press': 'incline-barbell-press',
+        'Decline Barbell Bench Press': 'decline-barbell-bench-press',
+        'Flat Dumbbell Bench Press': 'flat-dumbbell-bench-press',
+        'Dumbbell Chest Flyes': 'dumbbell-chest-flyes',
+        'Cable Chest Flyes (Mid)': 'cable-chest-flyes-mid',
+        'Low-to-High Cable Flyes': 'low-to-high-cable-flyes',
+        'Pec Deck / Machine Chest Fly': 'pec-deck-machine-chest-fly',
+        'Chest Dips (Weighted / Bodyweight)': 'chest-dips-weighted-bodyweight',
+        'Push-Ups (Weighted / Tempo)': 'push-ups-weighted-tempo',
+        // 2. Triceps
+        'Cable Tricep Pushdowns (Rope)': 'cable-tricep-pushdowns-rope',
+        'Straight-Bar Cable Tricep Pushdowns': 'straight-bar-cable-tricep-pushdowns',
+        'Leaning Overhead Cable Tricep Extension': 'leaning-overhead-cable-tricep-extension',
+        'Close-Grip Barbell Bench Press': 'close-grip-barbell-bench-press',
+        'EZ-Bar Skullcrushers': 'ez-bar-skullcrushers',
+        'Dumbbell Overhead Tricep Extension': 'dumbbell-overhead-tricep-extension',
+        'Single-Arm Cable Tricep Kickback': 'single-arm-cable-tricep-kickback',
+        'Bench Dips (Weighted)': 'bench-dips-weighted',
+        'Diamond Push-Ups': 'diamond-push-ups',
+        // 3. Back
+        'Lat Pulldown (Wide Overhand)': 'lat-pulldown-wide-overhand',
+        'Close-Grip Lat Pulldown': 'close-grip-lat-pulldown',
+        'Lat Pulldown (Underhand / Supinated)': 'lat-pulldown-underhand-supinated',
+        'Lat Pulldown (Rope)': 'lat-pulldown-rope',
+        'Single-Arm Cable Pull': 'single-arm-cable-pull',
+        'Seated Cable Row (V-Bar)': 'seated-cable-row-v-bar',
+        'Single-Arm Dumbbell Row': 'single-arm-dumbbell-row',
+        'Barbell Bent-Over Row': 'barbell-bent-over-row',
+        'Chest-Supported T-Bar / Dumbbell Row': 'chest-supported-t-bar-dumbbell-row',
+        'Straight-Arm Cable Pulldown': 'straight-arm-cable-pulldown',
+        'Pull-Ups / Chin-Ups (Assisted or Weighted)': 'pull-ups-chin-ups-assisted-or-weighted',
+        'Back Hyperextensions': 'back-hyperextensions',
+        // 4. Biceps
+        'EZ-Bar Bicep Curls': 'ez-bar-bicep-curls',
+        'Standing Barbell Curls': 'standing-barbell-curls',
+        'Incline Dumbbell Curls': 'incline-dumbbell-curls',
+        'Hammer Curls (Dumbbell / Rope)': 'hammer-curls-dumbbell-rope',
+        'Preacher Curls (EZ-Bar / Machine)': 'preacher-curls-ez-bar-machine',
+        'Cable Bicep Curls (Straight Bar)': 'cable-bicep-curls-straight-bar',
+        'Concentration Curls': 'concentration-curls',
+        'Reverse-Grip EZ-Bar Curls': 'reverse-grip-ez-bar-curls',
+        // 5. Shoulders
+        'Seated Dumbbell Shoulder Press': 'seated-dumbbell-shoulder-press',
+        'Standing Barbell Overhead Press': 'standing-barbell-overhead-press',
+        'Arnold Press (Dumbbell)': 'arnold-press-dumbbell',
+        'Machine Shoulder Press': 'machine-shoulder-press',
+        'Upright Rows (Barbell / Dumbbell / Cable)': 'upright-rows-barbell-dumbbell-cable',
+        'Dumbbell Lateral Raises': 'dumbbell-lateral-raises',
+        'Cable Lateral Raises': 'cable-lateral-raises',
+        'Face Pulls (Rope)': 'face-pulls-rope',
+        'Rear Delt Cable / Machine Flyes': 'rear-delt-cable-machine-flyes',
+        // 6. Legs
+        'Barbell Back Squat': 'barbell-back-squat',
+        'Barbell Front Squat': 'barbell-front-squat',
+        'Dumbbell Goblet Squat': 'dumbbell-goblet-squat',
+        'Hack Squat Machine': 'hack-squat-machine',
+        'Romanian Deadlift (RDL)': 'romanian-deadlift-rdl',
+        'Conventional Barbell Deadlift': 'conventional-barbell-deadlift',
+        'Trap-Bar Deadlift': 'trap-bar-deadlift',
+        'Leg Press': 'leg-press',
+        'Bulgarian Split Squats': 'bulgarian-split-squats',
+        'Walking Dumbbell Lunges': 'walking-dumbbell-lunges',
+        'Seated / Lying Leg Curls': 'seated-lying-leg-curls',
+        'Leg Extensions & Calf Raises': 'leg-extensions-calf-raises',
+        // 7. Core
+        'Cable Rope Crunch': 'cable-rope-crunch',
+        'Hanging Knee / Leg Raises': 'hanging-knee-leg-raises',
+        'Ab Wheel Rollouts': 'ab-wheel-rollouts',
+        'Decline Weighted Sit-Ups': 'decline-weighted-sit-ups',
+        'Russian Twists (Medicine Ball / Plate)': 'russian-twists-medicine-ball-plate',
+        'Pallof Press (Anti-Rotation Cable)': 'pallof-press-anti-rotation-cable',
+        'Dead Bug / Bird-Dog Core Hold': 'dead-bug-bird-dog-core-hold',
+        'Weighted Plank (Seconds)': 'weighted-plank-seconds',
+        // 8. Cardio & Conditioning
+        'Incline Treadmill Walk (12-3-30)': 'incline-treadmill-walk-12-3-30',
+        'Treadmill Sprint Intervals (HIIT)': 'treadmill-sprint-intervals-hiit',
+        'Assault / Air Bike Sprints': 'assault-air-bike-sprints',
+        'Rowing Machine (500m / 2000m Intervals)': 'rowing-machine-500m-2000m-intervals',
+        'StairMaster Climb (Steady / Tempo)': 'stairmaster-climb-steady-tempo',
+        'Jump Rope (Speed / Double-Unders)': 'jump-rope-speed-double-unders',
+        'Battle Rope Alternating Waves': 'battle-rope-alternating-waves',
+        'Prowler / Sled Push & Sprint': 'prowler-sled-push-sprint',
+        'Kettlebell Swings (Russian / American)': 'kettlebell-swings-russian-american',
+        'Burpees & Mountain Climbers': 'burpees-mountain-climbers',
+        // 9. Sports & Athletic
+        'Box Jumps (Explosive Vertical)': 'box-jumps-explosive-vertical',
+        'Depth Jumps & Broad Jumps': 'depth-jumps-broad-jumps',
+        'Lateral Skater Bounds': 'lateral-skater-bounds',
+        'Agility Ladder Quick-Feet Drills': 'agility-ladder-quick-feet-drills',
+        'Pro Agility 5-10-5 Shuttle Sprints': 'pro-agility-5-10-5-shuttle-sprints',
+        'Rotational Medicine Ball Slams / Throws': 'rotational-medicine-ball-slams-throws',
+        'Sled Lateral Shuffle & Sprint': 'sled-lateral-shuffle-sprint',
+        'Single-Leg Hop & Stick Balance': 'single-leg-hop-stick-balance',
+        'Farmer Carries (Heavy Grip & Core)': 'farmer-carries-heavy-grip-core'
+      };
+
+      const EXERCISE_SLUG_ALIASES = {
+        'close grip lat pull down': 'close-grip-lat-pulldown',
+        'lat pull down wide overhand': 'lat-pulldown-wide-overhand',
+        'lat pull down underhand supinated': 'lat-pulldown-underhand-supinated',
+        'lat pull down rope': 'lat-pulldown-rope',
+        'straight arm cable pull down': 'straight-arm-cable-pulldown',
+        'cable tricep push downs rope': 'cable-tricep-pushdowns-rope',
+        'straight bar cable tricep push downs': 'straight-bar-cable-tricep-pushdowns',
+        'incline bench press': 'incline-barbell-press',
+        'bench press': 'flat-barbell-bench-press',
+        'lateral raise': 'dumbbell-lateral-raises',
+        'treadmill incline walk': 'incline-treadmill-walk-12-3-30'
+      };
+
+      function getExerciseSlug(liftName) {
+        const raw = String(liftName || '').trim();
+        if (EXERCISE_GALLERY_SLUGS[raw]) return EXERCISE_GALLERY_SLUGS[raw];
+        const norm = raw
+          .toLowerCase()
+          .replace(/pull\s+down/g, 'pulldown')
+          .replace(/push\s+down/g, 'pushdown')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+        if (EXERCISE_SLUG_ALIASES[norm]) return EXERCISE_SLUG_ALIASES[norm];
+        return norm.replace(/\s+/g, '-') || 'custom-exercise';
+      }
+
+      function inferExerciseGroup(liftName) {
+        const raw = String(liftName || '').trim();
+        for (const [grp, items] of Object.entries(WORKOUT_CATALOG)) {
+          if (items.includes(raw)) return grp;
+        }
+        const n = raw.toLowerCase();
+        if (/bench|chest|flyes|push-up|dip/.test(n)) return 'Chest';
+        if (/pulldown|row|pull-up|chin-up|hyperextension/.test(n)) return 'Back';
+        if (/shoulder|lateral|arnold|face pull|upright|delt/.test(n)) return 'Shoulders';
+        if (/curl/.test(n)) return 'Biceps';
+        if (/pushdown|tricep|skullcrush/.test(n)) return 'Triceps';
+        if (/squat|deadlift|rdl|lunge|leg press|leg curl|calf/.test(n)) return 'Legs';
+        if (/crunch|plank|ab wheel|twist|dead bug|knee raise/.test(n)) return 'Core';
+        if (/treadmill|bike|rowing|stairmaster|sprint|rope|burpee|sled|kettlebell/.test(n)) return 'Cardio & Conditioning';
+        return 'Sports & Athletic';
+      }
+
+      function inferEquipmentLabel(liftName) {
+        const n = String(liftName || '').toLowerCase();
+        if (/dumbbell|db\b|arnold|hammer|concentration/.test(n)) return 'Dumbbell';
+        if (/barbell|bench|squat|deadlift|rdl|skullcrushers|ez-bar/.test(n)) return 'Barbell';
+        if (/cable|pulldown|pushdown|flyes|row|curl|pallof/.test(n)) return 'Cable';
+        if (/machine|leg press|hack squat|pec deck/.test(n)) return 'Machine';
+        if (/treadmill|bike|rowing|stairmaster|jump rope|battle rope|sled|kettlebell/.test(n)) return 'Conditioning';
+        return 'Bodyweight';
+      }
+
+      function getExerciseThumbnailMeta(liftName) {
+        const slug = getExerciseSlug(liftName);
+        const group = inferExerciseGroup(liftName);
+        const equipment = inferEquipmentLabel(liftName);
+        const primaryUrl = `${EXERCISE_GALLERY_BASE}/${slug}.webp`;
+        const fallbackUrl = `https://placehold.co/160x160/f8fafc/0f172a?text=${encodeURIComponent(group.toUpperCase())}`;
+        return {
+          slug,
+          filename: `${slug}.webp`,
+          primaryUrl,
+          fallbackUrl,
+          category: group === 'Cardio & Conditioning' ? 'Cardio: Conditioning' : `Strength: ${group}`,
+          equipment,
+          cues: [
+            'Set your posture with a braced core and neutral spine.',
+            'Control both the lifting and lowering phases through full range.',
+            'Log completed sets and rest timer right after each set.'
+          ]
+        };
+      }
+
+      function handleExerciseThumbError(imgEl) {
+        if (!imgEl) return;
+        const step = Number(imgEl.dataset.errStep || '0');
+        const slug = imgEl.dataset.slug || '';
+        if (step === 0 && slug) {
+          imgEl.dataset.errStep = '1';
+          imgEl.src = `${EXERCISE_GALLERY_BASE}/${slug}.png`;
+          return;
+        }
+        if (step === 1 && slug) {
+          imgEl.dataset.errStep = '2';
+          imgEl.src = `${EXERCISE_GALLERY_BASE}/${slug}.jpg`;
+          return;
+        }
+        imgEl.onerror = null;
+        imgEl.src = imgEl.dataset.fallback || 'https://placehold.co/160x160/f8fafc/0f172a?text=LIFT';
+      }
+
+      function openExercisePreviewModal(lift) {
+        const modal = document.getElementById('exercisePreviewModal');
+        const titleEl = document.getElementById('exercisePreviewTitle');
+        const metaEl = document.getElementById('exercisePreviewMeta');
+        const mediaWrap = document.getElementById('exercisePreviewMediaWrap');
+        const fileEl = document.getElementById('exercisePreviewFilename');
+        const instEl = document.getElementById('exercisePreviewInstructions');
+        if (!modal || !lift) return;
+
+        const meta = getExerciseThumbnailMeta(lift.name);
+        if (titleEl) titleEl.textContent = lift.name || 'Exercise';
+        if (metaEl) metaEl.textContent = `${meta.category} | ${meta.equipment}`;
+        if (fileEl) fileEl.textContent = `Gallery file: assets/exercises/${meta.filename}`;
+
+        if (mediaWrap) {
+          mediaWrap.innerHTML = `
+            <img
+              id="exercisePreviewModalImg"
+              src="${escapeHtml(meta.primaryUrl)}"
+              data-slug="${escapeHtml(meta.slug)}"
+              data-fallback="${escapeHtml(meta.fallbackUrl)}"
+              alt="${escapeHtml(lift.name)}"
+              class="w-full max-h-[65vh] object-contain"
+            />
+          `;
+          const modalImg = document.getElementById('exercisePreviewModalImg');
+          if (modalImg) {
+            modalImg.addEventListener('error', () => handleExerciseThumbError(modalImg));
+          }
+        }
+
+        if (instEl) {
+          instEl.innerHTML = `
+            <div class="text-xs font-extrabold uppercase tracking-wider text-red-600">Form Cues</div>
+            <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+              ${meta.cues.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
+            </ol>
+          `;
+        }
+        modal.classList.remove('hidden');
+        focusFirstInModal(modal);
+      }
+
+      function closeExercisePreviewModal() {
+        const modal = document.getElementById('exercisePreviewModal');
+        const mediaWrap = document.getElementById('exercisePreviewMediaWrap');
+        if (mediaWrap) mediaWrap.innerHTML = '';
+        modal?.classList.add('hidden');
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+          lastFocusedBeforeModal.focus();
+          lastFocusedBeforeModal = null;
+        }
+      }
 
       const EQUIPMENT_ITEMS = [
         { key: 'barbell', label: 'Barbell & Rack', category: 'Benches & Racks' },
@@ -3015,25 +3304,46 @@
                     ? 'BW'
                     : `${escapeHtml(suggestedW)} lbs${isDbLift ? ' / hand' : ''}`;
                   const restMeta = getLiftRestMeta(lift);
+                  const thumbMeta = getExerciseThumbnailMeta(lift.name);
 
                   return `
                     <article data-lift-index="${idx}" data-lift-id="${escapeHtml(lift.id)}" class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5 border ${lift.done ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'}">
-                      <div class="flex flex-wrap items-start justify-between gap-2">
-                        <div class="space-y-0.5 min-w-0">
-                          <div class="flex items-center gap-2">
-                            <select
-                              data-reorder-select="${idx}"
-                              aria-label="Change position for ${escapeHtml(lift.name)}"
-                              title="Tap to change workout position"
-                              class="w-9 h-7 rounded-lg bg-slate-900 hover:bg-red-600 text-white text-xs font-extrabold text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors"
-                            >
-                              ${lifts.map((_, posIdx) => `<option value="${posIdx}" ${posIdx === idx ? 'selected' : ''} class="bg-white text-slate-900 font-bold">${posIdx + 1}</option>`).join('')}
-                            </select>
-                            <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(lift.name)}</h4>
+                      <div class="flex flex-wrap items-start justify-between gap-2.5">
+                        <div class="flex items-start gap-3 min-w-0">
+                          <button
+                            type="button"
+                            data-preview-lift="${escapeHtml(lift.id)}"
+                            title="Tap to enlarge ${escapeHtml(lift.name)}"
+                            class="exercise-thumb-btn cursor-pointer"
+                          >
+                            <img
+                              src="${escapeHtml(thumbMeta.primaryUrl)}"
+                              data-slug="${escapeHtml(thumbMeta.slug)}"
+                              data-fallback="${escapeHtml(thumbMeta.fallbackUrl)}"
+                              data-exercise-thumb
+                              alt="${escapeHtml(lift.name)}"
+                              class="w-full h-full object-contain bg-white"
+                            />
+                          </button>
+                          <div class="space-y-0.5 min-w-0">
+                            <div class="flex items-center gap-2">
+                              <select
+                                data-reorder-select="${idx}"
+                                aria-label="Change position for ${escapeHtml(lift.name)}"
+                                title="Tap to change workout position"
+                                class="w-9 h-7 rounded-lg bg-slate-900 hover:bg-red-600 text-white text-xs font-extrabold text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors"
+                              >
+                                ${lifts.map((_, posIdx) => `<option value="${posIdx}" ${posIdx === idx ? 'selected' : ''} class="bg-white text-slate-900 font-bold">${posIdx + 1}</option>`).join('')}
+                              </select>
+                              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(lift.name)}</h4>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-600 pl-11">
+                              ${escapeHtml(thumbMeta.category)} | ${escapeHtml(thumbMeta.equipment)}
+                            </p>
+                            <p class="text-xs text-slate-500 pl-11">
+                              Target: <strong>${numSets} sets × ${escapeHtml(lift.reps || '8–12')}</strong> · Suggested Load: <strong>${loadLabelText}</strong>
+                            </p>
                           </div>
-                          <p class="text-xs text-slate-500 pl-8">
-                            Target: <strong>${numSets} sets × ${escapeHtml(lift.reps || '8–12')}</strong> · Suggested Load: <strong>${loadLabelText}</strong>
-                          </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                           <span
@@ -3449,6 +3759,15 @@
               handle.addEventListener('pointermove', onMove);
               handle.addEventListener('pointerup', onUp);
               handle.addEventListener('pointercancel', onCancel);
+            });
+          });
+          ws.querySelectorAll('[data-exercise-thumb]').forEach(imgEl => {
+            imgEl.addEventListener('error', () => handleExerciseThumbError(imgEl));
+          });
+          ws.querySelectorAll('[data-preview-lift]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const lift = lifts.find(x => x.id === btn.getAttribute('data-preview-lift'));
+              if (lift) openExercisePreviewModal(lift);
             });
           });
           ws.querySelectorAll('[data-remove-lift]').forEach(btn => {
@@ -4485,6 +4804,7 @@
 
       function getActiveOpenModal() {
         const candidates = [
+          document.getElementById('exercisePreviewModal'),
           document.getElementById('nutScreenshotLightbox'),
           document.getElementById('onboardingModal'),
           document.getElementById('cloudSyncModal')
@@ -4540,7 +4860,9 @@
 
         if (e.key === 'Escape') {
           e.preventDefault();
-          if (activeModal.id === 'nutScreenshotLightbox') {
+          if (activeModal.id === 'exercisePreviewModal') {
+            closeExercisePreviewModal();
+          } else if (activeModal.id === 'nutScreenshotLightbox') {
             activeModal.classList.add('hidden');
           } else if (activeModal.id === 'onboardingModal') {
             closeOnboardingModal();
@@ -4965,6 +5287,10 @@
         document.getElementById('mobileHeaderProfileBtn')?.addEventListener('click', openOnboardingModal);
         document.getElementById('mobileOverviewProfileBtn')?.addEventListener('click', openOnboardingModal);
 
+        document.getElementById('closeExercisePreviewBtn')?.addEventListener('click', closeExercisePreviewModal);
+        document.getElementById('exercisePreviewModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'exercisePreviewModal') closeExercisePreviewModal();
+        });
         document.getElementById('closeCloudModalBtn')?.addEventListener('click', closeAuthModal);
         document.getElementById('cloudSyncModal')?.addEventListener('click', (e) => {
           if (e.target.id === 'cloudSyncModal') closeAuthModal();
