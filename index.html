@@ -1839,7 +1839,7 @@
       const EXERCISE_GALLERY_BASE = './assets/exercises';
       const EXERCISE_GALLERY_SUFFIX = '-anatomy';
 
-      // Exact slug mapping matching HernandezFit Workout Gallery Checklist (<slug>-anatomy.webp)
+      // Exact slug mapping matching HernandezFit Workout Gallery Checklist (<slug>.webp)
       const EXERCISE_GALLERY_SLUGS = {
         // 1. Chest
         'Flat Barbell Bench Press': 'flat-barbell-bench-press',
@@ -1999,12 +1999,12 @@
         const anatomySlug = `${slug}${EXERCISE_GALLERY_SUFFIX}`;
         const group = inferExerciseGroup(liftName);
         const equipment = inferEquipmentLabel(liftName);
-        const primaryUrl = `${EXERCISE_GALLERY_BASE}/${anatomySlug}.webp`;
+        const primaryUrl = `${EXERCISE_GALLERY_BASE}/${slug}.webp`;
         const fallbackUrl = `https://placehold.co/160x160/f8fafc/0f172a?text=${encodeURIComponent(group.toUpperCase())}`;
         return {
           slug,
           anatomySlug,
-          filename: `${anatomySlug}.webp`,
+          filename: `${slug}.webp`,
           primaryUrl,
           fallbackUrl,
           category: group === 'Cardio & Conditioning' ? 'Cardio: Conditioning' : `Strength: ${group}`,
@@ -2021,46 +2021,10 @@
         if (!imgEl) return;
         const step = Number(imgEl.dataset.errStep || '0');
         const slug = imgEl.dataset.slug || '';
-        const liftName = imgEl.dataset.liftName || imgEl.alt || '';
-        const anatomySlug = slug ? `${slug}${EXERCISE_GALLERY_SUFFIX}` : '';
-        const encodedAnatomyJpeg = liftName
-          ? `${EXERCISE_GALLERY_BASE}/${encodeURIComponent(`${liftName} Anatomy.jpeg`)}`
-          : '';
-        const encodedAnatomyJpg = liftName
-          ? `${EXERCISE_GALLERY_BASE}/${encodeURIComponent(`${liftName} Anatomy.jpg`)}`
-          : '';
-        const encodedAnatomyPng = liftName
-          ? `${EXERCISE_GALLERY_BASE}/${encodeURIComponent(`${liftName} Anatomy.png`)}`
-          : '';
 
-        if (step === 0 && anatomySlug) {
+        if (step === 0 && slug) {
           imgEl.dataset.errStep = '1';
-          imgEl.src = `${EXERCISE_GALLERY_BASE}/${anatomySlug}.png`;
-          return;
-        }
-        if (step === 1 && anatomySlug) {
-          imgEl.dataset.errStep = '2';
-          imgEl.src = `${EXERCISE_GALLERY_BASE}/${anatomySlug}.jpg`;
-          return;
-        }
-        if (step === 2 && slug) {
-          imgEl.dataset.errStep = '3';
-          imgEl.src = `${EXERCISE_GALLERY_BASE}/${slug}.webp`;
-          return;
-        }
-        if (step === 3 && encodedAnatomyJpeg) {
-          imgEl.dataset.errStep = '4';
-          imgEl.src = encodedAnatomyJpeg;
-          return;
-        }
-        if (step === 4 && encodedAnatomyJpg) {
-          imgEl.dataset.errStep = '5';
-          imgEl.src = encodedAnatomyJpg;
-          return;
-        }
-        if (step === 5 && encodedAnatomyPng) {
-          imgEl.dataset.errStep = '6';
-          imgEl.src = encodedAnatomyPng;
+          imgEl.src = `${EXERCISE_GALLERY_BASE}/${slug}${EXERCISE_GALLERY_SUFFIX}.webp`;
           return;
         }
         imgEl.onerror = null;
