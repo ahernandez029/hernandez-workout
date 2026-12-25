@@ -1837,8 +1837,9 @@
       };
 
       const EXERCISE_GALLERY_BASE = './assets/exercises';
+      const EXERCISE_GALLERY_SUFFIX = '-anatomy';
 
-      // Exact slug mapping matching HernandezFit Workout Gallery Checklist (<slug>.webp)
+      // Exact slug mapping matching HernandezFit Workout Gallery Checklist (<slug>-anatomy.webp)
       const EXERCISE_GALLERY_SLUGS = {
         // 1. Chest
         'Flat Barbell Bench Press': 'flat-barbell-bench-press',
@@ -1995,13 +1996,15 @@
 
       function getExerciseThumbnailMeta(liftName) {
         const slug = getExerciseSlug(liftName);
+        const anatomySlug = `${slug}${EXERCISE_GALLERY_SUFFIX}`;
         const group = inferExerciseGroup(liftName);
         const equipment = inferEquipmentLabel(liftName);
-        const primaryUrl = `${EXERCISE_GALLERY_BASE}/${slug}.webp`;
+        const primaryUrl = `${EXERCISE_GALLERY_BASE}/${anatomySlug}.webp`;
         const fallbackUrl = `https://placehold.co/160x160/f8fafc/0f172a?text=${encodeURIComponent(group.toUpperCase())}`;
         return {
           slug,
-          filename: `${slug}.webp`,
+          anatomySlug,
+          filename: `${anatomySlug}.webp`,
           primaryUrl,
           fallbackUrl,
           category: group === 'Cardio & Conditioning' ? 'Cardio: Conditioning' : `Strength: ${group}`,
@@ -2018,14 +2021,20 @@
         if (!imgEl) return;
         const step = Number(imgEl.dataset.errStep || '0');
         const slug = imgEl.dataset.slug || '';
-        if (step === 0 && slug) {
+        const anatomySlug = slug ? `${slug}${EXERCISE_GALLERY_SUFFIX}` : '';
+        if (step === 0 && anatomySlug) {
           imgEl.dataset.errStep = '1';
-          imgEl.src = `${EXERCISE_GALLERY_BASE}/${slug}.png`;
+          imgEl.src = `${EXERCISE_GALLERY_BASE}/${anatomySlug}.png`;
           return;
         }
-        if (step === 1 && slug) {
+        if (step === 1 && anatomySlug) {
           imgEl.dataset.errStep = '2';
-          imgEl.src = `${EXERCISE_GALLERY_BASE}/${slug}.jpg`;
+          imgEl.src = `${EXERCISE_GALLERY_BASE}/${anatomySlug}.jpg`;
+          return;
+        }
+        if (step === 2 && slug) {
+          imgEl.dataset.errStep = '3';
+          imgEl.src = `${EXERCISE_GALLERY_BASE}/${slug}.webp`;
           return;
         }
         imgEl.onerror = null;
