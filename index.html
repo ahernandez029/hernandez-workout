@@ -1715,6 +1715,7 @@
         ],
         Back: [
           'Lat Pulldown (Wide Overhand)',
+          'Close-Grip Lat Pulldown',
           'Lat Pulldown (Underhand / Supinated)',
           'Lat Pulldown (Rope)',
           'Single-Arm Cable Pull',
@@ -3111,7 +3112,10 @@
                       ${Object.keys(WORKOUT_CATALOG).map(group => `<option value="${escapeHtml(group)}">${escapeHtml(group)}</option>`).join('')}
                     </select>
                     <select id="trainCatalogSelect" class="sm:col-span-4 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900"></select>
-                    <input id="trainCustomLiftInput" type="text" placeholder="Or custom lift / drill..." class="sm:col-span-3 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-900" />
+                    <div class="sm:col-span-3 relative">
+                      <input id="trainCustomLiftInput" type="text" autocomplete="off" placeholder="Search or custom lift..." class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-900" />
+                      <div id="trainWorkoutSearchSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 max-h-48 overflow-y-auto custom-scroll rounded-xl bg-white border border-slate-300 shadow-xl divide-y divide-slate-100"></div>
+                    </div>
                     <button id="addTrainWorkoutBtn" type="button" class="btn-primary-neon sm:col-span-2 px-3.5 py-2 rounded-xl text-xs cursor-pointer">
                       + Add
                     </button>
@@ -3168,7 +3172,46 @@
             renderWorkspace();
             showToast(`Switched ${dayMeta.label} to ${nextPreset.label}!`);
           });
-          const populateTrainCatalogDropdown = (filterMode = 'day') => {
+          const ALL_CATALOG_EXERCISES = Object.entries(WORKOUT_CATALOG).flatMap(([group, items]) =>
+            items.map(name => ({ name, group }))
+          );
+
+          const normalizeExerciseSearchKey = (str) => String(str || '')
+            .toLowerCase()
+            .replace(/pull\s+down/g, 'pulldown')
+            .replace(/push\s+down/g, 'pushdown')
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+
+          const findMatchingCatalogExercises = (query) => {
+            const normQ = normalizeExerciseSearchKey(query);
+            if (!normQ) return [];
+            const tokens = normQ.split(/\s+/).filter(Boolean);
+            return ALL_CATALOG_EXERCISES
+              .map(item => {
+                const normName = normalizeExerciseSearchKey(item.name);
+                if (normName === normQ) return { ...item, score: 100 };
+                if (normName.startsWith(normQ)) return { ...item, score: 85 };
+                if (normName.includes(normQ)) return { ...item, score: 70 };
+                if (tokens.every(tok => normName.includes(tok))) return { ...item, score: 55 };
+                return { ...item, score: 0 };
+              })
+              .filter(item => item.score > 0)
+              .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+          };
+
+          const resolveCanonicalExerciseName = (rawName) => {
+            const trimmed = String(rawName || '').trim();
+            if (!trimmed) return { name: '', matched: false };
+            const matches = findMatchingCatalogExercises(trimmed);
+            if (matches.length > 0) {
+              return { name: matches[0].name, group: matches[0].group, matched: true };
+            }
+            const titleCased = trimmed.replace(/ \w/g, ch => ch.toUpperCase());
+            return { name: titleCased, matched: false };
+          };
+
+          const populateTrainCatalogDropdown = (filterMode = 'day', selectedValue = '') => {
             const catSelect = document.getElementById('trainCatalogSelect');
             if (!catSelect) return;
             const allowedGroups = filterMode === 'all'
@@ -3180,7 +3223,7 @@
             catSelect.innerHTML = `<option value="">Choose exercise (${entries.reduce((a, [, arr]) => a + arr.length, 0)} available)...</option>` +
               entries.map(([group, items]) => `
                 <optgroup label="${escapeHtml(group)}">
-                  ${items.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}
+                  ${items.map(name => `<option value="${escapeHtml(name)}" ${name === selectedValue ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}
                 </optgroup>
               `).join('');
           };
@@ -3190,17 +3233,60 @@
           });
           document.getElementById('trainCatalogSelect')?.addEventListener('change', (e) => {
             const customInp = document.getElementById('trainCustomLiftInput');
+            const sugBox = document.getElementById('trainWorkoutSearchSuggestions');
             if (customInp && e.target.value) customInp.value = e.target.value;
+            sugBox?.classList.add('hidden');
           });
+
+          const customLiftInp = document.getElementById('trainCustomLiftInput');
+          const suggestionBox = document.getElementById('trainWorkoutSearchSuggestions');
+          const applyCatalogSelection = (item) => {
+            if (!item) return;
+            if (customLiftInp) customLiftInp.value = item.name;
+            const catFilter = document.getElementById('trainCatalogCategorySelect');
+            if (catFilter) catFilter.value = item.group;
+            populateTrainCatalogDropdown(item.group, item.name);
+            suggestionBox?.classList.add('hidden');
+          };
+
+          customLiftInp?.addEventListener('input', () => {
+            const q = customLiftInp.value || '';
+            const matches = findMatchingCatalogExercises(q).slice(0, 8);
+            if (!suggestionBox || !q.trim() || !matches.length) {
+              suggestionBox?.classList.add('hidden');
+              return;
+            }
+            suggestionBox.innerHTML = matches.map((m, i) => `
+              <button type="button" data-suggest-idx="${i}" class="w-full px-3 py-2 text-left text-xs hover:bg-rose-50 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="font-bold text-slate-900 truncate">${escapeHtml(m.name)}</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-600 shrink-0">${escapeHtml(m.group)}</span>
+              </button>
+            `).join('');
+            suggestionBox.classList.remove('hidden');
+            suggestionBox.querySelectorAll('[data-suggest-idx]').forEach(btn => {
+              btn.addEventListener('mousedown', (ev) => {
+                ev.preventDefault();
+                const picked = matches[Number(btn.getAttribute('data-suggest-idx'))];
+                applyCatalogSelection(picked);
+              });
+            });
+          });
+
+          customLiftInp?.addEventListener('blur', () => {
+            setTimeout(() => suggestionBox?.classList.add('hidden'), 150);
+          });
+
           document.getElementById('addTrainWorkoutBtn')?.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to add workouts.')) return;
             const customName = (document.getElementById('trainCustomLiftInput')?.value || '').trim();
             const catalogName = (document.getElementById('trainCatalogSelect')?.value || '').trim();
-            const liftName = customName || catalogName;
-            if (!liftName) {
+            const rawLiftName = customName || catalogName;
+            if (!rawLiftName) {
               showToast('Select an exercise or type a lift name first.');
               return;
             }
+            const resolved = resolveCanonicalExerciseName(rawLiftName);
+            const liftName = resolved.name;
             state.days = state.days || {};
             state.days[selectedTrainDay] = state.days[selectedTrainDay] || { prescribed: [] };
             const isCardioOrDrill = /treadmill|bike|rowing|stairmaster|jump rope|battle rope|sled|burpee|box jump|depth jump|skater|ladder|shuttle|hop|sprint|interval/i.test(liftName);
@@ -4177,7 +4263,7 @@
                       <text x="${c.x}" y="${svgH - 6}" text-anchor="middle" fill="#64748b" font-size="10">${escapeHtml(String(c.date).slice(5) || c.date)}</text>
                     `).join('')}
                   </svg>
-                  </div>
+                </div>
 
                 <div class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1">
                   ${indexedWeightHist.length ? [...indexedWeightHist].reverse().map(entry => {
