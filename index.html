@@ -3677,165 +3677,17 @@
             .replace(/\b(\d)[Oo](\d{1,2})\b/g, '$10$2')
             .replace(/\b(\d{2,3})[9qQ]\b/g, '$1g');
 
-          const extractSpatialMacrosFromWords = (words = []) => {
-            if (!Array.isArray(words) || !words.length) return { kcal: 0, carbs: 0, fat: 0, protein: 0 };
-
-            const normWords = words.map(w => {
-              const b = w.bbox || {};
-              const raw = String(w.text || '').trim();
-              const clean = normalizeOcrText(raw).toLowerCase().replace(/[^a-z0-9%()./]/g, '');
-              return {
-                clean,
-                x0: b.x0 || 0,
-                x1: b.x1 || 0,
-                y0: b.y0 || 0,
-                y1: b.y1 || 0,
-                cx: ((b.x0 || 0) + (b.x1 || 0)) / 2,
-                cy: ((b.y0 || 0) + (b.y1 || 0)) / 2,
-                h: Math.max(1, (b.y1 || 0) - (b.y0 || 0))
-              };
-            }).filter(w => w.clean.length > 0);
-
-            const parseLeadingGrams = (token) => {
-              if (!token || token.includes('%')) return 0;
-              const m = token.match(/^(\d{1,3})\s*g?(?:\/\d+)?$/i);
-              if (!m) return 0;
-              const val = Number(m[1]);
-              return val >= 1 && val <= 650 ? val : 0;
-            };
-
-            const findGramNearLabel = (labelRegex) => {
-              const lbl = normWords.find(w => labelRegex.test(w.clean));
-              if (!lbl) return 0;
-              const candidates = normWords
-                .map(cand => ({ val: parseLeadingGrams(cand.clean), cand }))
-                .filter(({ val, cand }) => {
-                  if (!val || cand === lbl) return false;
-                  const dx = Math.abs(cand.cx - lbl.cx);
-                  const dy = Math.abs(cand.cy - lbl.cy);
-                  return dy < lbl.h * 5.5 && dx < 180;
-                })
-                .map(({ val, cand }) => ({
-                  val,
-                  score: Math.abs(cand.cy - lbl.cy) + Math.abs(cand.cx - lbl.cx) * 1.4
-                }))
-                .sort((a, b) => a.score - b.score);
-
-              return candidates.length ? candidates[0].val : 0;
-            };
-
-            let kcal = 0;
-            const calWord = normWords.find(w => /^ca[l1i]$/.test(w.clean));
-            if (calWord) {
-              let bestDist = Infinity;
-              for (const cand of normWords) {
-                if (cand === calWord || cand.clean.includes('%') || cand.clean.includes('g')) continue;
-                const m = cand.clean.match(/^(\d{3,4})$/);
-                if (!m) continue;
-                const val = Number(m[1]);
-                if (val < 300 || val > 8000) continue;
-                const dist = Math.hypot(cand.cx - calWord.cx, cand.cy - calWord.cy);
-                if (dist < 260 && dist < bestDist) {
-                  bestDist = dist;
-                  kcal = val;
-                }
-              }
-            }
-
-            const carbLbl = normWords.find(w => /^(carbs?|carbohydrates?)$/.test(w.clean));
-            const fatLbl = normWords.find(w => /^fat$/.test(w.clean));
-            const protLbl = normWords.find(w => /^protein$/.test(w.clean));
-
-            let rowMacros = { carbs: 0, fat: 0, protein: 0 };
-            if (carbLbl && fatLbl && protLbl && carbLbl.cx < fatLbl.cx && fatLbl.cx < protLbl.cx) {
-              const rowY = (carbLbl.cy + fatLbl.cy + protLbl.cy) / 3;
-              const rowH = Math.max(carbLbl.h, fatLbl.h, protLbl.h);
-              const rowTokens = normWords
-                .map(w => ({ val: parseLeadingGrams(w.clean), cx: w.cx, cy: w.cy }))
-                .filter(t => t.val > 0 && Math.abs(t.cy - rowY) < rowH * 5.5)
-                .sort((a, b) => a.cx - b.cx);
-
-              if (rowTokens.length >= 3) {
-                const used = new Set();
-                const pickClosest = (targetX) => {
-                  let best = null;
-                  let bestDist = Infinity;
-                  for (const tok of rowTokens) {
-                    if (used.has(tok)) continue;
-                    const d = Math.abs(tok.cx - targetX);
-                    if (d < bestDist) { bestDist = d; best = tok; }
-                  }
-                  if (best) used.add(best);
-                  return best ? best.val : 0;
-                };
-                rowMacros.carbs = pickClosest(carbLbl.cx);
-                rowMacros.fat = pickClosest(fatLbl.cx);
-                rowMacros.protein = pickClosest(protLbl.cx);
-              }
-            }
-
-            return {
-              kcal,
-              carbs: rowMacros.carbs || findGramNearLabel(/^(carbs?|carbohydrates?)$/),
-              fat: rowMacros.fat || findGramNearLabel(/^fat$/),
-              protein: rowMacros.protein || findGramNearLabel(/^protein$/)
-            };
-          };
-
-          const parseOcrMacros = (rawText, words = []) => {
-            const spatial = extractSpatialMacrosFromWords(words);
-            const cleaned = normalizeOcrText(rawText);
-            const normalized = cleaned.replace(/\s+/g, ' ').trim();
-            const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-            let kcal = spatial.kcal || 0;
-            let carbs = spatial.carbs || 0;
-            let fat = spatial.fat || 0;
-            let protein = spatial.protein || 0;
-
-            if (!kcal) {
-              const calMatch = normalized.match(/\b(\d{3,4})\s*(?:k?cal|ca[l1i]|calories)\b/i)
-                || normalized.match(/\b(?:calories|total calories|net calories|k?cal|ca[l1i])\b[\s:=-]*(\d{3,4})\b/i);
-              if (calMatch) kcal = Number(calMatch[1]);
-            }
-
-            const extractGrams = (text) => {
-              if (!text || /%/.test(text)) return 0;
-              const gram = text.match(/\b(\d{1,3})\s*g(?:\s*\/\s*\d+)?\b/i);
-              return gram ? Number(gram[1]) : 0;
-            };
-
-            for (let i = 0; i < lines.length; i++) {
-              const lower = lines[i].toLowerCase();
-              if (/^(breakfast|lunch|dinner|snacks?)\b/.test(lower)) break;
-              const next = lines[i + 1] || '';
-              const prev = lines[i - 1] || '';
-              if (!carbs && /\b(carbs?|carbohydrates?)\b/.test(lower)) {
-                carbs = extractGrams(lines[i]) || extractGrams(next) || extractGrams(prev);
-              }
-              if (!fat && /\b(total\s+)?fat\b/.test(lower) && !/\b(saturated|trans|poly|mono)\b/.test(lower)) {
-                fat = extractGrams(lines[i]) || extractGrams(next) || extractGrams(prev);
-              }
-              if (!protein && /\bprotein\b/.test(lower)) {
-                protein = extractGrams(lines[i]) || extractGrams(next) || extractGrams(prev);
-              }
-            }
-
-            return { kcal, carbs, fat, protein };
-          };
-
-          const preprocessForOcr = (dataUrl, cropBox = null, contrast = 1.8, preserveColor = false) => new Promise((resolve) => {
+          const cropTopHeaderCanvas = (dataUrl, cropBox, scaleFactor = 2.6, contrast = 1.9, invertDark = true) => new Promise((resolve) => {
             const img = new Image();
             img.onload = () => {
               try {
-                const sx = cropBox ? Math.round(img.width * cropBox.x) : 0;
-                const sy = cropBox ? Math.round(img.height * cropBox.y) : 0;
-                const sw = cropBox ? Math.max(80, Math.round(img.width * cropBox.w)) : img.width;
-                const sh = cropBox ? Math.max(80, Math.round(img.height * cropBox.h)) : Math.max(120, Math.round(img.height * 0.35));
-                const scale = sw < 900 ? 2.6 : 1.8;
+                const sx = Math.max(0, Math.round(img.width * cropBox.x));
+                const sy = Math.max(0, Math.round(img.height * cropBox.y));
+                const sw = Math.min(img.width - sx, Math.max(80, Math.round(img.width * cropBox.w)));
+                const sh = Math.min(img.height - sy, Math.max(60, Math.round(img.height * cropBox.h)));
                 const canvas = document.createElement('canvas');
-                canvas.width = Math.round(sw * scale);
-                canvas.height = Math.round(sh * scale);
+                canvas.width = Math.round(sw * scaleFactor);
+                canvas.height = Math.round(sh * scaleFactor);
                 const ctx = canvas.getContext('2d');
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -3849,28 +3701,148 @@
                   lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
                   count += 1;
                 }
-                const isDark = count > 0 && (lumSum / count) < 128;
+                const isDark = invertDark && count > 0 && (lumSum / count) < 128;
                 for (let i = 0; i < d.length; i += 4) {
-                  const maxC = Math.max(d[i], d[i + 1], d[i + 2]);
-                  const minC = Math.min(d[i], d[i + 1], d[i + 2]);
-                  if (!preserveColor && isDark && (maxC - minC) > 36) {
-                    d[i] = d[i + 1] = d[i + 2] = 255;
-                    continue;
-                  }
                   let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
                   if (isDark) lum = 255 - lum;
                   const c = Math.min(255, Math.max(0, (lum - 128) * contrast + 128));
                   d[i] = d[i + 1] = d[i + 2] = c;
                 }
                 ctx.putImageData(imgData, 0, 0);
-                resolve(canvas.toDataURL('image/png'));
+                resolve({ dataUrl: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height });
               } catch {
-                resolve(dataUrl);
+                resolve({ dataUrl, width: 0, height: 0 });
               }
             };
-            img.onerror = () => resolve(dataUrl);
+            img.onerror = () => resolve({ dataUrl, width: 0, height: 0 });
             img.src = dataUrl;
           });
+
+          const extractTopSummaryMacros = (rawText, words = [], imgHeight = 0) => {
+            const cleaned = normalizeOcrText(rawText);
+            const lines = cleaned
+              .split(/\r?\n/)
+              .map(l => l.trim())
+              .filter(Boolean);
+
+            const summaryLines = [];
+            for (const line of lines) {
+              if (/^(breakfast|lunch|dinner|snacks?|copy from|edit|log more)\b/i.test(line)) break;
+              summaryLines.push(line);
+            }
+            const summaryText = summaryLines.join(' ');
+
+            const topWords = (Array.isArray(words) ? words : [])
+              .map(w => {
+                const b = w.bbox || {};
+                const y0 = b.y0 || 0;
+                const y1 = b.y1 || 0;
+                return {
+                  clean: normalizeOcrText(String(w.text || '').trim()).toLowerCase().replace(/[^a-z0-9%()./]/g, ''),
+                  cx: ((b.x0 || 0) + (b.x1 || 0)) / 2,
+                  cy: (y0 + y1) / 2,
+                  y0,
+                  y1,
+                  h: Math.max(1, y1 - y0)
+                };
+              })
+              .filter(w => w.clean && (!imgHeight || w.y0 < imgHeight * 0.85));
+
+            const parseGrams = (token) => {
+              if (!token || token.includes('%')) return 0;
+              const m = token.match(/^(\d{1,3})\s*g?(?:\/\d+)?$/i);
+              if (!m) return 0;
+              const val = Number(m[1]);
+              return val >= 1 && val <= 650 ? val : 0;
+            };
+
+            let kcal = 0;
+            const calLbl = topWords.find(w => /^ca[l1i]$/.test(w.clean));
+            if (calLbl) {
+              let bestDist = Infinity;
+              for (const cand of topWords) {
+                if (cand === calLbl || cand.clean.includes('%') || cand.clean.includes('g')) continue;
+                const m = cand.clean.match(/^(\d{3,4})$/);
+                if (!m) continue;
+                const val = Number(m[1]);
+                if (val < 300 || val > 8000) continue;
+                const dist = Math.hypot(cand.cx - calLbl.cx, cand.cy - calLbl.cy);
+                if (dist < 320 && dist < bestDist) {
+                  bestDist = dist;
+                  kcal = val;
+                }
+              }
+            }
+            if (!kcal) {
+              const kcalMatch = summaryText.match(/\b(\d{3,4})\s*(?:k?cal|ca[l1i]|calories)\b/i)
+                || summaryText.match(/\b(?:calories|total calories|k?cal|ca[l1i])\b[\s:=-]*(\d{3,4})\b/i);
+              if (kcalMatch) kcal = Number(kcalMatch[1]);
+            }
+
+            const findNear = (regex) => {
+              const lbl = topWords.find(w => regex.test(w.clean));
+              if (!lbl) return 0;
+              const cands = topWords
+                .map(c => ({ val: parseGrams(c.clean), c }))
+                .filter(({ val, c }) => val > 0 && c !== lbl && Math.abs(c.cy - lbl.cy) < lbl.h * 5.5 && Math.abs(c.cx - lbl.cx) < 220)
+                .sort((a, b) => (Math.abs(a.c.cy - lbl.cy) + Math.abs(a.c.cx - lbl.cx) * 1.3) - (Math.abs(b.c.cy - lbl.cy) + Math.abs(b.c.cx - lbl.cx) * 1.3));
+              return cands.length ? cands[0].val : 0;
+            };
+
+            let carbs = 0, fat = 0, protein = 0;
+            const carbLbl = topWords.find(w => /^(carbs?|carbohydrates?)$/.test(w.clean));
+            const fatLbl = topWords.find(w => /^fat$/.test(w.clean));
+            const protLbl = topWords.find(w => /^protein$/.test(w.clean));
+
+            if (carbLbl && fatLbl && protLbl && carbLbl.cx < fatLbl.cx && fatLbl.cx < protLbl.cx) {
+              const rowY = (carbLbl.cy + fatLbl.cy + protLbl.cy) / 3;
+              const rowH = Math.max(carbLbl.h, fatLbl.h, protLbl.h);
+              const rowVals = topWords
+                .map(w => ({ val: parseGrams(w.clean), cx: w.cx, cy: w.cy }))
+                .filter(t => t.val > 0 && Math.abs(t.cy - rowY) < rowH * 5.5)
+                .sort((a, b) => a.cx - b.cx);
+              if (rowVals.length >= 3) {
+                const used = new Set();
+                const pick = (tx) => {
+                  let best = null, bestD = Infinity;
+                  for (const item of rowVals) {
+                    if (used.has(item)) continue;
+                    const d = Math.abs(item.cx - tx);
+                    if (d < bestD) { bestD = d; best = item; }
+                  }
+                  if (best) used.add(best);
+                  return best ? best.val : 0;
+                };
+                carbs = pick(carbLbl.cx);
+                fat = pick(fatLbl.cx);
+                protein = pick(protLbl.cx);
+              }
+            }
+
+            carbs = carbs || findNear(/^(carbs?|carbohydrates?)$/);
+            fat = fat || findNear(/^fat$/);
+            protein = protein || findNear(/^protein$/);
+
+            const lineGram = (re) => {
+              for (let i = 0; i < summaryLines.length; i++) {
+                const l = summaryLines[i].toLowerCase();
+                if (re.test(l)) {
+                  const hit = (summaryLines[i].match(/\b(\d{1,3})\s*g(?:\s*\/\s*\d+)?\b/i) || [])[1]
+                    || ((summaryLines[i + 1] || '').match(/\b(\d{1,3})\s*g(?:\s*\/\s*\d+)?\b/i) || [])[1]
+                    || ((summaryLines[i - 1] || '').match(/\b(\d{1,3})\s*g(?:\s*\/\s*\d+)?\b/i) || [])[1];
+                  if (hit && !/%/.test(hit)) return Number(hit);
+                }
+              }
+              return 0;
+            };
+
+            return {
+              kcal,
+              carbs: carbs || lineGram(/\b(carbs?|carbohydrates?)\b/),
+              fat: fat || lineGram(/\b(total\s+)?fat\b/),
+              protein: protein || lineGram(/\bprotein\b/)
+            };
+          };
 
           const runScreenshotMacroScan = async (dataUrl, isRescan = false) => {
             const statusEl = document.getElementById('nutOcrStatus');
@@ -3884,7 +3856,7 @@
               rescanBtn.textContent = 'Scanning...';
             }
             if (statusEl) {
-              statusEl.textContent = isRescan ? 'Re-scanning screenshot...' : 'Scanning nutrition screenshot...';
+              statusEl.textContent = isRescan ? 'Re-scanning top summary...' : 'Scanning top summary macros...';
               statusEl.classList.remove('hidden');
             }
 
@@ -3894,34 +3866,20 @@
                 return;
               }
 
-              // Broad top summary band covers dark-mode MyFitnessPal ring + Carbs/Fat/Protein row
-              const topSummaryImg = await preprocessForOcr(dataUrl, { x: 0.02, y: 0.07, w: 0.96, h: 0.26 }, 1.95, true);
-              const topRes = await window.Tesseract.recognize(topSummaryImg, 'eng');
+              // Strictly top summary portion only (excludes meal logs & bottom ads)
+              const topCrop = await cropTopHeaderCanvas(dataUrl, { x: 0.02, y: 0.06, w: 0.96, h: 0.24 }, 2.6, 1.95, true);
+              const topRes = await window.Tesseract.recognize(topCrop.dataUrl, 'eng');
               const topText = topRes?.data?.text || '';
-              let parsed = parseOcrMacros(topText, topRes?.data?.words || []);
-              const logs = [`[Top Summary Band]\n${topText.trim()}`];
+              let parsed = extractTopSummaryMacros(topText, topRes?.data?.words || [], topCrop.height);
+              const logs = [`[Top Summary Crop]\n${topText.trim()}`];
 
               if (!parsed.kcal) {
-                const ringImg = await preprocessForOcr(dataUrl, { x: 0.04, y: 0.08, w: 0.36, h: 0.16 }, 2.1, true);
-                const ringRes = await window.Tesseract.recognize(ringImg, 'eng');
+                const ringCrop = await cropTopHeaderCanvas(dataUrl, { x: 0.04, y: 0.08, w: 0.36, h: 0.16 }, 3.0, 2.1, true);
+                const ringRes = await window.Tesseract.recognize(ringCrop.dataUrl, 'eng');
                 const ringText = normalizeOcrText(ringRes?.data?.text || '');
-                logs.push(`[Calories Ring]\n${ringText.trim()}`);
+                logs.push(`[Calories Ring Crop]\n${ringText.trim()}`);
                 const ringMatch = ringText.match(/\b([3-9]\d{2}|[1-7]\d{3})\b/);
                 if (ringMatch) parsed.kcal = Number(ringMatch[1]);
-              }
-
-              if (!parsed.kcal || !parsed.protein || !parsed.carbs || !parsed.fat) {
-                const summaryCardImg = await preprocessForOcr(dataUrl, { x: 0.02, y: 0.14, w: 0.96, h: 0.25 }, 1.85, false);
-                const cardRes = await window.Tesseract.recognize(summaryCardImg, 'eng');
-                const cardText = cardRes?.data?.text || '';
-                logs.push(`[Summary Card]\n${cardText.trim()}`);
-                const cardParsed = parseOcrMacros(cardText, cardRes?.data?.words || []);
-                parsed = {
-                  kcal: parsed.kcal || cardParsed.kcal,
-                  carbs: parsed.carbs || cardParsed.carbs,
-                  fat: parsed.fat || cardParsed.fat,
-                  protein: parsed.protein || cardParsed.protein
-                };
               }
 
               if (rawTextEl && debugDetails) {
@@ -3936,8 +3894,8 @@
 
               if (statusEl) {
                 statusEl.textContent = (parsed.kcal || parsed.protein || parsed.carbs || parsed.fat)
-                  ? `Detected ${parsed.kcal || 0} kcal · ${parsed.carbs || 0}g C · ${parsed.fat || 0}g F · ${parsed.protein || 0}g P — verify & save.`
-                  : 'Could not auto-read numbers — check "View OCR Readout" or enter manually.';
+                  ? `Top summary: ${parsed.kcal || 0} kcal · ${parsed.carbs || 0}g C · ${parsed.fat || 0}g F · ${parsed.protein || 0}g P — verify & save.`
+                  : 'Could not read top summary — check "View OCR Readout" or enter manually.';
               }
             } catch (err) {
               console.warn('OCR error:', err);
