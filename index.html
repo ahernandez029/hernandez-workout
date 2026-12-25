@@ -1450,6 +1450,216 @@
         fri: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80'
       };
 
+      const WORKOUT_DAY_FOCUS_PRESETS = [
+        {
+          id: 'chest_triceps',
+          label: 'Chest & Triceps',
+          catalogGroups: ['Chest', 'Triceps'],
+          photo: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'back_biceps',
+          label: 'Back & Biceps',
+          catalogGroups: ['Back', 'Biceps'],
+          photo: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'shoulders',
+          label: 'Shoulders & Core',
+          catalogGroups: ['Shoulders', 'Core'],
+          photo: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'upper_strength',
+          label: 'Upper Strength',
+          catalogGroups: ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps'],
+          photo: 'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'legs_cardio',
+          label: 'Legs & Conditioning',
+          catalogGroups: ['Legs', 'Cardio & Conditioning', 'Core', 'Sports & Athletic'],
+          photo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'full_body',
+          label: 'Full Body',
+          catalogGroups: ['Chest', 'Back', 'Shoulders', 'Legs', 'Core'],
+          photo: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'upper_athletic',
+          label: 'Upper Body Athletic',
+          catalogGroups: ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Core'],
+          photo: 'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'lower_athletic',
+          label: 'Lower Body Athletic',
+          catalogGroups: ['Legs', 'Core', 'Sports & Athletic'],
+          photo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'cardio_conditioning',
+          label: 'Cardio & Conditioning',
+          catalogGroups: ['Cardio & Conditioning', 'Core', 'Sports & Athletic'],
+          photo: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'sports_athletic',
+          label: 'Sports & Athletic Performance',
+          catalogGroups: ['Sports & Athletic', 'Legs', 'Core', 'Cardio & Conditioning'],
+          photo: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'arms_core',
+          label: 'Arms & Core',
+          catalogGroups: ['Biceps', 'Triceps', 'Core'],
+          photo: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1400&q=80'
+        }
+      ];
+
+      const DEFAULT_DAY_PRESET_ID = {
+        mon: 'chest_triceps',
+        tue: 'back_biceps',
+        wed: 'shoulders',
+        thu: 'upper_strength',
+        fri: 'legs_cardio'
+      };
+
+      const PRIOR_DAY_KEY_MAP = {
+        mon: 'fri',
+        tue: 'mon',
+        wed: 'tue',
+        thu: 'wed',
+        fri: 'thu'
+      };
+
+      function getEffectiveDayFocus(dayKey) {
+        const dayObj = state.days?.[dayKey] || {};
+        const presetId = dayObj.focusPresetId || DEFAULT_DAY_PRESET_ID[dayKey] || 'chest_triceps';
+        const preset = WORKOUT_DAY_FOCUS_PRESETS.find(p => p.id === presetId) || WORKOUT_DAY_FOCUS_PRESETS[0];
+        return {
+          presetId: preset.id,
+          label: dayObj.customFocus || preset.label,
+          catalogGroups: preset.catalogGroups,
+          photo: preset.photo
+        };
+      }
+
+      function getPriorDayRestrictedPreset(dayKey) {
+        const priorKey = PRIOR_DAY_KEY_MAP[dayKey];
+        if (!priorKey) return null;
+        const priorMeta = DAYS.find(d => d.key === priorKey);
+        const priorFocus = getEffectiveDayFocus(priorKey);
+        return {
+          priorDayKey: priorKey,
+          priorDayLabel: priorMeta ? priorMeta.label : priorKey.toUpperCase(),
+          presetId: priorFocus.presetId,
+          label: priorFocus.label
+        };
+      }
+
+      function buildExercisesForPreset(presetId, perDay = 3, bodyWeight = 185, equipList = []) {
+        const hasEquip = (req) => !equipList.length || req.some(r => equipList.includes(r));
+        const estLoad = (mult, name = '') => {
+          if (isDumbbellLiftName(name)) return snapDumbbellWeightValue(bodyWeight * mult);
+          return String(Math.max(5, Math.round((bodyWeight * mult) / 5) * 5));
+        };
+
+        const presetTemplates = {
+          chest_triceps: [
+            { name: hasEquip(['barbell', 'bench']) ? 'Flat Barbell Bench Press' : 'Push-Ups (Weighted / Tempo)', sets: 3, reps: '6–8', defaultWeight: hasEquip(['barbell', 'bench']) ? estLoad(0.65) : 'BW' },
+            { name: hasEquip(['dumbbell', 'adjustableDumbbell']) ? 'Incline Dumbbell Press' : 'Incline Barbell Press', sets: 3, reps: '8–10', defaultWeight: estLoad(0.22, 'Incline Dumbbell Press') },
+            { name: hasEquip(['cable']) ? 'Cable Tricep Pushdowns (Rope)' : 'Dumbbell Overhead Tricep Extension', sets: 3, reps: '10–12', defaultWeight: estLoad(0.14, 'Dumbbell Overhead Tricep Extension') },
+            { name: 'Cable Chest Flyes (Mid)', sets: 3, reps: '12–15', defaultWeight: estLoad(0.14) },
+            { name: 'Leaning Overhead Cable Tricep Extension', sets: 3, reps: '10–12', defaultWeight: estLoad(0.13) },
+            { name: 'Pec Deck / Machine Chest Fly', sets: 3, reps: '12–15', defaultWeight: estLoad(0.22) }
+          ],
+          back_biceps: [
+            { name: hasEquip(['latPulldown', 'cable']) ? 'Lat Pulldown (Wide Overhand)' : 'Single-Arm Dumbbell Row', sets: 3, reps: '8–12', defaultWeight: estLoad(0.45) },
+            { name: hasEquip(['latPulldown', 'cable']) ? 'Seated Cable Row (V-Bar)' : 'Barbell Bent-Over Row', sets: 3, reps: '8–12', defaultWeight: estLoad(0.45) },
+            { name: 'Incline Dumbbell Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.11, 'Incline Dumbbell Curls') },
+            { name: 'Hammer Curls (Dumbbell / Rope)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.12, 'Hammer Curls (Dumbbell / Rope)') },
+            { name: 'Straight-Arm Cable Pulldown', sets: 3, reps: '12–15', defaultWeight: estLoad(0.2) },
+            { name: 'Preacher Curls (EZ-Bar / Machine)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.2) }
+          ],
+          shoulders: [
+            { name: 'Seated Dumbbell Shoulder Press', sets: 3, reps: '8–10', defaultWeight: estLoad(0.2, 'Seated Dumbbell Shoulder Press') },
+            { name: 'Dumbbell Lateral Raises', sets: 3, reps: '12–15', defaultWeight: estLoad(0.08, 'Dumbbell Lateral Raises') },
+            { name: 'Face Pulls (Rope)', sets: 3, reps: '12–15', defaultWeight: estLoad(0.18) },
+            { name: 'Upright Rows (Barbell / Dumbbell / Cable)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.22) },
+            { name: 'Rear Delt Cable / Machine Flyes', sets: 3, reps: '12–15', defaultWeight: estLoad(0.14) },
+            { name: 'Hanging Knee / Leg Raises', sets: 3, reps: '12–15', defaultWeight: 'BW' }
+          ],
+          upper_strength: [
+            { name: 'Incline Barbell Press', sets: 3, reps: '6–8', defaultWeight: estLoad(0.55) },
+            { name: 'Lat Pulldown (Rope)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.4) },
+            { name: 'Single-Arm Cable Pull', sets: 3, reps: '10–12', defaultWeight: estLoad(0.2) },
+            { name: 'EZ-Bar Bicep Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.25) },
+            { name: 'Cable Lateral Raises', sets: 3, reps: '12–15', defaultWeight: estLoad(0.08) }
+          ],
+          legs_cardio: [
+            { name: hasEquip(['barbell', 'squatRack']) ? 'Barbell Back Squat' : 'Dumbbell Goblet Squat', sets: 3, reps: '6–8', defaultWeight: hasEquip(['barbell', 'squatRack']) ? estLoad(0.75) : estLoad(0.26, 'Dumbbell Goblet Squat') },
+            { name: 'Romanian Deadlift (RDL)', sets: 3, reps: '8–10', defaultWeight: estLoad(0.6) },
+            { name: hasEquip(['legPress']) ? 'Leg Press' : 'Walking Dumbbell Lunges', sets: 3, reps: '10–12', defaultWeight: hasEquip(['legPress']) ? estLoad(0.85) : estLoad(0.16, 'Walking Dumbbell Lunges') },
+            { name: 'Incline Treadmill Walk (12-3-30)', sets: 1, reps: '15–20 min', defaultWeight: 'BW' },
+            { name: 'Seated / Lying Leg Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.32) },
+            { name: 'StairMaster Climb (Steady / Tempo)', sets: 1, reps: '12–15 min', defaultWeight: 'BW' }
+          ],
+          full_body: [
+            { name: hasEquip(['barbell', 'squatRack']) ? 'Barbell Back Squat' : 'Dumbbell Goblet Squat', sets: 3, reps: '8–10', defaultWeight: hasEquip(['barbell', 'squatRack']) ? estLoad(0.7) : estLoad(0.25, 'Dumbbell Goblet Squat') },
+            { name: hasEquip(['barbell', 'bench']) ? 'Flat Barbell Bench Press' : 'Incline Dumbbell Press', sets: 3, reps: '8–10', defaultWeight: hasEquip(['barbell', 'bench']) ? estLoad(0.6) : estLoad(0.22, 'Incline Dumbbell Press') },
+            { name: hasEquip(['latPulldown', 'cable']) ? 'Lat Pulldown (Wide Overhand)' : 'Single-Arm Dumbbell Row', sets: 3, reps: '10–12', defaultWeight: estLoad(0.45) },
+            { name: 'Seated Dumbbell Shoulder Press', sets: 3, reps: '10–12', defaultWeight: estLoad(0.18, 'Seated Dumbbell Shoulder Press') },
+            { name: 'Romanian Deadlift (RDL)', sets: 3, reps: '8–10', defaultWeight: estLoad(0.55) }
+          ],
+          upper_athletic: [
+            { name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', defaultWeight: estLoad(0.22, 'Incline Dumbbell Press') },
+            { name: 'Chest-Supported T-Bar / Dumbbell Row', sets: 3, reps: '10–12', defaultWeight: estLoad(0.22, 'Chest-Supported T-Bar / Dumbbell Row') },
+            { name: 'Arnold Press (Dumbbell)', sets: 3, reps: '8–10', defaultWeight: estLoad(0.18, 'Arnold Press (Dumbbell)') },
+            { name: 'Pull-Ups / Chin-Ups (Assisted or Weighted)', sets: 3, reps: '8–10', defaultWeight: 'BW' },
+            { name: 'Pallof Press (Anti-Rotation Cable)', sets: 3, reps: '12–15', defaultWeight: estLoad(0.14) }
+          ],
+          lower_athletic: [
+            { name: 'Trap-Bar Deadlift', sets: 3, reps: '6–8', defaultWeight: estLoad(0.75) },
+            { name: 'Bulgarian Split Squats', sets: 3, reps: '8–10', defaultWeight: estLoad(0.16, 'Bulgarian Split Squats') },
+            { name: 'Box Jumps (Explosive Vertical)', sets: 3, reps: '6–8', defaultWeight: 'BW' },
+            { name: 'Seated / Lying Leg Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.32) },
+            { name: 'Weighted Plank (Seconds)', sets: 3, reps: '45s', defaultWeight: 'BW' }
+          ],
+          cardio_conditioning: [
+            { name: 'Incline Treadmill Walk (12-3-30)', sets: 1, reps: '20–30 min', defaultWeight: 'BW' },
+            { name: 'Rowing Machine (500m / 2000m Intervals)', sets: 4, reps: '500m', defaultWeight: 'BW' },
+            { name: 'Assault / Air Bike Sprints', sets: 6, reps: '30s', defaultWeight: 'BW' },
+            { name: 'Kettlebell Swings (Russian / American)', sets: 3, reps: '15–20', defaultWeight: estLoad(0.22) },
+            { name: 'Battle Rope Alternating Waves', sets: 4, reps: '30s', defaultWeight: 'BW' }
+          ],
+          sports_athletic: [
+            { name: 'Box Jumps (Explosive Vertical)', sets: 3, reps: '6–8', defaultWeight: 'BW' },
+            { name: 'Lateral Skater Bounds', sets: 3, reps: '10–12', defaultWeight: 'BW' },
+            { name: 'Pro Agility 5-10-5 Shuttle Sprints', sets: 4, reps: '30s', defaultWeight: 'BW' },
+            { name: 'Rotational Medicine Ball Slams / Throws', sets: 3, reps: '10–12', defaultWeight: '20' },
+            { name: 'Farmer Carries (Heavy Grip & Core)', sets: 3, reps: '40s', defaultWeight: estLoad(0.25) }
+          ],
+          arms_core: [
+            { name: 'EZ-Bar Bicep Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.25) },
+            { name: 'Cable Tricep Pushdowns (Rope)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.18) },
+            { name: 'Hammer Curls (Dumbbell / Rope)', sets: 3, reps: '10–12', defaultWeight: estLoad(0.14, 'Hammer Curls (Dumbbell / Rope)') },
+            { name: 'Leaning Overhead Cable Tricep Extension', sets: 3, reps: '10–12', defaultWeight: estLoad(0.14) },
+            { name: 'Cable Rope Crunch', sets: 3, reps: '12–15', defaultWeight: estLoad(0.25) }
+          ]
+        };
+
+        const count = Math.min(8, Math.max(3, Number(perDay || 3)));
+        const list = presetTemplates[presetId] || presetTemplates.chest_triceps;
+        return list.slice(0, count).map((item, idx) => ({
+          id: `${presetId}-${idx + 1}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          ...item,
+          done: false
+        }));
+      }
+
       const WORKOUT_CATALOG = {
         Chest: [
           'Flat Barbell Bench Press',
@@ -2747,6 +2957,8 @@
           restPanel?.classList.add('md:flex');
           syncDefaultTimerForDay(selectedTrainDay);
           const dayMeta = DAYS.find(d => d.key === selectedTrainDay) || DAYS[0];
+          const activeDayFocus = getEffectiveDayFocus(selectedTrainDay);
+          const restrictedPrior = getPriorDayRestrictedPreset(selectedTrainDay);
           const lifts = state.days?.[selectedTrainDay]?.prescribed || [];
           const completedCount = lifts.filter(l => l.done).length;
 
@@ -2769,20 +2981,38 @@
                 <span class="text-xs font-bold text-slate-600">${completedCount}/${lifts.length} Exercises Done</span>
               </div>
 
-              <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[140px] flex items-end bg-slate-900">
+              <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-md min-h-[152px] flex items-end bg-slate-900">
                 <img
-                  src="${DAY_PHOTOS[selectedTrainDay] || DAY_PHOTOS.mon}"
+                  src="${activeDayFocus.photo || DAY_PHOTOS[selectedTrainDay] || DAY_PHOTOS.mon}"
                   onerror="this.onerror=null;this.src='https://placehold.co/1400x360/0f172a/f8fafc?text=TRAINING+DAY';"
                   alt="${dayMeta.label} workout"
                   class="absolute inset-0 w-full h-full object-cover"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent"></div>
-                <div class="relative z-10 w-full p-4 sm:p-5 flex items-end justify-between gap-3 text-white">
-                  <div>
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent"></div>
+                <div class="relative z-10 w-full p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-white">
+                  <div class="space-y-1.5">
                     <span class="text-[10px] font-extrabold uppercase tracking-widest text-red-400">${escapeHtml(state.splitName || 'Upper / Lower Athletic')}</span>
-                    <h3 class="text-lg sm:text-xl font-extrabold tracking-tight">${dayMeta.label} — ${dayMeta.focus}</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-lg sm:text-xl font-extrabold tracking-tight">${dayMeta.label} — ${escapeHtml(activeDayFocus.label)}</h3>
+                      <select
+                        id="switchDayWorkoutTypeSelect"
+                        aria-label="Switch workout type for ${dayMeta.label}"
+                        title="Switch workout focus for ${dayMeta.label}"
+                        class="rounded-xl bg-white/95 hover:bg-white text-slate-900 border border-white/40 px-2.5 py-1 text-xs font-extrabold shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
+                      >
+                        ${WORKOUT_DAY_FOCUS_PRESETS.map(p => {
+                          const isBlocked = Boolean(restrictedPrior && restrictedPrior.presetId === p.id && p.id !== activeDayFocus.presetId);
+                          return `<option value="${escapeHtml(p.id)}" ${p.id === activeDayFocus.presetId ? 'selected' : ''} ${isBlocked ? 'disabled' : ''}>${escapeHtml(p.label)}${isBlocked ? ` (Did ${restrictedPrior.priorDayLabel})` : ''}</option>`;
+                        }).join('')}
+                      </select>
+                    </div>
+                    ${restrictedPrior ? `
+                      <p class="text-[11px] text-slate-200">
+                        Back-to-back rule: <strong>${escapeHtml(restrictedPrior.label)}</strong> is locked because it was scheduled on <strong>${escapeHtml(restrictedPrior.priorDayLabel)}</strong>.
+                      </p>
+                    ` : ''}
                   </div>
-                  <span class="text-xs font-bold bg-white/15 border border-white/25 px-3 py-1 rounded-full shrink-0">${Number(state.profile?.workoutDurationMin || 45)} Min Session</span>
+                  <span class="text-xs font-bold bg-white/15 border border-white/25 px-3 py-1 rounded-full shrink-0 self-start sm:self-end">${Number(state.profile?.workoutDurationMin || 45)} Min Session</span>
                 </div>
               </div>
 
@@ -2893,11 +3123,11 @@
                 <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Add Exercise to ${dayMeta.label}</span>
-                    <span class="text-[11px] text-slate-500">Filtered to ${escapeHtml(dayMeta.focus)} (or switch category)</span>
+                    <span class="text-[11px] text-slate-500">Filtered to ${escapeHtml(activeDayFocus.label)} (or switch category)</span>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                     <select id="trainCatalogCategorySelect" aria-label="Filter workout category" class="sm:col-span-3 rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-extrabold text-slate-800">
-                      <option value="day" selected>${escapeHtml(dayMeta.label)} Focus</option>
+                      <option value="day" selected>${escapeHtml(activeDayFocus.label)} Focus</option>
                       <option value="all">All Categories (${Object.values(WORKOUT_CATALOG).reduce((a, b) => a + b.length, 0)})</option>
                       ${Object.keys(WORKOUT_CATALOG).map(group => `<option value="${escapeHtml(group)}">${escapeHtml(group)}</option>`).join('')}
                     </select>
@@ -2928,13 +3158,44 @@
               renderWorkspace();
             });
           });
+          document.getElementById('switchDayWorkoutTypeSelect')?.addEventListener('change', (e) => {
+            const chosenId = e.target.value;
+            const currentFocus = getEffectiveDayFocus(selectedTrainDay);
+            if (!chosenId || chosenId === currentFocus.presetId) return;
+            if (!requireSignedIn('Sign in first to switch workout days.')) {
+              e.target.value = currentFocus.presetId;
+              return;
+            }
+            const restricted = getPriorDayRestrictedPreset(selectedTrainDay);
+            if (restricted && restricted.presetId === chosenId) {
+              e.target.value = currentFocus.presetId;
+              showToast(`Cannot pick ${restricted.label} — you already have it scheduled on ${restricted.priorDayLabel}.`);
+              return;
+            }
+            const nextPreset = WORKOUT_DAY_FOCUS_PRESETS.find(p => p.id === chosenId);
+            if (!nextPreset) return;
+            const bodyWeight = Math.max(110, Number(state.goals?.latestWeight || state.goals?.startWeight || 185));
+            const equipList = Array.isArray(state.profile?.equipmentList) ? state.profile.equipmentList : [];
+            const perDay = Math.min(8, Math.max(3, Number(state.workoutsPerDay || 3)));
+            state.days = state.days || {};
+            state.days[selectedTrainDay] = {
+              ...(state.days[selectedTrainDay] || {}),
+              focusPresetId: nextPreset.id,
+              customFocus: nextPreset.label,
+              prescribed: buildExercisesForPreset(nextPreset.id, perDay, bodyWeight, equipList)
+            };
+            syncDefaultTimerForDay(selectedTrainDay);
+            syncProfileToCloud();
+            renderWorkspace();
+            showToast(`Switched ${dayMeta.label} to ${nextPreset.label}!`);
+          });
           const populateTrainCatalogDropdown = (filterMode = 'day') => {
             const catSelect = document.getElementById('trainCatalogSelect');
             if (!catSelect) return;
             const allowedGroups = filterMode === 'all'
               ? Object.keys(WORKOUT_CATALOG)
               : filterMode === 'day'
-                ? (DAY_CATALOG_GROUPS[selectedTrainDay] || Object.keys(WORKOUT_CATALOG))
+                ? (activeDayFocus.catalogGroups || DAY_CATALOG_GROUPS[selectedTrainDay] || Object.keys(WORKOUT_CATALOG))
                 : [filterMode];
             const entries = Object.entries(WORKOUT_CATALOG).filter(([grp]) => allowedGroups.includes(grp));
             catSelect.innerHTML = `<option value="">Choose exercise (${entries.reduce((a, [, arr]) => a + arr.length, 0)} available)...</option>` +
@@ -3164,7 +3425,7 @@
                 : `Balanced session (${avgFeel.toFixed(1)}/5): held upcoming targets steady.`;
             state.lastDayEvaluation = { dayLabel: dayMeta.label, note };
             state.history = state.history || [];
-            state.history.unshift({ title: `${dayMeta.label} — ${dayMeta.focus}`, date: 'Just Now', summary: note });
+            state.history.unshift({ title: `${dayMeta.label} — ${activeDayFocus.label}`, date: 'Just Now', summary: note });
             syncProfileToCloud();
             renderWorkspace();
             showToast(`${dayMeta.label} evaluated!`);
@@ -4382,7 +4643,11 @@
         const out = {};
         DAYS.forEach(d => {
           const list = templates[d.key] || templates.mon;
+          const defPresetId = DEFAULT_DAY_PRESET_ID[d.key] || 'chest_triceps';
+          const defPreset = WORKOUT_DAY_FOCUS_PRESETS.find(p => p.id === defPresetId);
           out[d.key] = {
+            focusPresetId: defPresetId,
+            customFocus: defPreset ? defPreset.label : d.focus,
             prescribed: list.slice(0, count).map((item, idx) => ({
               id: `${d.key}-${idx + 1}-${Date.now()}`,
               ...item,
