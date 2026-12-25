@@ -3873,13 +3873,19 @@
               let parsed = extractTopSummaryMacros(topText, topRes?.data?.words || [], topCrop.height);
               const logs = [`[Top Summary Crop]\n${topText.trim()}`];
 
+              // Ring-only pass: only when missing, and never let a non-ring/partial match overwrite a valid total
               if (!parsed.kcal) {
-                const ringCrop = await cropTopHeaderCanvas(dataUrl, { x: 0.04, y: 0.08, w: 0.36, h: 0.16 }, 3.0, 2.1, true);
+                const ringCrop = await cropTopHeaderCanvas(dataUrl, { x: 0.05, y: 0.085, w: 0.34, h: 0.145 }, 3.2, 2.2, true);
                 const ringRes = await window.Tesseract.recognize(ringCrop.dataUrl, 'eng');
                 const ringText = normalizeOcrText(ringRes?.data?.text || '');
                 logs.push(`[Calories Ring Crop]\n${ringText.trim()}`);
-                const ringMatch = ringText.match(/\b([3-9]\d{2}|[1-7]\d{3})\b/);
-                if (ringMatch) parsed.kcal = Number(ringMatch[1]);
+                const ringTokens = Array.from(ringText.matchAll(/\b([3-9]\d{2}|[1-7]\d{3})\b/g))
+                  .map(m => Number(m[1]))
+                  .filter(v => v >= 300 && v <= 8000);
+                if (ringTokens.length) {
+                  // Prefer the largest 4-digit/ring value if multiple tokens appear (avoids clipping 1444 -> 1386/444)
+                  parsed.kcal = Math.max(...ringTokens);
+                }
               }
 
               if (rawTextEl && debugDetails) {
