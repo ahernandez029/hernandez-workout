@@ -2021,7 +2021,18 @@
         if (!imgEl) return;
         const step = Number(imgEl.dataset.errStep || '0');
         const slug = imgEl.dataset.slug || '';
+        const liftName = imgEl.dataset.liftName || imgEl.alt || '';
         const anatomySlug = slug ? `${slug}${EXERCISE_GALLERY_SUFFIX}` : '';
+        const encodedAnatomyJpeg = liftName
+          ? `${EXERCISE_GALLERY_BASE}/${encodeURIComponent(`${liftName} Anatomy.jpeg`)}`
+          : '';
+        const encodedAnatomyJpg = liftName
+          ? `${EXERCISE_GALLERY_BASE}/${encodeURIComponent(`${liftName} Anatomy.jpg`)}`
+          : '';
+        const encodedAnatomyPng = liftName
+          ? `${EXERCISE_GALLERY_BASE}/${encodeURIComponent(`${liftName} Anatomy.png`)}`
+          : '';
+
         if (step === 0 && anatomySlug) {
           imgEl.dataset.errStep = '1';
           imgEl.src = `${EXERCISE_GALLERY_BASE}/${anatomySlug}.png`;
@@ -2035,6 +2046,21 @@
         if (step === 2 && slug) {
           imgEl.dataset.errStep = '3';
           imgEl.src = `${EXERCISE_GALLERY_BASE}/${slug}.webp`;
+          return;
+        }
+        if (step === 3 && encodedAnatomyJpeg) {
+          imgEl.dataset.errStep = '4';
+          imgEl.src = encodedAnatomyJpeg;
+          return;
+        }
+        if (step === 4 && encodedAnatomyJpg) {
+          imgEl.dataset.errStep = '5';
+          imgEl.src = encodedAnatomyJpg;
+          return;
+        }
+        if (step === 5 && encodedAnatomyPng) {
+          imgEl.dataset.errStep = '6';
+          imgEl.src = encodedAnatomyPng;
           return;
         }
         imgEl.onerror = null;
