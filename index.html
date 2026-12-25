@@ -294,7 +294,10 @@
 
       <button type="button" data-quick-tab="nutrition" data-mobile-tab="nutrition" class="relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-500 transition active:scale-95 cursor-pointer">
         <div data-mobile-icon-wrap class="relative flex items-center justify-center px-3 py-0.5 rounded-full">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.2 3.4a1 1 0 011.4 0l4.6 4.6a3.2 3.2 0 01-.2 4.3l-1.1 1.1 11.1 6.7a1 1 0 01-1 1.7L9.3 15.1l-4.9 4.9a1.2 1.2 0 01-1.7-1.7l4.9-4.9-1.1-1.1a3.2 3.2 0 01-.2-4.3L4.2 4.8a1 1 0 010-1.4z"/>
+            <path d="M20.6 3.4a1 1 0 010 1.4l-5.7 5.7 2.4 2.4-1.4 1.4-2.4-2.4-1.6 1.6-1.4-1.4 1.6-1.6-2.4-2.4 1.4-1.4 2.4 2.4 5.7-5.7a1 1 0 011.4 0z"/>
+          </svg>
         </div>
         <span class="text-[10px] font-medium">Nutrition</span>
       </button>
@@ -1162,6 +1165,10 @@
               days: { ...EMPTY_STATE.days, ...(saved.days || {}) },
               memberEmail: user.email || saved.memberEmail || ''
             };
+            if (window.innerWidth < 768) {
+              state.activeDay = 'profile';
+              activeChatHandle = '';
+            }
             isSignedIn = true;
             saveLocalStateBackup();
             subscribeToCloudFriendRequests();
@@ -1177,6 +1184,10 @@
                 ...localMatch,
                 memberEmail: user.email || localMatch.memberEmail || ''
               };
+              if (window.innerWidth < 768) {
+                state.activeDay = 'profile';
+                activeChatHandle = '';
+              }
               isSignedIn = true;
               renderAll();
               await syncProfileToCloud(true);
@@ -4431,6 +4442,10 @@
         }
         if (!isAccount && accounts[cleanEmail]?.state) {
           state = { ...JSON.parse(JSON.stringify(EMPTY_STATE)), ...accounts[cleanEmail].state, memberEmail: cleanEmail };
+          if (window.innerWidth < 768) {
+            state.activeDay = 'profile';
+            activeChatHandle = '';
+          }
           isSignedIn = true;
           selectedTrainDay = getDefaultTrainingDayKey();
           selectedNutritionDay = getDefaultTrainingDayKey();
