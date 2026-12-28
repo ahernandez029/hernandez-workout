@@ -1220,6 +1220,8 @@
             memberAvatar: safeAvatar,
             splitName: state.splitName || 'Upper / Lower Athletic',
             workoutsPerDay: state.workoutsPerDay || 3,
+            trainingWeek: Number(state.trainingWeek || 1),
+            weeklyBenchReports: Array.isArray(state.weeklyBenchReports) ? state.weeklyBenchReports.slice(0, 52) : [],
             sundayReminderEnabled: state.sundayReminderEnabled !== false,
             profile: state.profile || {},
             goals: state.goals || {},
@@ -1233,6 +1235,7 @@
               proteinGrams: state.nutrition?.proteinGrams || 195,
               carbsGrams: state.nutrition?.carbsGrams || 211,
               fatGrams: state.nutrition?.fatGrams || 75,
+              weekNumber: Number(state.nutrition?.weekNumber || 1),
               dailyLogs: state.nutrition?.dailyLogs || {},
               macroHistory: Array.isArray(state.nutrition?.macroHistory) ? state.nutrition.macroHistory.slice(0, 60) : []
             },
@@ -1433,8 +1436,13 @@
         const map = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri' };
         return map[dow] || 'mon';
       }
+      function getDefaultNutritionDayKey() {
+        const dow = new Date().getDay();
+        const map = { 0: 'sun', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+        return map[dow] || 'mon';
+      }
       let selectedTrainDay = getDefaultTrainingDayKey();
-      let selectedNutritionDay = getDefaultTrainingDayKey();
+      let selectedNutritionDay = getDefaultNutritionDayKey();
       let forceSundayPreview = false;
       let sundayBannerDismissedDate = '';
       let sundayBrowserNotifiedDate = '';
@@ -1445,6 +1453,16 @@
         { key: 'wed', label: 'Wed', focus: 'Shoulders & Core' },
         { key: 'thu', label: 'Thu', focus: 'Upper Strength' },
         { key: 'fri', label: 'Fri', focus: 'Legs & Conditioning' }
+      ];
+
+      const NUTRITION_DAYS = [
+        { key: 'mon', label: 'Mon' },
+        { key: 'tue', label: 'Tue' },
+        { key: 'wed', label: 'Wed' },
+        { key: 'thu', label: 'Thu' },
+        { key: 'fri', label: 'Fri' },
+        { key: 'sat', label: 'Sat' },
+        { key: 'sun', label: 'Sun' }
       ];
 
       const DAY_CATALOG_GROUPS = {
@@ -1872,6 +1890,8 @@
         memberAvatar: '',
         splitName: 'Upper / Lower Athletic',
         workoutsPerDay: 3,
+        trainingWeek: 1,
+        weeklyBenchReports: [],
         friends: [],
         friendMessages: {},
         friendRequests: [],
@@ -1893,7 +1913,7 @@
           muscleGoalDate: ''
         },
         goals: { startWeight: 0, latestWeight: 0, targetWeight: 0, targetDate: '2027-12-06', weightHistory: [] },
-        nutrition: { calories: 0, proteinGrams: 0, carbsGrams: 0, fatGrams: 0, dailyLogs: {}, macroHistory: [] },
+        nutrition: { calories: 0, proteinGrams: 0, carbsGrams: 0, fatGrams: 0, weekNumber: 1, dailyLogs: {}, macroHistory: [] },
         days: { mon: { prescribed: [] }, tue: { prescribed: [] }, wed: { prescribed: [] }, thu: { prescribed: [] }, fri: { prescribed: [] } },
         history: []
       };
@@ -2644,6 +2664,235 @@
         });
       }
 
+      function isFlatBenchLiftName(name) {
+        const n = String(name || '').toLowerCase();
+        return /flat.*bench/.test(n) || (/bench\s*press/.test(n) && !/incline|decline|close[-\s]*grip|dumbbell|\bdb\b/.test(n));
+      }
+
+      function evaluateAndResetTrainingWeek(ws, currentDayLifts, dayMeta, activeDayFocus) {
+        captureDomSetInputs(ws, currentDayLifts);
+
+        const finishedWeek = Number(state.trainingWeek || 1);
+        const nextWeek = finishedWeek + 1;
+        let totalLifts = 0;
+        let completedLifts = 0;
+        let totalSets = 0;
+        let completedSets = 0;
+        let daysTrained = 0;
+        const weekFeels = [];
+
+        let benchLiftRef = null;
+        let benchSetsTotal = 0;
+        let benchSetsDone = 0;
+        const benchFeels = [];
+        const benchLoggedWeights = [];
+
+        const roundToFive = (val) => Math.max(45, Math.round(Number(val) / 5) * 5);
+
+        DAYS.forEach(d => {
+          const dayLifts = state.days?.[d.key]?.prescribed || [];
+          let dayHadWork = false;
+          dayLifts.forEach(lift => {
+            totalLifts += 1;
+            const nSets = Math.max(1, Number(lift.sets || 3));
+            const compArr = Array.isArray(lift.completedSets) ? lift.completedSets : Array(nSets).fill(Boolean(lift.done));
+            const doneSetCount = compArr.slice(0, nSets).filter(Boolean).length;
+            totalSets += nSets;
+            completedSets += doneSetCount;
+            if (lift.done || doneSetCount === nSets) completedLifts += 1;
+            if (lift.done || doneSetCount > 0) dayHadWork = true;
+
+            const feelArr = Array.isArray(lift.setFeels) ? lift.setFeels : [];
+            for (let sIdx = 0; sIdx < nSets; sIdx++) {
+              if (compArr[sIdx] || lift.done) {
+                const fVal = Number(feelArr[sIdx] ?? lift.feel ?? 3);
+                if (!Number.isNaN(fVal)) weekFeels.push(fVal);
+              }
+            }
+
+            if (isFlatBenchLiftName(lift.name)) {
+              benchLiftRef = lift;
+              benchSetsTotal += nSets;
+              benchSetsDone += doneSetCount;
+              const wArr = Array.isArray(lift.setWeights) ? lift.setWeights : [];
+              wArr.forEach(w => {
+                const parsed = parseFloat(String(w || '').trim());
+                if (!Number.isNaN(parsed) && parsed > 0) benchLoggedWeights.push(parsed);
+              });
+              for (let sIdx = 0; sIdx < nSets; sIdx++) {
+                if (compArr[sIdx] || lift.done) {
+                  const fVal = Number(feelArr[sIdx] ?? lift.feel ?? 3);
+                  if (!Number.isNaN(fVal)) benchFeels.push(fVal);
+                }
+              }
+              if (!benchFeels.length && lift.feel) benchFeels.push(Number(lift.feel));
+            }
+          });
+          if (dayHadWork) daysTrained += 1;
+        });
+
+        const weekAvgFeel = weekFeels.length
+          ? (weekFeels.reduce((a, b) => a + b, 0) / weekFeels.length)
+          : 3.0;
+        const benchAvgFeel = benchFeels.length
+          ? (benchFeels.reduce((a, b) => a + b, 0) / benchFeels.length)
+          : weekAvgFeel;
+
+        const profileMaxMatch = String(state.profile?.muscleCurrentMax || '').match(/(\d+(?:\.\d+)?)/);
+        const fallbackBenchW = parseFloat(String(benchLiftRef?.weight || benchLiftRef?.defaultWeight || ''))
+          || (profileMaxMatch ? parseFloat(profileMaxMatch[1]) : 0)
+          || 135;
+        const currentBenchWeight = roundToFive(benchLoggedWeights.length ? Math.max(...benchLoggedWeights) : fallbackBenchW);
+
+        const goalBenchWeight = 225;
+        const goalDateMs = new Date(2027, 11, 1).getTime();
+        const weeksRemaining = Math.max(1, Math.round((goalDateMs - Date.now()) / (7 * 24 * 60 * 60 * 1000)));
+        const lbsToGoalNow = Math.max(0, goalBenchWeight - currentBenchWeight);
+
+        let nextBenchWeight = currentBenchWeight;
+        let nextBenchSets = 3;
+        let nextBenchReps = currentBenchWeight >= 205 ? '3–5' : currentBenchWeight >= 185 ? '4–6' : '5–6';
+        let benchRationale = '';
+
+        if (currentBenchWeight >= goalBenchWeight) {
+          if (benchSetsTotal > 0 && benchSetsDone >= benchSetsTotal && benchAvgFeel <= 3.3) {
+            nextBenchWeight = roundToFive(currentBenchWeight + 5);
+            nextBenchSets = 4;
+            nextBenchReps = '3–5';
+            benchRationale = `You hit ${currentBenchWeight} lbs cleanly (avg feel ${benchAvgFeel.toFixed(1)}/5). Bumping to ${nextBenchWeight} lbs for 4×3–5 builds strength margin above your 225 × 3 by Dec 2027 target.`;
+          } else {
+            nextBenchWeight = goalBenchWeight;
+            nextBenchSets = 4;
+            nextBenchReps = '3–4';
+            benchRationale = `Holding 225 lbs for 4×3–4 (avg feel ${benchAvgFeel.toFixed(1)}/5) to lock in clean, repeatable triples ahead of Dec 2027.`;
+          }
+        } else if (benchSetsDone === 0) {
+          nextBenchWeight = currentBenchWeight;
+          nextBenchSets = 3;
+          nextBenchReps = nextBenchWeight >= 205 ? '3–5' : '5–6';
+          benchRationale = `No Flat Bench sets were completed this week, so we held ${nextBenchWeight} lbs (${nextBenchSets}×${nextBenchReps}) to re-establish your groove toward 225 × 3 by Dec 2027 (${lbsToGoalNow} lbs to go over ~${weeksRemaining} wks).`;
+        } else if (benchAvgFeel >= 4.2) {
+          nextBenchWeight = roundToFive(Math.max(45, currentBenchWeight - 5));
+          nextBenchSets = 3;
+          nextBenchReps = nextBenchWeight >= 205 ? '3–5' : '5–6';
+          benchRationale = `Flat Bench felt heavily fatigued (${benchAvgFeel.toFixed(1)}/5 at ${currentBenchWeight} lbs). Stepping back 5 lbs to ${nextBenchWeight} lbs (${nextBenchSets}×${nextBenchReps}) clears fatigue so you rebound stronger toward 225 × 3 by Dec 2027 (${lbsToGoalNow} lbs remaining).`;
+        } else if (benchAvgFeel <= 2.6 && benchSetsDone >= benchSetsTotal) {
+          nextBenchWeight = roundToFive(currentBenchWeight + 5);
+          nextBenchSets = 4;
+          nextBenchReps = nextBenchWeight >= 205 ? '3–5' : nextBenchWeight >= 185 ? '4–6' : '5–6';
+          benchRationale = `Strong, controlled Flat Bench week at ${currentBenchWeight} lbs (${benchSetsDone}/${benchSetsTotal} sets, feel ${benchAvgFeel.toFixed(1)}/5). Moving up +5 lbs to ${nextBenchWeight} lbs (${nextBenchSets}×${nextBenchReps}) keeps progressive overload on pace for 225 × 3 by Dec 2027 (${Math.max(0, goalBenchWeight - nextBenchWeight)} lbs left across ~${weeksRemaining} wks).`;
+        } else if (benchAvgFeel <= 3.5 && benchSetsDone >= benchSetsTotal) {
+          nextBenchWeight = roundToFive(currentBenchWeight + 5);
+          nextBenchSets = 3;
+          nextBenchReps = nextBenchWeight >= 205 ? '3–5' : nextBenchWeight >= 185 ? '4–6' : '5–6';
+          benchRationale = `Completed all ${benchSetsTotal} Flat Bench sets at ${currentBenchWeight} lbs with solid effort (${benchAvgFeel.toFixed(1)}/5). Bumping +5 lbs to ${nextBenchWeight} lbs (${nextBenchSets}×${nextBenchReps}) maintains steady progression toward 225 × 3 by Dec 2027 (${Math.max(0, goalBenchWeight - nextBenchWeight)} lbs left).`;
+        } else {
+          nextBenchWeight = currentBenchWeight;
+          nextBenchSets = benchAvgFeel <= 3.8 ? 4 : 3;
+          nextBenchReps = nextBenchWeight >= 205 ? '3–5' : nextBenchWeight >= 185 ? '4–6' : '5–6';
+          benchRationale = `Flat Bench at ${currentBenchWeight} lbs was demanding (${benchSetsDone}/${benchSetsTotal} sets, feel ${benchAvgFeel.toFixed(1)}/5). Holding ${nextBenchWeight} lbs for ${nextBenchSets}×${nextBenchReps} builds bar speed and quality volume before the next +5 lb jump toward 225 × 3 by Dec 2027.`;
+        }
+
+        // Update next week's workouts/sets across Mon-Fri and reset completion state for the new week
+        DAYS.forEach(d => {
+          const dayLifts = state.days?.[d.key]?.prescribed || [];
+          dayLifts.forEach(lift => {
+            if (isFlatBenchLiftName(lift.name)) {
+              lift.weight = String(nextBenchWeight);
+              lift.defaultWeight = String(nextBenchWeight);
+              lift.sets = nextBenchSets;
+              lift.reps = nextBenchReps;
+            } else {
+              const prevSets = Math.max(1, Number(lift.sets || 3));
+              const compArr = Array.isArray(lift.completedSets) ? lift.completedSets : Array(prevSets).fill(Boolean(lift.done));
+              const doneCnt = compArr.slice(0, prevSets).filter(Boolean).length;
+              const feelArr = Array.isArray(lift.setFeels) ? lift.setFeels : [];
+              const liftFeels = [];
+              for (let sIdx = 0; sIdx < prevSets; sIdx++) {
+                if (compArr[sIdx] || lift.done) liftFeels.push(Number(feelArr[sIdx] ?? lift.feel ?? 3));
+              }
+              const liftAvgFeel = liftFeels.length
+                ? (liftFeels.reduce((a, b) => a + b, 0) / liftFeels.length)
+                : Number(lift.feel || 3);
+
+              const wArr = Array.isArray(lift.setWeights) ? lift.setWeights : [];
+              const loggedNums = wArr.map(x => parseFloat(String(x || '').trim())).filter(n => !Number.isNaN(n) && n > 0);
+              const rawBase = lift.weight || lift.defaultWeight || 'BW';
+              const baseNum = loggedNums.length ? Math.max(...loggedNums) : parseFloat(String(rawBase));
+
+              if (rawBase !== 'BW' && !Number.isNaN(baseNum) && baseNum > 0) {
+                let updatedW = String(rawBase);
+                if (doneCnt >= prevSets && liftAvgFeel <= 2.3) {
+                  if (isDumbbellLiftName(lift.name)) {
+                    const dbCfg = getAdjustableDumbbellConfig();
+                    updatedW = snapDumbbellWeightValue(baseNum + (dbCfg.enabled ? dbCfg.step : 5));
+                  } else {
+                    updatedW = String(Math.max(5, Math.round((baseNum + 5) / 5) * 5));
+                  }
+                } else if (loggedNums.length) {
+                  updatedW = isDumbbellLiftName(lift.name) ? snapDumbbellWeightValue(baseNum) : String(baseNum);
+                }
+                lift.weight = updatedW;
+                lift.defaultWeight = updatedW;
+              }
+              if (prevSets > 1) {
+                if (liftAvgFeel >= 4.3) {
+                  lift.sets = Math.max(2, prevSets - 1);
+                } else if (weekAvgFeel <= 3.6 && prevSets < 3) {
+                  lift.sets = 3;
+                }
+              }
+            }
+
+            const resetSets = Math.max(1, Number(lift.sets || 3));
+            lift.done = false;
+            lift.completedSets = Array(resetSets).fill(false);
+            lift.setWeights = Array(resetSets).fill('');
+            lift.setReps = Array(resetSets).fill('');
+            lift.setFeels = Array(resetSets).fill(3);
+            lift.feel = 3;
+          });
+        });
+
+        const weekSummary = `Week ${finishedWeek}: Trained ${daysTrained}/5 days, completed ${completedLifts}/${totalLifts} exercises (${completedSets}/${totalSets} sets), average Rep Feel ${weekAvgFeel.toFixed(1)}/5.`;
+        const nextBenchPlan = `Flat Barbell Bench Press: ${nextBenchSets} sets × ${nextBenchReps} @ ${nextBenchWeight} lbs`;
+        const dateStr = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+        state.trainingWeek = nextWeek;
+        state.weeklyBenchReports = Array.isArray(state.weeklyBenchReports) ? state.weeklyBenchReports : [];
+        state.weeklyBenchReports.unshift({
+          id: `wk-${Date.now()}`,
+          weekNumber: finishedWeek,
+          nextWeekNumber: nextWeek,
+          date: dateStr,
+          weekSummary,
+          nextBenchPlan,
+          benchRationale,
+          currentBenchWeight,
+          nextBenchWeight,
+          goalLabel: '225 × 3 by Dec 2027'
+        });
+
+        state.history = Array.isArray(state.history) ? state.history : [];
+        state.history.unshift({
+          title: `${dayMeta.label} — ${activeDayFocus.label} (Week ${finishedWeek} Complete)`,
+          date: dateStr,
+          summary: `${weekSummary} Next Flat Bench: ${nextBenchPlan}.`
+        });
+
+        state.lastDayEvaluation = {
+          dayLabel: `Week ${finishedWeek} → Week ${nextWeek}`,
+          note: `${weekSummary} Next Flat Bench: ${nextBenchPlan} — see Progress for full rationale.`
+        };
+
+        selectedTrainDay = 'mon';
+        syncDefaultTimerForDay('mon');
+        syncProfileToCloud();
+        renderHeaderAndOverview();
+        renderWorkspace();
+        showToast(`Week ${finishedWeek} evaluated! Week ${nextWeek} started — view your Flat Bench summary in Progress.`);
+      }
+
       function renderWorkspace() {
         const ws = document.getElementById('dayWorkspace');
         const restPanel = document.getElementById('restTimerPanel');
@@ -3155,7 +3404,7 @@
 
                 ${lifts.length ? `
                   <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div class="text-xs text-slate-600">Finished your ${dayMeta.label} workout? Submit to log it in <strong>Progress</strong> and auto-tune upcoming sets.</div>
+                    <div class="text-xs text-slate-600">${selectedTrainDay === 'fri' ? 'Finished your Fri workout? Submit to evaluate the full week, log your 225 × 3 Flat Bench plan in <strong>Progress</strong>, and reset for the new week.' : `Finished your ${dayMeta.label} workout? Submit to log it in <strong>Progress</strong> and auto-tune upcoming sets.`}</div>
                     <button id="completeDayBtn" type="button" class="btn-primary-neon px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
                       Complete &amp; Evaluate ${dayMeta.label}
                     </button>
@@ -3430,6 +3679,10 @@
           });
           document.getElementById('completeDayBtn')?.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to evaluate your workout.')) return;
+            if (selectedTrainDay === 'fri') {
+              evaluateAndResetTrainingWeek(ws, lifts, dayMeta, activeDayFocus);
+              return;
+            }
             const feels = lifts.map(l => Number(l.feel || 3));
             const avgFeel = feels.length ? (feels.reduce((a, b) => a + b, 0) / feels.length) : 3;
             const note = avgFeel <= 2.0
@@ -3483,7 +3736,7 @@
                 <section class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 space-y-4 ${isDayComplete ? 'border-emerald-300 bg-emerald-50/30' : ''}">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      ${DAYS.map(d => {
+                      ${NUTRITION_DAYS.map(d => {
                         const dDone = isNutritionDayCompleted(d.key);
                         const isSel = d.key === selectedNutritionDay;
                         const pillCls = dDone
@@ -3500,7 +3753,7 @@
                   </div>
 
                   <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-base font-extrabold text-slate-900">Daily Macro Progress (${selectedNutritionDay.toUpperCase()})</h3>
+                    <h3 class="text-base font-extrabold text-slate-900">Daily Macro Progress (Wk ${Number(state.nutrition?.weekNumber || 1)} · ${selectedNutritionDay.toUpperCase()})</h3>
                     ${isDayComplete ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">Completed ✓</span>' : ''}
                   </div>
 
@@ -3970,15 +4223,23 @@
               carbs: Number(document.getElementById('nutCarbs').value || 0),
               fat: Number(document.getElementById('nutFat').value || 0)
             };
+            const submittedDay = selectedNutritionDay;
+            const currentNutWeek = Number(state.nutrition?.weekNumber || 1);
             state.nutrition.dailyLogs = state.nutrition.dailyLogs || {};
-            state.nutrition.dailyLogs[selectedNutritionDay] = entry;
+            state.nutrition.dailyLogs[submittedDay] = entry;
             state.nutrition.macroHistory = Array.isArray(state.nutrition.macroHistory) ? state.nutrition.macroHistory : [];
             state.nutrition.macroHistory.unshift({
               id: `nut-${Date.now()}`,
-              dayLabel: selectedNutritionDay.toUpperCase(),
+              dayLabel: `WK ${currentNutWeek} · ${submittedDay.toUpperCase()}`,
               date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
               ...entry
             });
+            const isSundayRollover = submittedDay === 'sun';
+            if (isSundayRollover) {
+              state.nutrition.dailyLogs = {};
+              state.nutrition.weekNumber = currentNutWeek + 1;
+              selectedNutritionDay = 'mon';
+            }
             const hadScreenshot = Boolean(state.nutrition.screenshot);
             const synced = await syncProfileToCloud();
             if (synced || !cloudDb || !cloudUser) {
@@ -3989,6 +4250,8 @@
             renderWorkspace();
             if (hadScreenshot && !synced && cloudDb && cloudUser) {
               showToast('Saved locally (screenshot kept until cloud sync succeeds).');
+            } else if (isSundayRollover) {
+              showToast(`Sunday macros saved to Progress! Moved to Nutrition Week ${state.nutrition.weekNumber} and cleared daily logs.`);
             } else {
               showToast('Saved daily macros (screenshot cleared).');
             }
@@ -4007,6 +4270,7 @@
         }
         const weightHist = isSignedIn && Array.isArray(g.weightHistory) ? [...g.weightHistory] : [];
         const workoutHist = isSignedIn && Array.isArray(state.history) ? [...state.history] : [];
+        const weeklyReports = isSignedIn && Array.isArray(state.weeklyBenchReports) ? [...state.weeklyBenchReports] : [];
         const macroHist = isSignedIn && Array.isArray(state.nutrition?.macroHistory) ? [...state.nutrition.macroHistory] : [];
 
         const firstRecordedW = weightHist.length ? Number(weightHist[0].weight || 0) : 0;
@@ -4171,6 +4435,41 @@
               </section>
             </div>
 
+            <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-widest text-red-600">Weekly Evaluation · Goal: 225 × 3 by Dec 2027</span>
+                  <h3 class="text-base font-extrabold text-slate-900">Weekly Training Summary &amp; Flat Bench Press Plan</h3>
+                </div>
+                <span class="text-xs font-bold text-slate-500">${weeklyReports.length} ${weeklyReports.length === 1 ? 'week' : 'weeks'} reviewed</span>
+              </div>
+              ${weeklyReports.length ? `
+                <div class="space-y-2.5 max-h-80 overflow-y-auto custom-scroll pr-1">
+                  ${weeklyReports.map((rep, idx) => `
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-extrabold text-slate-900">Week ${Number(rep.weekNumber || 1)} Review → Week ${Number(rep.nextWeekNumber || (Number(rep.weekNumber || 1) + 1))} Plan</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-50 border border-red-200 text-red-700">${escapeHtml(rep.goalLabel || '225 × 3 by Dec 2027')}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="text-[10px] font-bold text-slate-400">${escapeHtml(rep.date || 'Recent')}</span>
+                          <button type="button" data-del-weekly-report="${idx}" title="Remove weekly review" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer">
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                      <p class="text-[11px] text-slate-700 leading-relaxed"><strong>Week Summary:</strong> ${escapeHtml(rep.weekSummary || '')}</p>
+                      <div class="rounded-lg bg-white border border-red-200/80 p-2.5 space-y-1">
+                        <div class="text-[11px] font-extrabold text-red-700">Next Week Target: ${escapeHtml(rep.nextBenchPlan || '')}</div>
+                        <p class="text-[11px] text-slate-700 leading-relaxed"><strong>Why this Flat Bench plan:</strong> ${escapeHtml(rep.benchRationale || '')}</p>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-xs text-slate-500 rounded-xl bg-slate-50 border border-slate-200 p-3.5">No weekly review yet. Submit <strong>Friday's</strong> workout in <strong>Train</strong> to evaluate the full week and generate next week's Flat Bench Press sets &amp; weights toward <strong>225 × 3 by December 2027</strong>.</p>`}
+            </section>
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
               <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
                 <div class="flex items-center justify-between">
@@ -4304,6 +4603,18 @@
           });
         });
 
+        ws.querySelectorAll('[data-del-weekly-report]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!requireSignedIn('Sign in first to remove weekly reviews.')) return;
+            const idx = Number(btn.getAttribute('data-del-weekly-report'));
+            if (Number.isNaN(idx) || !Array.isArray(state.weeklyBenchReports)) return;
+            state.weeklyBenchReports.splice(idx, 1);
+            syncProfileToCloud();
+            renderWorkspace();
+            showToast('Weekly review removed.');
+          });
+        });
+
         ws.querySelectorAll('[data-del-macro-hist]').forEach(btn => {
           btn.addEventListener('click', () => {
             if (!requireSignedIn('Sign in first to remove macro items.')) return;
@@ -4340,6 +4651,7 @@
 
       function getActiveOpenModal() {
         const candidates = [
+          document.getElementById('exercisePreviewModal'),
           document.getElementById('nutScreenshotLightbox'),
           document.getElementById('onboardingModal'),
           document.getElementById('cloudSyncModal')
@@ -4395,7 +4707,9 @@
 
         if (e.key === 'Escape') {
           e.preventDefault();
-          if (activeModal.id === 'nutScreenshotLightbox') {
+          if (activeModal.id === 'exercisePreviewModal') {
+            activeModal.classList.add('hidden');
+          } else if (activeModal.id === 'nutScreenshotLightbox') {
             activeModal.classList.add('hidden');
           } else if (activeModal.id === 'onboardingModal') {
             closeOnboardingModal();
@@ -4448,7 +4762,7 @@
           }
           isSignedIn = true;
           selectedTrainDay = getDefaultTrainingDayKey();
-          selectedNutritionDay = getDefaultTrainingDayKey();
+          selectedNutritionDay = getDefaultNutritionDayKey();
           closeAuthModal();
           renderAll();
           showToast(`Signed in as ${getCapitalizedMemberName(state)}!`);
@@ -4458,7 +4772,7 @@
         state.memberEmail = cleanEmail;
         isSignedIn = true;
         selectedTrainDay = getDefaultTrainingDayKey();
-        selectedNutritionDay = getDefaultTrainingDayKey();
+        selectedNutritionDay = getDefaultNutritionDayKey();
         saveLocalStateBackup();
         closeAuthModal();
         renderAll();
@@ -4800,7 +5114,7 @@
               }
             }
             if (tab === 'train') selectedTrainDay = getDefaultTrainingDayKey();
-            if (tab === 'nutrition') selectedNutritionDay = getDefaultTrainingDayKey();
+            if (tab === 'nutrition') selectedNutritionDay = getDefaultNutritionDayKey();
             renderAll();
           });
         });
