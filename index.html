@@ -3896,11 +3896,15 @@
             }
             const feels = lifts.map(l => Number(l.feel || 3));
             const avgFeel = feels.length ? (feels.reduce((a, b) => a + b, 0) / feels.length) : 3;
-            const note = avgFeel <= 2.0
-              ? `Easy, crisp session (${avgFeel.toFixed(1)}/5): bumped upcoming weights.`
-              : avgFeel >= 4.2
-                ? `Hard session / high fatigue (${avgFeel.toFixed(1)}/5): trimmed 1 set on upcoming days.`
-                : `Balanced session (${avgFeel.toFixed(1)}/5): held upcoming targets steady.`;
+            const note = avgFeel <= 1.5
+              ? `Super easy session (${avgFeel.toFixed(1)}/5): weights felt light — ready to bump up next week.`
+              : avgFeel <= 2.4
+                ? `Easy, crisp session (${avgFeel.toFixed(1)}/5): smooth control — on track to progress next week.`
+                : avgFeel <= 3.4
+                  ? `Solid, balanced session (${avgFeel.toFixed(1)}/5): good working effort — targets held steady.`
+                  : avgFeel <= 4.1
+                    ? `Challenging session (${avgFeel.toFixed(1)}/5): tough working sets — holding targets steady to build strength.`
+                    : `Max effort / high fatigue (${avgFeel.toFixed(1)}/5): heavy strain — prioritizing recovery on upcoming sets.`;
             state.lastDayEvaluation = { dayLabel: dayMeta.label, note };
             state.history = state.history || [];
             state.history.unshift({ title: `${dayMeta.label} — ${activeDayFocus.label}`, date: 'Just Now', summary: note });
