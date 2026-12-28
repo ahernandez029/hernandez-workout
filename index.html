@@ -3506,14 +3506,15 @@
                   const setReps = Array.isArray(lift.setReps) ? lift.setReps : Array(numSets).fill('');
                   const rawSuggestedW = lift.weight || lift.defaultWeight || 'BW';
                   const isDbLift = rawSuggestedW !== 'BW' && isDumbbellLiftName(lift.name);
+                  const isCableChestFlyMid = rawSuggestedW !== 'BW' && /^cable\s+chest\s+flyes\s*\(mid\)$/i.test(String(lift.name || '').trim());
                   const suggestedW = isDbLift ? snapDumbbellWeightValue(rawSuggestedW) : rawSuggestedW;
                   const adjCfg = isDbLift ? getAdjustableDumbbellConfig() : null;
                   const loadLabelText = suggestedW === 'BW'
                     ? 'Bodyweight'
-                    : `${escapeHtml(suggestedW)} lbs${isDbLift ? ` (per hand${adjCfg?.enabled ? ` · ${adjCfg.range} lbs, ${adjCfg.step}s` : ''})` : ''}`;
+                    : `${escapeHtml(suggestedW)} lbs${isDbLift ? ` (per hand${adjCfg?.enabled ? ` · ${adjCfg.range} lbs, ${adjCfg.step}s` : ''})` : isCableChestFlyMid ? ' (each pulley / per side)' : ''}`;
                   const placeholderWeightText = suggestedW === 'BW'
                     ? 'BW'
-                    : `${escapeHtml(suggestedW)} lbs${isDbLift ? ' / hand' : ''}`;
+                    : `${escapeHtml(suggestedW)} lbs${isDbLift ? ' / hand' : isCableChestFlyMid ? ' / pulley' : ''}`;
                   const restMeta = getLiftRestMeta(lift);
 
                   return `
