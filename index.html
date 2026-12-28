@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hernandez Fit" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <title>Hernandez Workout Plan — Club Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -823,14 +825,30 @@
       let hasLoadedInitialRequests = false;
       const seededChatPairs = new Set();
 
+      function isIosDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent || '')
+          || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints || 0) > 1);
+      }
+
+      function isStandalonePwa() {
+        return Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true);
+      }
+
       function syncBrowserAlertsBtn() {
         const btn = document.getElementById('enableBrowserAlertsBtn');
         if (!btn) return;
         if (typeof Notification === 'undefined') {
-          btn.textContent = 'Alerts Unsupported';
-          btn.disabled = true;
+          if (isIosDevice() && !isStandalonePwa()) {
+            btn.disabled = false;
+            btn.textContent = 'iPhone: Add to Home Screen';
+            btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white hover:bg-slate-100 border border-amber-300 text-amber-900 cursor-pointer';
+          } else {
+            btn.textContent = 'In-App Alerts Only';
+            btn.disabled = true;
+          }
           return;
         }
+        btn.disabled = false;
         if (Notification.permission === 'granted') {
           btn.textContent = 'Browser Alerts: ON ✓';
           btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 border border-emerald-300 text-emerald-900 cursor-pointer';
@@ -1049,7 +1067,7 @@
         friendChatSubs.clear();
       }
 
-      function attachFriendChatListener(friendHandle) {
+      function attachFriendChatListener(friendHandle, forceReconnect = false) {
         const fh = normalizeMemberHandle(friendHandle);
         if (!fh || !cloudDb || !cloudUser || !fb) return;
         const myHandle = normalizeMemberHandle(state.memberHandle);
@@ -1058,7 +1076,7 @@
         if (!pairId) return;
 
         const existingSub = friendChatSubs.get(pairId);
-        if (existingSub && existingSub.myHandle === myHandle && existingSub.friendHandle === fh) {
+        if (!forceReconnect && existingSub && existingSub.myHandle === myHandle && existingSub.friendHandle === fh) {
           return;
         }
         if (existingSub) {
@@ -1067,7 +1085,7 @@
         }
 
         const msgsCol = fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'chats', pairId, 'messages');
-        const unsub = fb.onSnapshot(msgsCol, (snap) => {
+        const applyMessagesSnapshot = (snap) => {
           const currentMyHandle = normalizeMemberHandle(state.memberHandle);
           const items = parseChatSnapshot(snap, currentMyHandle);
           state.friendMessages = state.friendMessages || {};
@@ -1079,10 +1097,27 @@
             lastSeenMessageCounts[fh] = items.length;
             unreadChatCounts[fh] = 0;
           } else if (typeof lastSeenMessageCounts[fh] === 'number' && items.length > lastSeenMessageCounts[fh]) {
-            const newIncoming = items.slice(lastSeenMessageCounts[fh]).filter(m => m.sender === 'them').length;
-            if (newIncoming > 0) {
-              unreadChatCounts[fh] = (unreadChatCounts[fh] || 0) + newIncoming;
+            const incomingMsgs = items.slice(lastSeenMessageCounts[fh]).filter(m => m.sender === 'them');
+            if (incomingMsgs.length > 0) {
+              unreadChatCounts[fh] = (unreadChatCounts[fh] || 0) + incomingMsgs.length;
+              const latestMsg = incomingMsgs[incomingMsgs.length - 1];
               showToast(`New message from @${fh}!`);
+              showClubPopup({
+                id: `dm-${pairId}-${latestMsg.id || items.length}`,
+                title: `New Message · @${fh}`,
+                body: latestMsg.text || 'Sent you a message',
+                actionLabel: 'Reply',
+                onAction: () => {
+                  if (window.innerWidth < 768) {
+                    ensureMobileBackGuard('friends');
+                    state.activeDay = 'friends';
+                  } else {
+                    toggleFriendsPanel(true);
+                  }
+                  openFriendChat(fh);
+                  renderAll();
+                }
+              });
             }
             lastSeenMessageCounts[fh] = items.length;
           } else {
@@ -1090,17 +1125,28 @@
           }
 
           refreshOpenChatUi(fh);
-        }, (err) => {
+        };
+
+        const unsub = fb.onSnapshot(msgsCol, applyMessagesSnapshot, (err) => {
           console.warn('Chat listener error:', err);
+          if (friendChatSubs.get(pairId)?.unsub === unsub) {
+            friendChatSubs.delete(pairId);
+          }
           if (err?.code === 'permission-denied') {
             showToast('Chat sync blocked by Firestore rules — publish chat read/create rules.');
           }
         });
 
         friendChatSubs.set(pairId, { unsub, myHandle, friendHandle: fh });
+
+        if (forceReconnect && typeof fb.getDocs === 'function') {
+          fb.getDocs(msgsCol).then(applyMessagesSnapshot).catch((err) => {
+            console.warn('Chat refresh fetch warning:', err);
+          });
+        }
       }
 
-      function syncBackgroundFriendChatListeners() {
+      function syncBackgroundFriendChatListeners(forceReconnect = false) {
         if (!cloudDb || !cloudUser || !fb) {
           clearAllFriendChatListeners();
           return;
@@ -1133,7 +1179,7 @@
           }
         }
 
-        desiredHandles.forEach(fh => attachFriendChatListener(fh));
+        desiredHandles.forEach(fh => attachFriendChatListener(fh, forceReconnect));
       }
 
       function subscribeToCloudFriendRequests() {
@@ -1195,7 +1241,7 @@
           }
           syncBackgroundFriendChatListeners();
           renderFriendsDock();
-          if (state.activeDay === 'friends') renderWorkspace();
+          if (state.activeDay === 'friends' && !activeChatHandle) renderWorkspace();
         }, (err) => console.warn('Friend requests listener warning:', err));
       }
 
@@ -1440,7 +1486,7 @@
             });
             publicDirectoryMap = nextMap;
             renderFriendsDock();
-            if (state.activeDay === 'friends') renderWorkspace();
+            if (state.activeDay === 'friends' && !activeChatHandle) renderWorkspace();
           }, (err) => console.warn('Directory listener warning:', err));
 
           if (authUnsub) { try { authUnsub(); } catch {} authUnsub = null; }
@@ -2198,7 +2244,7 @@
         if (Array.isArray(state.friendMessages?.[clean])) {
           lastSeenMessageCounts[clean] = state.friendMessages[clean].length;
         }
-        attachFriendChatListener(clean);
+        attachFriendChatListener(clean, true);
         renderFriendsDock();
         if (state.activeDay === 'friends') renderWorkspace();
       }
@@ -3100,6 +3146,8 @@
                 } catch (err) {
                   showToast('Message failed to send: ' + (err?.message || 'Check connection'));
                 }
+              } else {
+                showToast('Cloud chat offline — sign out and sign back in to sync messages.');
               }
             });
             return;
@@ -5715,6 +5763,11 @@
           const text = (inp?.value || '').trim();
           if (!cleanChat || !text) return;
           const myHandle = normalizeMemberHandle(state.memberHandle);
+          if (!myHandle) {
+            showToast('Set your @handle in Profile & Goals first.');
+            openOnboardingModal();
+            return;
+          }
           const timeStr = formatChatTime();
           state.friendMessages = state.friendMessages || {};
           state.friendMessages[cleanChat] = Array.isArray(state.friendMessages[cleanChat]) ? state.friendMessages[cleanChat] : [];
@@ -5735,7 +5788,18 @@
             } catch (err) {
               showToast('Message failed to send: ' + (err?.message || 'Check connection'));
             }
+          } else {
+            showToast('Cloud chat offline — sign out and sign back in to sync messages.');
           }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && isSignedIn) {
+            syncBackgroundFriendChatListeners(true);
+          }
+        });
+        window.addEventListener('online', () => {
+          if (isSignedIn) syncBackgroundFriendChatListeners(true);
         });
 
         // Onboarding Modal bindings
@@ -5743,7 +5807,19 @@
         document.getElementById('closeExercisePreviewBtn')?.addEventListener('click', () => document.getElementById('exercisePreviewModal')?.classList.add('hidden'));
         document.getElementById('exercisePreviewModal')?.addEventListener('click', (e) => { if (e.target.id === 'exercisePreviewModal') document.getElementById('exercisePreviewModal')?.classList.add('hidden'); });
         document.getElementById('enableBrowserAlertsBtn')?.addEventListener('click', async () => {
-          if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+          if (typeof Notification === 'undefined') {
+            if (isIosDevice() && !isStandalonePwa()) {
+              showClubPopup({
+                title: 'Enable iPhone Alerts',
+                body: 'In Safari, tap Share → Add to Home Screen, then open Hernandez Fit from your Home Screen icon to turn on alerts.',
+                actionLabel: 'Got it'
+              });
+            } else {
+              showToast('In-app alerts are active; this browser does not support system push notifications.');
+            }
+            return;
+          }
+          if (Notification.permission === 'default') {
             await Notification.requestPermission().catch(() => {});
           }
           syncBrowserAlertsBtn();
