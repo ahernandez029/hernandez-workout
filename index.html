@@ -4013,7 +4013,60 @@
             img.src = dataUrl;
           });
 
+          const extractEnergyBarMacros = (rawText) => {
+            const pre = String(rawText || '')
+              .replace(/(\d),(\d{3})\b/g, '$1$2')
+              .replace(/[|]/g, '/');
+            const lines = pre
+              .split(/\r?\n/)
+              .map(l => l.trim())
+              .filter(Boolean);
+
+            const summaryLines = [];
+            for (const line of lines) {
+              if (/^(breakfast|lunch|dinner|snacks?|copy from|edit|log more)\b/i.test(line)) break;
+              summaryLines.push(line);
+            }
+
+            const isEnergyStyle = summaryLines.some(l => /\benerg[yv]\b/i.test(l))
+              || (summaryLines.some(l => /\btargets\b/i.test(l)) && summaryLines.some(l => /\bconsumed\b/i.test(l)));
+            if (!isEnergyStyle) return null;
+
+            const grabMetric = (labelRe, minVal, maxVal) => {
+              for (let i = 0; i < summaryLines.length; i++) {
+                const line = summaryLines[i];
+                const m = line.match(labelRe);
+                if (!m) continue;
+                const after = line.slice(m.index + m[0].length);
+                const slashHit = after.match(/^[\s\-–—:=·~•_]*(\d{1,4}(?:\s*\.\s*\d{1,2})?)\s*\//);
+                const numHit = slashHit || after.match(/^[\s\-–—:=·~•_]*(\d{1,4}(?:\s*\.\s*\d{1,2})?)(?!\s*%)/);
+                if (numHit) {
+                  const val = Math.round(parseFloat(numHit[1].replace(/\s+/g, '')));
+                  if (!Number.isNaN(val) && val >= minVal && val <= maxVal) return val;
+                }
+                const nextLine = summaryLines[i + 1] || '';
+                const nextHit = nextLine.match(/^\s*[-–—:=·~•_]?\s*(\d{1,4}(?:\s*\.\s*\d{1,2})?)\s*\//);
+                if (nextHit) {
+                  const val = Math.round(parseFloat(nextHit[1].replace(/\s+/g, '')));
+                  if (!Number.isNaN(val) && val >= minVal && val <= maxVal) return val;
+                }
+              }
+              return 0;
+            };
+
+            return {
+              kcal: grabMetric(/\benerg[yv]\b/i, 50, 10000),
+              protein: grabMetric(/\bprotein\b/i, 1, 650),
+              carbs: grabMetric(/\b(?:net\s+|total\s+)?(?:carbs?|carbohydrates?)\b/i, 1, 900),
+              fat: grabMetric(/\b(?:total\s+)?fat\b/i, 1, 400)
+            };
+          };
+
           const extractTopSummaryMacros = (rawText, words = [], imgHeight = 0) => {
+            const energyParsed = extractEnergyBarMacros(rawText);
+            if (energyParsed && (energyParsed.kcal || energyParsed.protein || energyParsed.carbs || energyParsed.fat)) {
+              return energyParsed;
+            }
             const cleaned = normalizeOcrText(rawText);
             const lines = cleaned
               .split(/\r?\n/)
@@ -4168,8 +4221,26 @@
               let parsed = extractTopSummaryMacros(topText, topRes?.data?.words || [], topCrop.height);
               const logs = [`[Top Summary Crop]\n${topText.trim()}`];
 
-              // Ring-only pass: only when missing, and never let a non-ring/partial match overwrite a valid total
-              if (!parsed.kcal) {
+              // Energy-bar (e.g. Cronometer) fallback pass if Energy header started above y=0.06 or a bar line was missed
+              const isEnergyFormat = Boolean(extractEnergyBarMacros(topText));
+              const needsEnergyRetry = (isEnergyFormat && (!parsed.kcal || !parsed.protein || !parsed.carbs || !parsed.fat))
+                || (!parsed.kcal && !parsed.protein && !parsed.carbs && !parsed.fat);
+              if (needsEnergyRetry) {
+                const altCrop = await cropTopHeaderCanvas(dataUrl, { x: 0.01, y: 0.01, w: 0.98, h: 0.28 }, 2.8, 1.65, true);
+                const altRes = await window.Tesseract.recognize(altCrop.dataUrl, 'eng');
+                const altText = altRes?.data?.text || '';
+                const altEnergy = extractEnergyBarMacros(altText);
+                if (altEnergy) {
+                  logs.push(`[Energy Summary Crop]\n${altText.trim()}`);
+                  parsed.kcal = parsed.kcal || altEnergy.kcal;
+                  parsed.protein = parsed.protein || altEnergy.protein;
+                  parsed.carbs = parsed.carbs || altEnergy.carbs;
+                  parsed.fat = parsed.fat || altEnergy.fat;
+                }
+              }
+
+              // Ring-only pass: only when missing on non-Energy layouts, and never let a non-ring/partial match overwrite a valid total
+              if (!parsed.kcal && !isEnergyFormat) {
                 const ringCrop = await cropTopHeaderCanvas(dataUrl, { x: 0.05, y: 0.085, w: 0.34, h: 0.145 }, 3.2, 2.2, true);
                 const ringRes = await window.Tesseract.recognize(ringCrop.dataUrl, 'eng');
                 const ringText = normalizeOcrText(ringRes?.data?.text || '');
