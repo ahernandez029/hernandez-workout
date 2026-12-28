@@ -5375,10 +5375,37 @@
           || msg.includes('sandbox');
       }
 
+      function ensureMobileBackGuard(tab) {
+        if (window.innerWidth >= 768) return;
+        if (tab === 'profile') return;
+        try {
+          if (!window.history.state || !window.history.state.mobileClubGuard) {
+            window.history.pushState({ mobileClubGuard: true, tab }, '');
+          }
+        } catch {}
+      }
+
+      window.addEventListener('popstate', () => {
+        if (window.innerWidth >= 768) return;
+        const openModal = getActiveOpenModal();
+        if (openModal) {
+          if (openModal.id === 'onboardingModal') closeOnboardingModal();
+          else if (openModal.id === 'cloudSyncModal') closeAuthModal();
+          else openModal.classList.add('hidden');
+        }
+        if (state.activeDay !== 'profile' || activeChatHandle) {
+          activeChatHandle = '';
+          state.activeDay = 'profile';
+          renderAll();
+          window.scrollTo(0, 0);
+        }
+      });
+
       function bindGlobalUiEvents() {
         document.querySelectorAll('[data-quick-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
             const tab = btn.getAttribute('data-quick-tab') || 'profile';
+            ensureMobileBackGuard(tab);
             state.activeDay = tab;
             if (tab === 'friends' && activeChatHandle) {
               const clean = normalizeMemberHandle(activeChatHandle);
@@ -5534,6 +5561,7 @@
 
         // Sunday Weigh-In Banner buttons
         document.getElementById('sundayLogNowBtn')?.addEventListener('click', () => {
+          ensureMobileBackGuard('progress');
           state.activeDay = 'progress';
           renderAll();
         });
