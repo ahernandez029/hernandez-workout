@@ -4013,9 +4013,9 @@
             img.src = dataUrl;
           });
 
-          const extractEnergyBarMacros = (rawText) => {
+          const extractEnergyBarMacros = (rawText, words = []) => {
             const pre = String(rawText || '')
-              .replace(/(\d),(\d{3})\b/g, '$1$2')
+              .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
               .replace(/[|]/g, '/');
             const lines = pre
               .split(/\r?\n/)
@@ -4027,43 +4027,104 @@
               if (/^(breakfast|lunch|dinner|snacks?|copy from|edit|log more)\b/i.test(line)) break;
               summaryLines.push(line);
             }
+            const summaryJoined = summaryLines.join('\n');
 
-            const isEnergyStyle = summaryLines.some(l => /\benerg[yv]\b/i.test(l))
+            const hasEnergySlashKcal = /\d{2,4}(?:\s*[.,]\s*\d{1,2})?\s*(?:\/|\s+[lI]\s+)\s*\d{2,4}(?:\s*[.,]\s*\d{1,2})?\s*k?cal\b/i.test(summaryJoined);
+            const isEnergyStyle = summaryLines.some(l => /\benerg[yvqi]?\b/i.test(l))
+              || summaryLines.some(l => /\bnet\s+carbs?\b/i.test(l))
+              || hasEnergySlashKcal
               || (summaryLines.some(l => /\btargets\b/i.test(l)) && summaryLines.some(l => /\bconsumed\b/i.test(l)));
             if (!isEnergyStyle) return null;
 
-            const grabMetric = (labelRe, minVal, maxVal) => {
+            const parseNumStr = (s) => {
+              const cleaned = String(s || '').replace(/\s+/g, '').replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(',', '.');
+              return parseFloat(cleaned);
+            };
+
+            const grabFromLines = (labelRe, minVal, maxVal) => {
               for (let i = 0; i < summaryLines.length; i++) {
                 const line = summaryLines[i];
                 const m = line.match(labelRe);
                 if (!m) continue;
                 const after = line.slice(m.index + m[0].length);
-                const slashHit = after.match(/^[\s\-–—:=·~•_]*(\d{1,4}(?:\s*\.\s*\d{1,2})?)\s*\//);
-                const numHit = slashHit || after.match(/^[\s\-–—:=·~•_]*(\d{1,4}(?:\s*\.\s*\d{1,2})?)(?!\s*%)/);
+                const slashHit = after.match(/^\D{0,18}?(\d{1,4}(?:\s*[.,]\s*\d{1,2})?)\s*(?:\/|\s+[lI]\s+)/);
+                const numHit = slashHit || after.match(/^\D{0,18}?(\d{1,4}(?:\s*[.,]\s*\d{1,2})?)(?!\s*%)/);
                 if (numHit) {
-                  const val = Math.round(parseFloat(numHit[1].replace(/\s+/g, '')));
+                  const val = Math.round(parseNumStr(numHit[1]));
                   if (!Number.isNaN(val) && val >= minVal && val <= maxVal) return val;
                 }
                 const nextLine = summaryLines[i + 1] || '';
-                const nextHit = nextLine.match(/^\s*[-–—:=·~•_]?\s*(\d{1,4}(?:\s*\.\s*\d{1,2})?)\s*\//);
+                const nextHit = nextLine.match(/^\D{0,12}?(\d{1,4}(?:\s*[.,]\s*\d{1,2})?)\s*(?:\/|\s+[lI]\s+)/);
                 if (nextHit) {
-                  const val = Math.round(parseFloat(nextHit[1].replace(/\s+/g, '')));
+                  const val = Math.round(parseNumStr(nextHit[1]));
                   if (!Number.isNaN(val) && val >= minVal && val <= maxVal) return val;
                 }
               }
               return 0;
             };
 
-            return {
-              kcal: grabMetric(/\benerg[yv]\b/i, 50, 10000),
-              protein: grabMetric(/\bprotein\b/i, 1, 650),
-              carbs: grabMetric(/\b(?:net\s+|total\s+)?(?:carbs?|carbohydrates?)\b/i, 1, 900),
-              fat: grabMetric(/\b(?:total\s+)?fat\b/i, 1, 400)
+            const normWords = (Array.isArray(words) ? words : []).map(w => {
+              const b = w.bbox || {};
+              const y0 = b.y0 || 0, y1 = b.y1 || 0, x0 = b.x0 || 0, x1 = b.x1 || 0;
+              return {
+                raw: String(w.text || '').trim(),
+                lower: String(w.text || '').trim().toLowerCase().replace(/[^a-z0-9.,/%-]/g, ''),
+                cx: (x0 + x1) / 2,
+                cy: (y0 + y1) / 2,
+                h: Math.max(1, y1 - y0)
+              };
+            }).filter(w => w.raw);
+
+            const grabFromWords = (wordRe, minVal, maxVal) => {
+              const lbl = normWords.find(w => wordRe.test(w.lower));
+              if (!lbl) return 0;
+              const rowCands = normWords
+                .filter(w => w !== lbl && w.cx > lbl.cx && Math.abs(w.cy - lbl.cy) <= Math.max(lbl.h * 2.0, 24) && !w.raw.includes('%'))
+                .sort((a, b) => a.cx - b.cx);
+              for (const c of rowCands) {
+                const m = c.raw.replace(/[|]/g, '/').match(/(\d{1,4}(?:[.,]\d{1,2})?)(?:\/|$)/);
+                if (!m) continue;
+                const val = Math.round(parseNumStr(m[1]));
+                if (!Number.isNaN(val) && val >= minVal && val <= maxVal) return val;
+              }
+              return 0;
             };
+
+            let kcal = grabFromLines(/\benerg[yvqi]?\b/i, 50, 10000) || grabFromWords(/^energ[yvqi]?$/, 50, 10000);
+            let protein = grabFromLines(/\bprot[eo][i1l]n\b/i, 1, 650) || grabFromWords(/^prot[eo][i1l]n$/, 1, 650);
+            let carbs = grabFromLines(/\b(?:net\s+|total\s+)?carb[a-z]*\b/i, 1, 900) || grabFromWords(/^carb[a-z]*$/, 1, 900);
+            let fat = grabFromLines(/\b(?:total\s+)?fat\b/i, 1, 400) || grabFromWords(/^fat$/, 1, 400);
+
+            if (!kcal) {
+              const kcalPair = summaryJoined.match(/(\d{2,4}(?:\s*[.,]\s*\d{1,2})?)\s*(?:\/|\s+[lI]\s+)\s*\d{2,4}(?:\s*[.,]\s*\d{1,2})?\s*k?cal\b/i);
+              if (kcalPair) {
+                const v = Math.round(parseNumStr(kcalPair[1]));
+                if (!Number.isNaN(v) && v >= 50 && v <= 10000) kcal = v;
+              }
+            }
+            if (!protein || !carbs || !fat) {
+              const gramPairs = Array.from(summaryJoined.matchAll(/(\d{1,3}(?:\s*[.,]\s*\d{1,2})?)\s*(?:\/|\s+[lI]\s+)\s*\d{1,3}(?:\s*[.,]\s*\d{1,2})?\s*g\b/gi))
+                .map(m => Math.round(parseNumStr(m[1])))
+                .filter(v => !Number.isNaN(v) && v >= 1 && v <= 650);
+              if (gramPairs.length >= 3) {
+                const order = [
+                  { k: 'protein', idx: summaryJoined.search(/\bprot[eo][i1l]n\b/i) },
+                  { k: 'carbs', idx: summaryJoined.search(/\b(?:net\s+|total\s+)?carb[a-z]*\b/i) },
+                  { k: 'fat', idx: summaryJoined.search(/\b(?:total\s+)?fat\b/i) }
+                ].sort((a, b) => (a.idx === -1 ? 9999 : a.idx) - (b.idx === -1 ? 9999 : b.idx));
+                order.forEach((item, pos) => {
+                  if (item.k === 'protein' && !protein) protein = gramPairs[pos] || 0;
+                  if (item.k === 'carbs' && !carbs) carbs = gramPairs[pos] || 0;
+                  if (item.k === 'fat' && !fat) fat = gramPairs[pos] || 0;
+                });
+              }
+            }
+
+            return { kcal, protein, carbs, fat };
           };
 
           const extractTopSummaryMacros = (rawText, words = [], imgHeight = 0) => {
-            const energyParsed = extractEnergyBarMacros(rawText);
+            const energyParsed = extractEnergyBarMacros(rawText, words);
             if (energyParsed && (energyParsed.kcal || energyParsed.protein || energyParsed.carbs || energyParsed.fat)) {
               return energyParsed;
             }
@@ -4222,15 +4283,16 @@
               const logs = [`[Top Summary Crop]\n${topText.trim()}`];
 
               // Energy-bar (e.g. Cronometer) fallback pass if Energy header started above y=0.06 or a bar line was missed
-              const isEnergyFormat = Boolean(extractEnergyBarMacros(topText));
+              let isEnergyFormat = Boolean(extractEnergyBarMacros(topText, topRes?.data?.words || []));
               const needsEnergyRetry = (isEnergyFormat && (!parsed.kcal || !parsed.protein || !parsed.carbs || !parsed.fat))
                 || (!parsed.kcal && !parsed.protein && !parsed.carbs && !parsed.fat);
               if (needsEnergyRetry) {
                 const altCrop = await cropTopHeaderCanvas(dataUrl, { x: 0.01, y: 0.01, w: 0.98, h: 0.28 }, 2.8, 1.65, true);
                 const altRes = await window.Tesseract.recognize(altCrop.dataUrl, 'eng');
                 const altText = altRes?.data?.text || '';
-                const altEnergy = extractEnergyBarMacros(altText);
+                const altEnergy = extractEnergyBarMacros(altText, altRes?.data?.words || []);
                 if (altEnergy) {
+                  isEnergyFormat = true;
                   logs.push(`[Energy Summary Crop]\n${altText.trim()}`);
                   parsed.kcal = parsed.kcal || altEnergy.kcal;
                   parsed.protein = parsed.protein || altEnergy.protein;
