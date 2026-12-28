@@ -996,6 +996,33 @@
         return items;
       }
 
+      function renderMobileChatMessagesHtml(thread, cleanHandle) {
+        if (!thread.length) {
+          return `<div class="h-full flex items-center justify-center text-center text-sm text-slate-400 px-6">No messages yet. Say hello to @${escapeHtml(cleanHandle)}!</div>`;
+        }
+        return thread.map((m, i) => {
+          const isMe = m.sender === 'me';
+          const prev = thread[i - 1];
+          const next = thread[i + 1];
+          const showTimeHeader = Boolean(m.time) && (!prev || prev.time !== m.time);
+          const sameAsPrev = prev && prev.sender === m.sender && !showTimeHeader;
+          const sameAsNext = next && next.sender === m.sender && next.time === m.time;
+          const bubbleRadius = isMe
+            ? `${sameAsPrev ? 'rounded-tr-md' : 'rounded-tr-[20px]'} ${sameAsNext ? 'rounded-br-md' : 'rounded-br-[20px]'} rounded-l-[20px]`
+            : `${sameAsPrev ? 'rounded-tl-md' : 'rounded-tl-[20px]'} ${sameAsNext ? 'rounded-bl-md' : 'rounded-bl-[20px]'} rounded-r-[20px]`;
+          return `
+            ${showTimeHeader ? `<div class="text-[11px] font-medium text-slate-400 text-center pt-2.5 pb-1">${escapeHtml(m.time)}</div>` : ''}
+            <div class="flex ${isMe ? 'justify-end' : 'justify-start'} ${sameAsPrev ? 'mt-0.5' : 'mt-2'}">
+              <div class="max-w-[78%] px-3.5 py-2 text-[15px] leading-snug break-words ${bubbleRadius} ${
+                isMe
+                  ? 'bg-red-600 text-white'
+                  : 'bg-slate-100 text-slate-900'
+              }">${escapeHtml(m.text)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function refreshOpenChatUi(cleanHandle) {
         renderFriendsDock();
         if (activeChatHandle === cleanHandle) {
@@ -1004,15 +1031,7 @@
             const feed = document.getElementById('mobilePageChatFeed');
             if (feed) {
               const thread = getFriendThread(cleanHandle);
-              feed.innerHTML = thread.length ? thread.map(m => {
-                const isMe = m.sender === 'me';
-                return `
-                  <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-                    <div class="max-w-[82%] px-3 py-2 rounded-2xl text-xs leading-snug ${isMe ? 'bg-red-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">${escapeHtml(m.text)}</div>
-                    <span class="text-[10px] text-slate-400 mt-0.5 px-1">${escapeHtml(m.time || '')}</span>
-                  </div>
-                `;
-              }).join('') : `<div class="text-center text-xs text-slate-400 py-10">No messages yet. Say hello to @${escapeHtml(cleanHandle)}!</div>`;
+              feed.innerHTML = renderMobileChatMessagesHtml(thread, cleanHandle);
               feed.scrollTop = feed.scrollHeight;
             } else {
               renderWorkspace();
@@ -2925,7 +2944,62 @@
         showToast(`Week ${finishedWeek} evaluated! Week ${nextWeek} started — view your Flat Bench summary in Progress.`);
       }
 
+      let mobileChatViewportCleanup = null;
+
+      function syncMobileFullScreenChatViewport() {
+        if (mobileChatViewportCleanup) {
+          mobileChatViewportCleanup();
+          mobileChatViewportCleanup = null;
+        }
+        const shell = document.getElementById('mobileFullScreenChat');
+        const isMobileActive = Boolean(shell) && window.innerWidth < 768;
+        document.body.style.overflow = isMobileActive ? 'hidden' : '';
+        if (!isMobileActive) {
+          if (shell) {
+            shell.style.top = '';
+            shell.style.height = '';
+            shell.style.bottom = '';
+          }
+          return;
+        }
+        const applyViewport = () => {
+          const el = document.getElementById('mobileFullScreenChat');
+          if (!el || window.innerWidth >= 768) return;
+          const vv = window.visualViewport;
+          if (vv) {
+            el.style.top = `${Math.max(0, vv.offsetTop)}px`;
+            el.style.height = `${vv.height}px`;
+            el.style.bottom = 'auto';
+          } else {
+            el.style.top = '0px';
+            el.style.height = '100dvh';
+            el.style.bottom = 'auto';
+          }
+          const feed = document.getElementById('mobilePageChatFeed');
+          if (feed) feed.scrollTop = feed.scrollHeight;
+        };
+        applyViewport();
+        const vv = window.visualViewport;
+        if (vv) {
+          vv.addEventListener('resize', applyViewport);
+          vv.addEventListener('scroll', applyViewport);
+        }
+        window.addEventListener('resize', applyViewport);
+        mobileChatViewportCleanup = () => {
+          if (vv) {
+            vv.removeEventListener('resize', applyViewport);
+            vv.removeEventListener('scroll', applyViewport);
+          }
+          window.removeEventListener('resize', applyViewport);
+          document.body.style.overflow = '';
+        };
+      }
+
       function renderWorkspace() {
+        if (mobileChatViewportCleanup) {
+          mobileChatViewportCleanup();
+          mobileChatViewportCleanup = null;
+        }
         const ws = document.getElementById('dayWorkspace');
         const restPanel = document.getElementById('restTimerPanel');
         if (!ws) return;
@@ -2960,36 +3034,40 @@
             const online = isFriendCurrentlyOnline(cleanChat);
             const thread = getFriendThread(cleanChat);
             ws.innerHTML = `
-              <section class="glass-panel rounded-2xl overflow-hidden flex flex-col">
-                <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <button id="mobilePageBackToFriendsBtn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white cursor-pointer">← List</button>
-                    <div class="w-8 h-8 rounded-full bg-red-600 text-white text-xs font-extrabold flex items-center justify-center overflow-hidden shrink-0">${renderAvatarMarkup(avatarSrc, cleanChat.slice(0, 2).toUpperCase())}</div>
+              <section id="mobileFullScreenChat" class="fixed inset-0 z-50 bg-white flex flex-col md:static md:inset-auto md:z-auto md:glass-panel md:rounded-2xl md:overflow-hidden">
+                <div style="padding-top: calc(0.625rem + env(safe-area-inset-top, 0px));" class="shrink-0 px-2.5 pb-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <button id="mobilePageBackToFriendsBtn" type="button" aria-label="Back to Friends" class="w-10 h-10 rounded-full hover:bg-slate-100 active:bg-slate-200 text-slate-800 flex items-center justify-center shrink-0 cursor-pointer">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                      </svg>
+                    </button>
+                    <div class="relative shrink-0">
+                      <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center overflow-hidden">${renderAvatarMarkup(avatarSrc, cleanChat.slice(0, 2).toUpperCase())}</div>
+                      <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white ${online ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+                    </div>
                     <div class="min-w-0">
-                      <div class="text-xs font-extrabold truncate">@${escapeHtml(cleanChat)}</div>
-                      <div class="text-[10px] ${online ? 'text-emerald-400' : 'text-slate-400'} truncate">${online ? 'Online now' : 'Offline'} · ${escapeHtml(friend?.splitName || pubFriend?.splitName || 'Club Member')}</div>
+                      <div class="text-base font-bold text-slate-900 leading-tight truncate">@${escapeHtml(cleanChat)}</div>
+                      <div class="text-xs ${online ? 'text-emerald-600' : 'text-slate-500'} truncate">${online ? 'Online' : 'Offline'}</div>
                     </div>
                   </div>
                 </div>
-                <div id="mobilePageChatFeed" class="h-80 overflow-y-auto custom-scroll p-3.5 space-y-2.5 bg-slate-50">
-                  ${thread.length ? thread.map(m => {
-                    const isMe = m.sender === 'me';
-                    return `
-                      <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-                        <div class="max-w-[82%] px-3 py-2 rounded-2xl text-xs leading-snug ${isMe ? 'bg-red-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">${escapeHtml(m.text)}</div>
-                        <span class="text-[10px] text-slate-400 mt-0.5 px-1">${escapeHtml(m.time || '')}</span>
-                      </div>
-                    `;
-                  }).join('') : `<div class="text-center text-xs text-slate-400 py-10">No messages yet. Say hello to @${escapeHtml(cleanChat)}!</div>`}
+                <div id="mobilePageChatFeed" class="flex-1 min-h-0 md:h-96 overflow-y-auto custom-scroll px-3.5 py-3 bg-white">
+                  ${renderMobileChatMessagesHtml(thread, cleanChat)}
                 </div>
-                <form id="mobilePageChatForm" autocomplete="off" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
-                  <input id="mobilePageChatInput" name="club_dm_msg_mobile" type="text" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="true" maxlength="400" placeholder="Message @${escapeHtml(cleanChat)}..." class="flex-1 rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
-                  <button type="submit" class="btn-primary-neon px-4 py-2 rounded-xl text-xs cursor-pointer">Send</button>
+                <form id="mobilePageChatForm" autocomplete="off" style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));" class="shrink-0 px-3 pt-2 bg-white border-t border-slate-100 flex items-center gap-2">
+                  <input id="mobilePageChatInput" name="club_dm_msg_mobile" type="text" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="true" maxlength="400" placeholder="Message @${escapeHtml(cleanChat)}..." class="flex-1 rounded-full bg-slate-100 border border-slate-200/80 px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-red-400" />
+                  <button type="submit" aria-label="Send message" class="w-10 h-10 rounded-full bg-red-600 hover:bg-red-700 active:scale-95 text-white flex items-center justify-center shrink-0 shadow-sm cursor-pointer">
+                    <svg class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                    </svg>
+                  </button>
                 </form>
               </section>
             `;
             const feed = document.getElementById('mobilePageChatFeed');
             if (feed) feed.scrollTop = feed.scrollHeight;
+            syncMobileFullScreenChatViewport();
             document.getElementById('mobilePageBackToFriendsBtn')?.addEventListener('click', closeFriendChat);
             document.getElementById('mobilePageChatForm')?.addEventListener('submit', async (e) => {
               e.preventDefault();
