@@ -747,6 +747,27 @@
         </button>
       </div>
     </div>
+
+    <!-- Back-Button Exit Confirmation Dialog -->
+    <div id="onboardingExitConfirmOverlay" class="fixed inset-0 z-[60] hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+        <div class="space-y-1">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-red-600">Profile &amp; Goals</div>
+          <h4 class="text-base font-extrabold text-slate-900">Exit Profile &amp; Goals?</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Any unsaved profile or goal changes will be lost. Are you sure you want to leave this screen?
+          </p>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button id="onboardingExitLeaveBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 cursor-pointer">
+            Yes, Exit
+          </button>
+          <button id="onboardingExitStayBtn" type="button" class="btn-primary-neon px-4 py-2 rounded-xl text-xs cursor-pointer">
+            Keep Editing
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Exercise Thumbnail Enlarge Modal -->
@@ -5041,7 +5062,13 @@
       }
 
       function closeOnboardingModal() {
+        document.getElementById('onboardingExitConfirmOverlay')?.classList.add('hidden');
         document.getElementById('onboardingModal')?.classList.add('hidden');
+        try {
+          if (window.history.state && window.history.state.onboardingBackGuard) {
+            window.history.replaceState({ ...window.history.state, onboardingBackGuard: false }, '');
+          }
+        } catch {}
         if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
           lastFocusedBeforeModal.focus();
           lastFocusedBeforeModal = null;
@@ -5437,8 +5464,10 @@
         syncMuscleSubGoalSection();
         syncMacroModeUi(savedMacroMode, false);
         syncSundayReminderModalBtn();
+        document.getElementById('onboardingExitConfirmOverlay')?.classList.add('hidden');
         const modal = document.getElementById('onboardingModal');
         modal?.classList.remove('hidden');
+        pushOnboardingBackGuard();
         focusFirstInModal(modal);
       }
 
@@ -5558,6 +5587,14 @@
           || msg.includes('sandbox');
       }
 
+      function pushOnboardingBackGuard() {
+        try {
+          if (!window.history.state || !window.history.state.onboardingBackGuard) {
+            window.history.pushState({ ...(window.history.state || {}), onboardingBackGuard: true }, '');
+          }
+        } catch {}
+      }
+
       function ensureMobileBackGuard(tab) {
         if (window.innerWidth >= 768) return;
         if (tab === 'profile') return;
@@ -5569,6 +5606,13 @@
       }
 
       window.addEventListener('popstate', () => {
+        const onboardingModal = document.getElementById('onboardingModal');
+        const isOnboardingOpen = Boolean(onboardingModal && !onboardingModal.classList.contains('hidden'));
+        if (isOnboardingOpen) {
+          pushOnboardingBackGuard();
+          document.getElementById('onboardingExitConfirmOverlay')?.classList.remove('hidden');
+          return;
+        }
         if (window.innerWidth >= 768) return;
         const openModal = getActiveOpenModal();
         if (openModal) {
@@ -5861,6 +5905,20 @@
 
         // Onboarding Modal bindings
         document.getElementById('closeOnboardingBtn')?.addEventListener('click', closeOnboardingModal);
+        document.getElementById('onboardingExitStayBtn')?.addEventListener('click', () => {
+          document.getElementById('onboardingExitConfirmOverlay')?.classList.add('hidden');
+        });
+        document.getElementById('onboardingExitLeaveBtn')?.addEventListener('click', () => {
+          closeOnboardingModal();
+        });
+        const onboardingEl = document.getElementById('onboardingModal');
+        const ensureOnboardingGuardOnInteraction = () => {
+          if (onboardingEl && !onboardingEl.classList.contains('hidden')) {
+            pushOnboardingBackGuard();
+          }
+        };
+        onboardingEl?.addEventListener('pointerdown', ensureOnboardingGuardOnInteraction, { passive: true });
+        onboardingEl?.addEventListener('keydown', ensureOnboardingGuardOnInteraction, { passive: true });
         document.getElementById('closeExercisePreviewBtn')?.addEventListener('click', () => document.getElementById('exercisePreviewModal')?.classList.add('hidden'));
         document.getElementById('exercisePreviewModal')?.addEventListener('click', (e) => { if (e.target.id === 'exercisePreviewModal') document.getElementById('exercisePreviewModal')?.classList.add('hidden'); });
         document.getElementById('enableBrowserAlertsBtn')?.addEventListener('click', async () => {
