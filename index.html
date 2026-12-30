@@ -1363,13 +1363,13 @@
         }
         if (!cloudDb || !cloudUser || !fb) return;
         const reqCol = fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests');
-        requestsUnsub = fb.onSnapshot(reqCol, (snap) => {
+        const incomingQuery = fb.query(reqCol, fb.where('toUid', '==', cloudUser.uid));
+        const outgoingQuery = fb.query(reqCol, fb.where('fromUid', '==', cloudUser.uid));
+
+        const unsubIncoming = fb.onSnapshot(incomingQuery, (snap) => {
           const myHandle = normalizeMemberHandle(state.memberHandle);
           if (!myHandle) return;
           const incoming = [];
-          const sent = [];
-          let addedNewFriend = false;
-
           snap.forEach((docSnap) => {
             const d = docSnap.data() || {};
             const fromH = normalizeMemberHandle(d.fromHandle);
@@ -1383,7 +1383,27 @@
                 avatarUrl: d.fromAvatarUrl || '',
                 time: d.time || 'pending'
               });
-            } else if (fromH === myHandle && toH) {
+            }
+          });
+          const prevCount = cloudIncomingRequests.length;
+          cloudIncomingRequests = incoming;
+          if (incoming.length > prevCount) {
+            showToast(`New friend request from @${incoming[0].handle}!`);
+          }
+          renderFriendsDock();
+          if (state.activeDay === 'friends' && !activeChatHandle) renderWorkspace();
+        }, (err) => console.warn('Incoming friend requests listener warning:', err));
+
+        const unsubOutgoing = fb.onSnapshot(outgoingQuery, (snap) => {
+          const myHandle = normalizeMemberHandle(state.memberHandle);
+          if (!myHandle) return;
+          const sent = [];
+          let addedNewFriend = false;
+          snap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            const fromH = normalizeMemberHandle(d.fromHandle);
+            const toH = normalizeMemberHandle(d.toHandle);
+            if (fromH === myHandle && toH) {
               if (d.status === 'pending') {
                 sent.push({ id: docSnap.id, handle: toH });
               } else if (d.status === 'accepted') {
@@ -1403,20 +1423,19 @@
               }
             }
           });
-
-          const prevCount = cloudIncomingRequests.length;
-          cloudIncomingRequests = incoming;
           cloudSentRequests = sent;
-          if (incoming.length > prevCount) {
-            showToast(`New friend request from @${incoming[0].handle}!`);
-          }
           if (addedNewFriend) {
             syncProfileToCloud();
           }
           syncBackgroundFriendChatListeners();
           renderFriendsDock();
           if (state.activeDay === 'friends' && !activeChatHandle) renderWorkspace();
-        }, (err) => console.warn('Friend requests listener warning:', err));
+        }, (err) => console.warn('Outgoing friend requests listener warning:', err));
+
+        requestsUnsub = () => {
+          try { unsubIncoming(); } catch {}
+          try { unsubOutgoing(); } catch {}
+        };
       }
 
       function subscribeToCloudSupportTickets() {
@@ -3598,12 +3617,18 @@
               return;
             }
             if (cloudDb && cloudUser && fb) {
+              if (!pubMatch.uid) {
+                showToast(`Cannot send request to @${clean} yet — ask them to sign in once.`);
+                return;
+              }
               const reqId = `${myHandle}__to__${clean}`;
               await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+                fromUid: cloudUser.uid,
+                toUid: String(pubMatch.uid),
                 fromHandle: myHandle,
                 fromName: state.memberName || myHandle,
                 fromSplitName: state.splitName || 'Club Member',
-                fromAvatarUrl: state.memberAvatar || '',
+                fromAvatarUrl: String(state.memberAvatar || '').length <= 102400 ? (state.memberAvatar || '') : '',
                 toHandle: clean,
                 toName: pubMatch.name || clean,
                 status: 'pending',
@@ -6590,12 +6615,18 @@
             return;
           }
           if (cloudDb && cloudUser && fb) {
+            if (!pubMatch.uid) {
+              if (feedback) feedback.textContent = `Cannot send request to @${clean} yet — ask them to sign in once.`;
+              return;
+            }
             const reqId = `${myHandle}__to__${clean}`;
             await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+              fromUid: cloudUser.uid,
+              toUid: String(pubMatch.uid),
               fromHandle: myHandle,
               fromName: state.memberName || myHandle,
               fromSplitName: state.splitName || 'Club Member',
-              fromAvatarUrl: state.memberAvatar || '',
+              fromAvatarUrl: String(state.memberAvatar || '').length <= 102400 ? (state.memberAvatar || '') : '',
               toHandle: clean,
               toName: pubMatch.name || clean,
               status: 'pending',
