@@ -1172,6 +1172,27 @@
         return [a, b].sort().join('__');
       }
 
+      async function ensureCloudFriendshipDoc(handleA, uidA, handleB, uidB) {
+        if (!cloudDb || !cloudUser || !fb) return;
+        const a = normalizeMemberHandle(handleA);
+        const b = normalizeMemberHandle(handleB);
+        if (!a || !b || a === b || !uidA || !uidB || String(uidA) === String(uidB)) return;
+        const ordered = a < b
+          ? { h0: a, u0: String(uidA), h1: b, u1: String(uidB) }
+          : { h0: b, u0: String(uidB), h1: a, u1: String(uidA) };
+        const pairId = `${ordered.h0}__${ordered.h1}`;
+        try {
+          await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friendships', pairId), {
+            pairId,
+            handles: [ordered.h0, ordered.h1],
+            uids: [ordered.u0, ordered.u1],
+            createdAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.warn('Could not save friendship record:', err);
+        }
+      }
+
       function parseChatSnapshot(snap, myHandle) {
         const items = [];
         snap.forEach(d => {
@@ -1378,6 +1399,7 @@
               incoming.push({
                 id: docSnap.id,
                 handle: fromH,
+                fromUid: String(d.fromUid || ''),
                 name: d.fromName || fromH,
                 splitName: d.fromSplitName || 'Club Member',
                 avatarUrl: d.fromAvatarUrl || '',
@@ -1558,22 +1580,23 @@
         if (!cloudDb || !cloudUser || !fb) return false;
         try {
           const safeAvatar = String(state.memberAvatar || '').length <= 102400 ? (state.memberAvatar || '') : '';
+          const cleanHandle = normalizeMemberHandle(state.memberHandle);
           const cleanPayload = JSON.parse(JSON.stringify({
-            memberHandle: state.memberHandle || '',
-            memberName: state.memberName || '',
-            memberEmail: cloudUser.email || state.memberEmail || '',
+            memberHandle: cleanHandle,
+            memberName: String(state.memberName || '').slice(0, 80),
+            memberEmail: String(cloudUser.email || state.memberEmail || '').slice(0, 120),
             memberAvatar: safeAvatar,
-            splitName: state.splitName || 'Upper / Lower Athletic',
-            workoutsPerDay: state.workoutsPerDay || 3,
-            trainingWeek: Number(state.trainingWeek || 1),
+            splitName: String(state.splitName || 'Upper / Lower Athletic').slice(0, 80),
+            workoutsPerDay: Math.max(1, Math.min(20, Number(state.workoutsPerDay || 3))),
+            trainingWeek: Math.max(1, Math.min(1000, Number(state.trainingWeek || 1))),
             weeklyBenchReports: Array.isArray(state.weeklyBenchReports) ? state.weeklyBenchReports.slice(0, 52) : [],
             sundayReminderEnabled: state.sundayReminderEnabled !== false,
             profile: state.profile || {},
             goals: state.goals || {},
             days: state.days || {},
             history: Array.isArray(state.history) ? state.history.slice(0, 60) : [],
-            friends: Array.isArray(state.friends) ? state.friends : [],
-            friendRequests: Array.isArray(state.friendRequests) ? state.friendRequests : [],
+            friends: Array.isArray(state.friends) ? state.friends.slice(0, 500) : [],
+            friendRequests: Array.isArray(state.friendRequests) ? state.friendRequests.slice(0, 200) : [],
             friendMessages: state.friendMessages || {},
             nutrition: {
               calories: state.nutrition?.calories || 2299,
@@ -1589,9 +1612,8 @@
           }));
 
           const userDocRef = fb.doc(cloudDb, 'artifacts', appId, 'users', cloudUser.uid, 'profile', 'main');
-          await fb.setDoc(userDocRef, cleanPayload, { merge: true });
+          await fb.setDoc(userDocRef, cleanPayload);
 
-          const cleanHandle = normalizeMemberHandle(state.memberHandle);
           if (cleanHandle) {
             const pubRef = fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members', cleanHandle);
             const existingPub = await fb.getDoc(pubRef);
@@ -1602,15 +1624,15 @@
             }
             await fb.setDoc(pubRef, {
               memberHandle: cleanHandle,
-              name: state.memberName || cleanHandle,
-              splitName: state.splitName || 'Club Member',
+              name: String(state.memberName || cleanHandle).slice(0, 80),
+              splitName: String(state.splitName || 'Club Member').slice(0, 80),
               avatarUrl: safeAvatar,
               uid: cloudUser.uid,
               isOnline: true,
               joinedAt: (existingPub.exists() && existingPub.data()?.joinedAt) || new Date().toISOString(),
               lastActiveAt: new Date().toISOString(),
               updatedAt: new Date().toISOString()
-            }, { merge: true });
+            });
             lastHeartbeatSentAt = Date.now();
           }
           if (showConfirmToast) {
@@ -1637,14 +1659,13 @@
       async function publishPresenceHeartbeat(online = true) {
         if (!cloudDb || !cloudUser || !fb) return;
         const cleanHandle = normalizeMemberHandle(state.memberHandle);
-        if (!cleanHandle) return;
+        if (!cleanHandle || publicDirectoryMap[cleanHandle]?.uid !== cloudUser.uid) return;
         try {
           const pubRef = fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'club_members', cleanHandle);
-          await fb.setDoc(pubRef, {
+          await fb.updateDoc(pubRef, {
             isOnline: Boolean(online),
-            lastActiveAt: new Date().toISOString(),
-            uid: cloudUser.uid
-          }, { merge: true });
+            lastActiveAt: new Date().toISOString()
+          });
           if (online) lastHeartbeatSentAt = Date.now();
         } catch (err) {
           console.warn('Presence heartbeat skipped:', err);
@@ -2281,7 +2302,7 @@
       }
 
       function normalizeMemberHandle(raw) {
-        return String(raw || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9._-]/g, '');
+        return String(raw || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9._-]/g, '').replace(/_{2,}/g, '_').slice(0, 40);
       }
 
       function formatMemberHandle(raw) {
@@ -2454,12 +2475,15 @@
                 status: 'online'
               });
             }
+            const reqItem = cloudIncomingRequests.find(r => r.id === reqId);
+            const fromUid = reqItem?.fromUid || publicDirectoryMap[clean]?.uid || '';
             cloudIncomingRequests = cloudIncomingRequests.filter(r => r.id !== reqId);
             if (cloudDb && cloudUser && fb) {
               try {
+                await ensureCloudFriendshipDoc(clean, fromUid, normalizeMemberHandle(state.memberHandle), cloudUser.uid);
                 await fb.updateDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
                   status: 'accepted',
-                  toName: state.memberName || normalizeMemberHandle(state.memberHandle),
+                  toName: String(state.memberName || normalizeMemberHandle(state.memberHandle)).slice(0, 80),
                   acceptedAt: new Date().toISOString()
                 });
               } catch (err) {
@@ -3566,11 +3590,14 @@
                   status: 'online'
                 });
               }
+              const reqItem = cloudIncomingRequests.find(r => r.id === reqId);
+              const fromUid = reqItem?.fromUid || publicDirectoryMap[clean]?.uid || '';
               cloudIncomingRequests = cloudIncomingRequests.filter(r => r.id !== reqId);
               if (cloudDb && cloudUser && fb) {
+                await ensureCloudFriendshipDoc(clean, fromUid, normalizeMemberHandle(state.memberHandle), cloudUser.uid);
                 await fb.updateDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
                   status: 'accepted',
-                  toName: state.memberName || normalizeMemberHandle(state.memberHandle),
+                  toName: String(state.memberName || normalizeMemberHandle(state.memberHandle)).slice(0, 80),
                   acceptedAt: new Date().toISOString()
                 }).catch(() => {});
               }
@@ -6424,10 +6451,12 @@
               showToast('Cloud connection unavailable — please email alexhernandez03@gmail.com.');
               return;
             }
+            const myHandle = normalizeMemberHandle(state.memberHandle);
+            const verifiedHandle = (myHandle && publicDirectoryMap[myHandle]?.uid === cloudUser.uid) ? myHandle : '';
             await fb.addDoc(fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'support_tickets'), {
               uid: cloudUser.uid,
-              handle: normalizeMemberHandle(state.memberHandle),
-              email: cloudUser.email || state.memberEmail || '',
+              handle: verifiedHandle,
+              email: String(cloudUser.email || '').slice(0, 120),
               category,
               subject,
               message,
