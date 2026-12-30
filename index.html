@@ -1426,7 +1426,10 @@
         }
         if (!cloudDb || !cloudUser || !fb) return;
         const ticketsCol = fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'support_tickets');
-        supportTicketsUnsub = fb.onSnapshot(ticketsCol, (snap) => {
+        const ticketsQuery = isAdminAccount()
+          ? ticketsCol
+          : fb.query(ticketsCol, fb.where('uid', '==', cloudUser.uid));
+        supportTicketsUnsub = fb.onSnapshot(ticketsQuery, (snap) => {
           supportTicketsError = '';
           const items = [];
           snap.forEach((docSnap) => {
