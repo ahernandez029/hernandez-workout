@@ -128,8 +128,15 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="mobileHeaderAdminBtn" type="button" title="Admin Members" class="hidden px-2.5 h-9 rounded-full bg-red-600/90 border border-white/25 text-[11px] font-extrabold text-white cursor-pointer">
+        <button id="mobileHeaderAdminBtn" type="button" title="Admin Members &amp; Tickets" class="hidden relative px-2.5 h-9 rounded-full bg-red-600/90 border border-white/25 text-[11px] font-extrabold text-white cursor-pointer">
           Admin
+          <span id="mobileAdminTicketBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold flex items-center justify-center ring-2 ring-slate-900">0</span>
+        </button>
+        <button id="mobileHeaderSupportBtn" type="button" title="Support" aria-label="Support" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9.5a2.5 2.5 0 014.9.7c0 1.6-2.4 2-2.4 3.3m0 3h.01" />
+          </svg>
         </button>
         <button id="mobileHeaderProfileBtn" type="button" title="Profile & Goals" class="hidden w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -208,8 +215,12 @@
       </div>
 
       <div class="relative z-10 flex flex-wrap items-center gap-2.5">
-        <button id="headerAdminBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-red-600 hover:bg-red-700 border border-red-400 text-white shadow-sm transition cursor-pointer">
-          Admin
+        <button id="headerAdminBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-red-600 hover:bg-red-700 border border-red-400 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>Admin</span>
+          <span id="headerAdminTicketBadge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold leading-none">0</span>
+        </button>
+        <button id="headerSupportBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white shadow-sm transition cursor-pointer">
+          Support
         </button>
         <button id="headerProfileBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white/95 hover:bg-white border border-slate-300 text-slate-900 shadow-sm transition cursor-pointer">
           Profile &amp; Goals
@@ -796,46 +807,131 @@
     </div>
   </div>
 
-  <!-- Admin Members Popup Modal (Admin account only) -->
+  <!-- Admin Members & Support Popup Modal (Admin account only) -->
   <div id="adminMembersModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="shrink-0 px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="text-[10px] font-extrabold uppercase tracking-widest text-red-400">Club Admin</div>
-          <h3 class="text-base sm:text-lg font-extrabold truncate">Member Sign-Ups &amp; Activity</h3>
+          <h3 class="text-base sm:text-lg font-extrabold truncate">Members &amp; Support Tickets</h3>
         </div>
         <button id="closeAdminModalBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer shrink-0">
           Close
         </button>
       </div>
+      <div class="shrink-0 px-4 sm:px-5 pt-3 pb-2 bg-slate-50 border-b border-slate-200">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-200/70">
+          <button id="adminTabMembersBtn" type="button" class="py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer">Members</button>
+          <button id="adminTabTicketsBtn" type="button" class="py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-1.5">
+            <span>Support Tickets</span>
+            <span id="adminTabTicketsBadge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold leading-none">0</span>
+          </button>
+        </div>
+      </div>
       <div class="p-4 sm:p-5 space-y-4 overflow-y-auto custom-scroll flex-1 min-h-0">
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Members</div>
-            <div id="adminTotalMembersCount" class="text-xl font-extrabold text-slate-900 mt-0.5">0</div>
+        <div id="adminMembersTabBody" class="space-y-4">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Members</div>
+              <div id="adminTotalMembersCount" class="text-xl font-extrabold text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Online Now</div>
+              <div id="adminOnlineMembersCount" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">New (7 Days)</div>
+              <div id="adminNewMembersCount" class="text-xl font-extrabold text-red-600 mt-0.5">0</div>
+            </div>
           </div>
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Online Now</div>
-            <div id="adminOnlineMembersCount" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Registered Club Members</span>
+            <input id="adminMemberSearchInput" type="text" placeholder="Search @handle, name, or split..." class="w-full sm:w-64 rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
           </div>
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">New (7 Days)</div>
-            <div id="adminNewMembersCount" class="text-xl font-extrabold text-red-600 mt-0.5">0</div>
+
+          <div id="adminMembersList" class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
+            <span>Shows all members who completed their @handle setup.</span>
+            <a href="https://console.firebase.google.com/project/hernandez-workout/authentication/users" target="_blank" rel="noopener noreferrer" class="font-bold text-red-600 hover:underline">
+              View all Auth emails in Firebase →
+            </a>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Registered Club Members</span>
-          <input id="adminMemberSearchInput" type="text" placeholder="Search @handle, name, or split..." class="w-full sm:w-64 rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        <div id="adminTicketsTabBody" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-admin-ticket-filter="open" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-red-600 text-white cursor-pointer">Open</button>
+              <button type="button" data-admin-ticket-filter="resolved" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">Resolved</button>
+              <button type="button" data-admin-ticket-filter="all" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">All</button>
+            </div>
+            <span id="adminTicketsSummaryCount" class="text-xs font-bold text-slate-500">0 tickets</span>
+          </div>
+          <div id="adminTicketsList" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Support Ticket Popup Modal -->
+  <div id="supportModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="shrink-0 px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-red-400">Club Support</div>
+          <h3 class="text-base sm:text-lg font-extrabold truncate">Need Help or Found a Bug?</h3>
+        </div>
+        <button id="closeSupportModalBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer shrink-0">
+          Close
+        </button>
+      </div>
+      <div class="shrink-0 px-4 sm:px-5 pt-3 pb-2 bg-slate-50 border-b border-slate-200">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-200/70">
+          <button id="supportTabNewBtn" type="button" class="py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer">New Ticket</button>
+          <button id="supportTabMineBtn" type="button" class="py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-1.5">
+            <span>My Tickets</span>
+            <span id="supportMyTicketsCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-extrabold leading-none">0</span>
+          </button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto custom-scroll flex-1 min-h-0">
+        <div id="supportNewTabBody" class="space-y-3">
+          <form id="supportTicketForm" class="space-y-3">
+            <div>
+              <label for="supportCategorySelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Topic</label>
+              <select id="supportCategorySelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="Bug / Issue">Bug / Something Broken</option>
+                <option value="Account / Sign-In">Account / Sign-In</option>
+                <option value="Workout / Nutrition">Workout or Nutrition Question</option>
+                <option value="Feature Request">Feature Request / Idea</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="supportSubjectInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Subject</label>
+              <input id="supportSubjectInput" type="text" required maxlength="100" placeholder="Short summary (e.g., Nutrition upload issue)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label for="supportMessageInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Details</label>
+              <textarea id="supportMessageInput" rows="4" required maxlength="1000" placeholder="Tell us what happened or how we can help..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+            </div>
+            <p id="supportAutoMetaHint" class="text-[11px] text-slate-500 leading-snug"></p>
+            <button id="submitSupportTicketBtn" type="submit" class="btn-primary-neon w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm cursor-pointer">
+              Submit Support Ticket
+            </button>
+          </form>
+          <div class="pt-1 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>Can't sign in or prefer email?</span>
+            <a href="mailto:alexhernandez03@gmail.com?subject=Hernandez%20Fit%20Support" class="font-bold text-red-600 hover:underline">
+              Email alexhernandez03@gmail.com →
+            </a>
+          </div>
         </div>
 
-        <div id="adminMembersList" class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
-          <span>Shows all members who completed their @handle setup.</span>
-          <a href="https://console.firebase.google.com/project/hernandez-workout/authentication/users" target="_blank" rel="noopener noreferrer" class="font-bold text-red-600 hover:underline">
-            View all Auth emails in Firebase →
-          </a>
+        <div id="supportMineTabBody" class="hidden space-y-2.5">
+          <div id="supportMyTicketsList" class="space-y-2.5"></div>
         </div>
       </div>
     </div>
@@ -880,6 +976,12 @@
       let publicDirectoryMap = {};
       let cloudIncomingRequests = [];
       let cloudSentRequests = [];
+      let cloudSupportTickets = [];
+      let supportTicketsError = '';
+      let supportTicketsUnsub = null;
+      let adminModalActiveTab = 'members';
+      let adminTicketFilter = 'open';
+      let supportModalActiveTab = 'new';
       let directoryUnsub = null;
       let authUnsub = null;
       let requestsUnsub = null;
@@ -1317,6 +1419,57 @@
         }, (err) => console.warn('Friend requests listener warning:', err));
       }
 
+      function subscribeToCloudSupportTickets() {
+        if (supportTicketsUnsub) {
+          try { supportTicketsUnsub(); } catch {}
+          supportTicketsUnsub = null;
+        }
+        if (!cloudDb || !cloudUser || !fb) return;
+        const ticketsCol = fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'support_tickets');
+        supportTicketsUnsub = fb.onSnapshot(ticketsCol, (snap) => {
+          supportTicketsError = '';
+          const items = [];
+          snap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            items.push({
+              id: docSnap.id,
+              uid: String(d.uid || ''),
+              handle: normalizeMemberHandle(d.handle || ''),
+              email: String(d.email || ''),
+              category: String(d.category || 'Other'),
+              subject: String(d.subject || 'Support Request'),
+              message: String(d.message || ''),
+              page: String(d.page || ''),
+              device: String(d.device || ''),
+              status: String(d.status || 'open'),
+              adminReply: String(d.adminReply || ''),
+              repliedAt: String(d.repliedAt || ''),
+              createdAt: String(d.createdAt || '')
+            });
+          });
+          items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+          cloudSupportTickets = items;
+          updateSupportBadges();
+          if (!document.getElementById('adminMembersModal')?.classList.contains('hidden')) {
+            renderAdminTicketsList();
+          }
+          if (!document.getElementById('supportModal')?.classList.contains('hidden')) {
+            renderMySupportTickets();
+          }
+        }, (err) => {
+          console.warn('Support tickets listener warning:', err);
+          if (err?.code === 'permission-denied') {
+            supportTicketsError = 'Firestore rules need read/write access on support_tickets.';
+          }
+          if (!document.getElementById('adminMembersModal')?.classList.contains('hidden')) {
+            renderAdminTicketsList();
+          }
+          if (!document.getElementById('supportModal')?.classList.contains('hidden')) {
+            renderMySupportTickets();
+          }
+        });
+      }
+
       async function loadCloudUserProfile(user) {
         if (!cloudDb || !user || !fb) return;
         try {
@@ -1340,6 +1493,7 @@
             isSignedIn = true;
             saveLocalStateBackup();
             subscribeToCloudFriendRequests();
+            subscribeToCloudSupportTickets();
             syncBackgroundFriendChatListeners();
             renderAll();
           } else {
@@ -1360,6 +1514,7 @@
               renderAll();
               await syncProfileToCloud(true);
               subscribeToCloudFriendRequests();
+              subscribeToCloudSupportTickets();
               syncBackgroundFriendChatListeners();
             } else {
               state = JSON.parse(JSON.stringify(EMPTY_STATE));
@@ -1572,9 +1727,12 @@
               isSignedIn = false;
               cloudIncomingRequests = [];
               cloudSentRequests = [];
+              cloudSupportTickets = [];
+              supportTicketsError = '';
               unreadChatCounts = {};
               lastSeenMessageCounts = {};
               if (requestsUnsub) { try { requestsUnsub(); } catch {} requestsUnsub = null; }
+              if (supportTicketsUnsub) { try { supportTicketsUnsub(); } catch {} supportTicketsUnsub = null; }
               clearAllFriendChatListeners();
               state = JSON.parse(JSON.stringify(EMPTY_STATE));
               renderAll();
@@ -2776,6 +2934,7 @@
         document.getElementById('headerAdminBtn')?.classList.toggle('hidden', !isAdmin);
         document.getElementById('mobileHeaderAdminBtn')?.classList.toggle('hidden', !isAdmin);
         if (!isAdmin) document.getElementById('adminMembersModal')?.classList.add('hidden');
+        updateSupportBadges();
         if (signOutSec) signOutSec.classList.toggle('hidden', !isSignedIn);
 
         const mobTimerBar = document.getElementById('mobileFloatingTimerBar');
@@ -5267,11 +5426,261 @@
         }).join('');
       }
 
+      function getSupportDeviceLabel() {
+        if (isIosDevice()) return isStandalonePwa() ? 'iPhone (Home Screen)' : 'iPhone';
+        if (/Android/i.test(navigator.userAgent || '')) return 'Android';
+        return window.innerWidth < 768 ? 'Mobile Web' : 'Desktop';
+      }
+
+      function getMySupportTickets() {
+        const myUid = String(cloudUser?.uid || '');
+        const myHandle = normalizeMemberHandle(state.memberHandle);
+        const myEmail = String(cloudUser?.email || state.memberEmail || '').trim().toLowerCase();
+        return cloudSupportTickets.filter(t =>
+          (myUid && t.uid === myUid)
+          || (myHandle && t.handle === myHandle)
+          || (myEmail && t.email.toLowerCase() === myEmail)
+        );
+      }
+
+      function updateSupportBadges() {
+        const openCount = cloudSupportTickets.filter(t => t.status !== 'resolved').length;
+        const showAdminBadge = isAdminAccount() && openCount > 0;
+        const hdrBadge = document.getElementById('headerAdminTicketBadge');
+        const mobBadge = document.getElementById('mobileAdminTicketBadge');
+        const tabBadge = document.getElementById('adminTabTicketsBadge');
+        [hdrBadge, mobBadge, tabBadge].forEach(el => {
+          if (!el) return;
+          el.textContent = String(openCount);
+          el.classList.toggle('hidden', !showAdminBadge);
+        });
+        const myCount = isSignedIn ? getMySupportTickets().length : 0;
+        const myBadge = document.getElementById('supportMyTicketsCountBadge');
+        if (myBadge) {
+          myBadge.textContent = String(myCount);
+          myBadge.classList.toggle('hidden', myCount === 0);
+        }
+      }
+
+      function setAdminModalTab(tab = 'members') {
+        adminModalActiveTab = tab === 'tickets' ? 'tickets' : 'members';
+        const isTickets = adminModalActiveTab === 'tickets';
+        const memBtn = document.getElementById('adminTabMembersBtn');
+        const tickBtn = document.getElementById('adminTabTicketsBtn');
+        const memBody = document.getElementById('adminMembersTabBody');
+        const tickBody = document.getElementById('adminTicketsTabBody');
+        if (memBtn) memBtn.className = !isTickets ? 'py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer' : 'py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer';
+        if (tickBtn) tickBtn.className = isTickets ? 'py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer flex items-center justify-center gap-1.5' : 'py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-1.5';
+        memBody?.classList.toggle('hidden', isTickets);
+        tickBody?.classList.toggle('hidden', !isTickets);
+        if (isTickets) renderAdminTicketsList();
+        else renderAdminMembersModal();
+      }
+
+      function renderAdminTicketsList() {
+        if (!isAdminAccount()) return;
+        const listEl = document.getElementById('adminTicketsList');
+        const sumEl = document.getElementById('adminTicketsSummaryCount');
+        document.querySelectorAll('[data-admin-ticket-filter]').forEach(btn => {
+          const val = btn.getAttribute('data-admin-ticket-filter');
+          const active = val === adminTicketFilter;
+          btn.className = active
+            ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-red-600 text-white cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer';
+        });
+        const filtered = cloudSupportTickets.filter(t => {
+          if (adminTicketFilter === 'open') return t.status !== 'resolved';
+          if (adminTicketFilter === 'resolved') return t.status === 'resolved';
+          return true;
+        });
+        if (sumEl) sumEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'ticket' : 'tickets'}`;
+        if (!listEl) return;
+        if (supportTicketsError) {
+          listEl.innerHTML = `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900">${escapeHtml(supportTicketsError)}</div>`;
+          return;
+        }
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-center text-xs text-slate-500">No ${adminTicketFilter === 'all' ? '' : adminTicketFilter + ' '}support tickets right now.</div>`;
+          return;
+        }
+        listEl.innerHTML = filtered.map(t => {
+          const isResolved = t.status === 'resolved';
+          const dateLabel = t.createdAt ? new Date(t.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Recent';
+          const statusCls = isResolved
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+            : t.adminReply
+              ? 'bg-blue-50 border-blue-200 text-blue-700'
+              : 'bg-amber-50 border-amber-200 text-amber-800';
+          const statusText = isResolved ? 'Resolved' : t.adminReply ? 'Replied' : 'Open';
+          const mailHref = t.email ? `mailto:${encodeURIComponent(t.email)}?subject=${encodeURIComponent('Re: ' + t.subject)}` : '';
+          return `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${statusCls}">${statusText}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-slate-200 text-slate-700">${escapeHtml(t.category)}</span>
+                  <span class="font-extrabold text-red-600">${t.handle ? '@' + escapeHtml(t.handle) : escapeHtml(t.email || 'Member')}</span>
+                </div>
+                <span class="text-[10px] font-bold text-slate-400">${escapeHtml(dateLabel)}</span>
+              </div>
+              <div class="space-y-1">
+                <div class="font-extrabold text-slate-900">${escapeHtml(t.subject)}</div>
+                <p class="text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(t.message)}</p>
+                <div class="text-[10px] text-slate-500">
+                  ${[t.email, t.device, t.page ? 'Tab: ' + t.page : ''].filter(Boolean).map(escapeHtml).join(' · ')}
+                </div>
+              </div>
+              ${t.adminReply ? `
+                <div class="rounded-lg bg-white border border-emerald-200 p-2.5 space-y-0.5">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Your Reply</div>
+                  <p class="text-xs text-slate-800 whitespace-pre-wrap">${escapeHtml(t.adminReply)}</p>
+                </div>
+              ` : ''}
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <input type="text" data-ticket-reply-input="${escapeHtml(t.id)}" value="${escapeHtml(t.adminReply)}" placeholder="Type a reply to the member..." class="flex-1 min-w-[180px] rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <button type="button" data-ticket-send-reply="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer shrink-0">
+                  Send Reply
+                </button>
+                <button type="button" data-ticket-toggle-status="${escapeHtml(t.id)}" data-next-status="${isResolved ? 'open' : 'resolved'}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer shrink-0 ${isResolved ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100' : 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700'}">
+                  ${isResolved ? 'Reopen' : 'Resolve'}
+                </button>
+                ${mailHref ? `<a href="${mailHref}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 shrink-0">Email</a>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-ticket-send-reply]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-ticket-send-reply');
+            const inp = listEl.querySelector(`[data-ticket-reply-input="${CSS.escape(id)}"]`);
+            const replyText = String(inp?.value || '').trim();
+            if (!replyText) {
+              showToast('Type a reply first.');
+              return;
+            }
+            if (!cloudDb || !fb) return;
+            try {
+              await fb.updateDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'support_tickets', id), {
+                adminReply: replyText,
+                repliedAt: new Date().toISOString(),
+                status: 'replied'
+              });
+              showToast('Reply sent to member ✓');
+            } catch (err) {
+              showToast('Could not save reply: ' + (err?.message || 'Check rules'));
+            }
+          });
+        });
+
+        listEl.querySelectorAll('[data-ticket-toggle-status]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-ticket-toggle-status');
+            const nextStatus = btn.getAttribute('data-next-status') || 'resolved';
+            if (!cloudDb || !fb) return;
+            try {
+              await fb.updateDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'support_tickets', id), {
+                status: nextStatus
+              });
+              showToast(nextStatus === 'resolved' ? 'Ticket marked resolved ✓' : 'Ticket reopened.');
+            } catch (err) {
+              showToast('Could not update ticket: ' + (err?.message || 'Check rules'));
+            }
+          });
+        });
+      }
+
+      function setSupportModalTab(tab = 'new') {
+        supportModalActiveTab = tab === 'mine' ? 'mine' : 'new';
+        const isMine = supportModalActiveTab === 'mine';
+        const newBtn = document.getElementById('supportTabNewBtn');
+        const mineBtn = document.getElementById('supportTabMineBtn');
+        const newBody = document.getElementById('supportNewTabBody');
+        const mineBody = document.getElementById('supportMineTabBody');
+        if (newBtn) newBtn.className = !isMine ? 'py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer' : 'py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer';
+        if (mineBtn) mineBtn.className = isMine ? 'py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer flex items-center justify-center gap-1.5' : 'py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-1.5';
+        newBody?.classList.toggle('hidden', isMine);
+        mineBody?.classList.toggle('hidden', !isMine);
+        if (isMine) renderMySupportTickets();
+      }
+
+      function renderMySupportTickets() {
+        const listEl = document.getElementById('supportMyTicketsList');
+        if (!listEl) return;
+        if (!isSignedIn) {
+          listEl.innerHTML = `<div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-center text-xs text-slate-600">Sign in to view your submitted support tickets and replies.</div>`;
+          return;
+        }
+        if (supportTicketsError) {
+          listEl.innerHTML = `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900">${escapeHtml(supportTicketsError)}</div>`;
+          return;
+        }
+        const mine = getMySupportTickets();
+        if (!mine.length) {
+          listEl.innerHTML = `<div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-center text-xs text-slate-500">You haven't submitted any support tickets yet.</div>`;
+          return;
+        }
+        listEl.innerHTML = mine.map(t => {
+          const isResolved = t.status === 'resolved';
+          const statusCls = isResolved
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+            : t.adminReply
+              ? 'bg-blue-50 border-blue-200 text-blue-700'
+              : 'bg-amber-50 border-amber-200 text-amber-800';
+          const statusText = isResolved ? 'Resolved' : t.adminReply ? 'Replied' : 'Open';
+          const dateLabel = t.createdAt ? new Date(t.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Recent';
+          return `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${statusCls}">${statusText}</span>
+                  <span class="text-[10px] font-bold text-slate-500">${escapeHtml(t.category)}</span>
+                </div>
+                <span class="text-[10px] font-bold text-slate-400">${escapeHtml(dateLabel)}</span>
+              </div>
+              <div class="font-extrabold text-slate-900">${escapeHtml(t.subject)}</div>
+              <p class="text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(t.message)}</p>
+              ${t.adminReply ? `
+                <div class="rounded-lg bg-white border border-emerald-200 p-2.5 space-y-0.5">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Support Reply</div>
+                  <p class="text-xs text-slate-800 whitespace-pre-wrap">${escapeHtml(t.adminReply)}</p>
+                </div>
+              ` : `<div class="text-[11px] text-slate-400">Waiting for support reply...</div>`}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openSupportModal() {
+        const hint = document.getElementById('supportAutoMetaHint');
+        const device = getSupportDeviceLabel();
+        const tabLabel = String(state.activeDay || 'profile');
+        if (hint) {
+          hint.textContent = isSignedIn
+            ? `Auto-attached: ${state.memberHandle ? '@' + normalizeMemberHandle(state.memberHandle) : (cloudUser?.email || 'Member')} · ${device} · Page: ${tabLabel}`
+            : `Sign in to submit an in-app ticket (or use the email link below). Device: ${device}`;
+        }
+        setSupportModalTab('new');
+        updateSupportBadges();
+        const modal = document.getElementById('supportModal');
+        modal?.classList.remove('hidden');
+        focusFirstInModal(modal);
+      }
+
+      function closeSupportModal() {
+        document.getElementById('supportModal')?.classList.add('hidden');
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+          lastFocusedBeforeModal.focus();
+          lastFocusedBeforeModal = null;
+        }
+      }
+
       function openAdminMembersModal() {
         if (!isAdminAccount()) return;
         const searchInp = document.getElementById('adminMemberSearchInput');
         if (searchInp) searchInp.value = '';
-        renderAdminMembersModal();
+        setAdminModalTab(adminModalActiveTab);
+        updateSupportBadges();
         const modal = document.getElementById('adminMembersModal');
         modal?.classList.remove('hidden');
         focusFirstInModal(modal);
@@ -5287,6 +5696,7 @@
 
       function getActiveOpenModal() {
         const candidates = [
+          document.getElementById('supportModal'),
           document.getElementById('adminMembersModal'),
           document.getElementById('exercisePreviewModal'),
           document.getElementById('nutScreenshotLightbox'),
@@ -5350,7 +5760,9 @@
 
         if (e.key === 'Escape') {
           e.preventDefault();
-          if (activeModal.id === 'adminMembersModal') {
+          if (activeModal.id === 'supportModal') {
+            closeSupportModal();
+          } else if (activeModal.id === 'adminMembersModal') {
             closeAdminMembersModal();
           } else if (activeModal.id === 'exercisePreviewModal') {
             activeModal.classList.add('hidden');
@@ -5946,7 +6358,71 @@
         document.getElementById('adminMembersModal')?.addEventListener('click', (e) => {
           if (e.target.id === 'adminMembersModal') closeAdminMembersModal();
         });
+        document.getElementById('adminTabMembersBtn')?.addEventListener('click', () => setAdminModalTab('members'));
+        document.getElementById('adminTabTicketsBtn')?.addEventListener('click', () => setAdminModalTab('tickets'));
+        document.querySelectorAll('[data-admin-ticket-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            adminTicketFilter = btn.getAttribute('data-admin-ticket-filter') || 'open';
+            renderAdminTicketsList();
+          });
+        });
         document.getElementById('adminMemberSearchInput')?.addEventListener('input', renderAdminMembersModal);
+
+        document.getElementById('headerSupportBtn')?.addEventListener('click', openSupportModal);
+        document.getElementById('mobileHeaderSupportBtn')?.addEventListener('click', openSupportModal);
+        document.getElementById('closeSupportModalBtn')?.addEventListener('click', closeSupportModal);
+        document.getElementById('supportModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'supportModal') closeSupportModal();
+        });
+        document.getElementById('supportTabNewBtn')?.addEventListener('click', () => setSupportModalTab('new'));
+        document.getElementById('supportTabMineBtn')?.addEventListener('click', () => setSupportModalTab('mine'));
+        document.getElementById('supportTicketForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!requireSignedIn('Sign in first to submit an in-app ticket (or use the email link below).')) return;
+          const category = document.getElementById('supportCategorySelect')?.value || 'Other';
+          const subject = String(document.getElementById('supportSubjectInput')?.value || '').trim();
+          const message = String(document.getElementById('supportMessageInput')?.value || '').trim();
+          if (!subject || !message) {
+            showToast('Please enter a subject and details.');
+            return;
+          }
+          const submitBtn = document.getElementById('submitSupportTicketBtn');
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+          }
+          try {
+            if (!cloudDb || !cloudUser || !fb) {
+              showToast('Cloud connection unavailable — please email alexhernandez03@gmail.com.');
+              return;
+            }
+            await fb.addDoc(fb.collection(cloudDb, 'artifacts', appId, 'public', 'data', 'support_tickets'), {
+              uid: cloudUser.uid,
+              handle: normalizeMemberHandle(state.memberHandle),
+              email: cloudUser.email || state.memberEmail || '',
+              category,
+              subject,
+              message,
+              page: String(state.activeDay || 'profile'),
+              device: getSupportDeviceLabel(),
+              status: 'open',
+              adminReply: '',
+              repliedAt: '',
+              createdAt: new Date().toISOString()
+            });
+            document.getElementById('supportSubjectInput').value = '';
+            document.getElementById('supportMessageInput').value = '';
+            showToast('Support ticket submitted! We will reply soon.');
+            setSupportModalTab('mine');
+          } catch (err) {
+            showToast('Ticket failed to submit: ' + (err?.message || 'Check connection or email support'));
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Submit Support Ticket';
+            }
+          }
+        });
         document.getElementById('headerProfileBtn')?.addEventListener('click', openOnboardingModal);
         document.getElementById('mobileHeaderProfileBtn')?.addEventListener('click', openOnboardingModal);
         document.getElementById('mobileOverviewProfileBtn')?.addEventListener('click', openOnboardingModal);
