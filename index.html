@@ -128,6 +128,9 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="mobileHeaderAdminBtn" type="button" title="Admin Members" class="hidden px-2.5 h-9 rounded-full bg-red-600/90 border border-white/25 text-[11px] font-extrabold text-white cursor-pointer">
+          Admin
+        </button>
         <button id="mobileHeaderProfileBtn" type="button" title="Profile & Goals" class="hidden w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -205,6 +208,9 @@
       </div>
 
       <div class="relative z-10 flex flex-wrap items-center gap-2.5">
+        <button id="headerAdminBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-extrabold bg-red-600 hover:bg-red-700 border border-red-400 text-white shadow-sm transition cursor-pointer">
+          Admin
+        </button>
         <button id="headerProfileBtn" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white/95 hover:bg-white border border-slate-300 text-slate-900 shadow-sm transition cursor-pointer">
           Profile &amp; Goals
         </button>
@@ -786,6 +792,51 @@
       <div class="p-4 sm:p-5 space-y-4 overflow-y-auto custom-scroll flex-1 min-h-0">
         <div id="exercisePreviewMediaWrap" class="w-full rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center p-2"></div>
         <div id="exercisePreviewInstructions" class="space-y-2 text-xs sm:text-sm text-slate-700"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Members Popup Modal (Admin account only) -->
+  <div id="adminMembersModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="shrink-0 px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-red-400">Club Admin</div>
+          <h3 class="text-base sm:text-lg font-extrabold truncate">Member Sign-Ups &amp; Activity</h3>
+        </div>
+        <button id="closeAdminModalBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer shrink-0">
+          Close
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto custom-scroll flex-1 min-h-0">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Members</div>
+            <div id="adminTotalMembersCount" class="text-xl font-extrabold text-slate-900 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Online Now</div>
+            <div id="adminOnlineMembersCount" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">New (7 Days)</div>
+            <div id="adminNewMembersCount" class="text-xl font-extrabold text-red-600 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Registered Club Members</span>
+          <input id="adminMemberSearchInput" type="text" placeholder="Search @handle, name, or split..." class="w-full sm:w-64 rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+
+        <div id="adminMembersList" class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
+          <span>Shows all members who completed their @handle setup.</span>
+          <a href="https://console.firebase.google.com/project/hernandez-workout/authentication/users" target="_blank" rel="noopener noreferrer" class="font-bold text-red-600 hover:underline">
+            View all Auth emails in Firebase →
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -1379,6 +1430,7 @@
               avatarUrl: safeAvatar,
               uid: cloudUser.uid,
               isOnline: true,
+              joinedAt: (existingPub.exists() && existingPub.data()?.joinedAt) || new Date().toISOString(),
               lastActiveAt: new Date().toISOString(),
               updatedAt: new Date().toISOString()
             }, { merge: true });
@@ -1507,6 +1559,7 @@
             });
             publicDirectoryMap = nextMap;
             renderFriendsDock();
+            if (!document.getElementById('adminMembersModal')?.classList.contains('hidden')) renderAdminMembersModal();
             if (state.activeDay === 'friends' && !activeChatHandle) renderWorkspace();
           }, (err) => console.warn('Directory listener warning:', err));
 
@@ -2717,8 +2770,12 @@
         if (mobAuth) mobAuth.textContent = isSignedIn ? 'Sign Out' : 'Sign In';
         if (hdrSignUp) hdrSignUp.classList.toggle('hidden', isSignedIn);
         if (mobSignUp) mobSignUp.classList.toggle('hidden', isSignedIn);
+        const isAdmin = isAdminAccount();
         if (hdrProf) hdrProf.classList.toggle('hidden', !isSignedIn);
         if (mobProf) mobProf.classList.toggle('hidden', !isSignedIn);
+        document.getElementById('headerAdminBtn')?.classList.toggle('hidden', !isAdmin);
+        document.getElementById('mobileHeaderAdminBtn')?.classList.toggle('hidden', !isAdmin);
+        if (!isAdmin) document.getElementById('adminMembersModal')?.classList.add('hidden');
         if (signOutSec) signOutSec.classList.toggle('hidden', !isSignedIn);
 
         const mobTimerBar = document.getElementById('mobileFloatingTimerBar');
@@ -5123,8 +5180,114 @@
 
       let lastFocusedBeforeModal = null;
 
+      const ADMIN_EMAIL = 'alexhernandez03@gmail.com';
+
+      function isAdminAccount() {
+        if (!isSignedIn) return false;
+        const email = String(cloudUser?.email || state.memberEmail || '').trim().toLowerCase();
+        return email === ADMIN_EMAIL;
+      }
+
+      function formatRelativeActiveTime(isoStr) {
+        const ms = Date.parse(isoStr || '');
+        if (Number.isNaN(ms)) return 'Offline';
+        const diffMin = Math.max(1, Math.round((Date.now() - ms) / 60000));
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.round(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        return new Date(ms).toLocaleDateString([], { month: 'short', day: 'numeric' });
+      }
+
+      function renderAdminMembersModal() {
+        if (!isAdminAccount()) return;
+        const listEl = document.getElementById('adminMembersList');
+        const totalEl = document.getElementById('adminTotalMembersCount');
+        const onlineEl = document.getElementById('adminOnlineMembersCount');
+        const newEl = document.getElementById('adminNewMembersCount');
+        const q = String(document.getElementById('adminMemberSearchInput')?.value || '').trim().toLowerCase().replace(/^@+/, '');
+
+        const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const members = Object.entries(publicDirectoryMap || {}).map(([handle, data]) => {
+          const online = isFriendCurrentlyOnline(handle);
+          const joinedMs = Date.parse(data?.joinedAt || data?.updatedAt || '');
+          const lastMs = Date.parse(data?.lastActiveAt || data?.updatedAt || '');
+          return {
+            handle,
+            name: String(data?.name || handle).trim(),
+            splitName: String(data?.splitName || 'Club Member').trim(),
+            avatarUrl: String(data?.avatarUrl || '').trim(),
+            online,
+            joinedMs,
+            lastMs,
+            joinedLabel: !Number.isNaN(joinedMs)
+              ? new Date(joinedMs).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+              : '—',
+            lastLabel: online ? 'Online now' : formatRelativeActiveTime(data?.lastActiveAt || data?.updatedAt)
+          };
+        }).sort((a, b) => {
+          if (a.online !== b.online) return a.online ? -1 : 1;
+          return (Number.isNaN(b.lastMs) ? 0 : b.lastMs) - (Number.isNaN(a.lastMs) ? 0 : a.lastMs);
+        });
+
+        if (totalEl) totalEl.textContent = String(members.length);
+        if (onlineEl) onlineEl.textContent = String(members.filter(m => m.online).length);
+        if (newEl) newEl.textContent = String(members.filter(m => !Number.isNaN(m.joinedMs) && m.joinedMs >= sevenDaysAgoMs).length);
+
+        const filtered = members.filter(m =>
+          !q || m.handle.includes(q) || m.name.toLowerCase().includes(q) || m.splitName.toLowerCase().includes(q)
+        );
+
+        if (!listEl) return;
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">${members.length ? 'No matching members.' : 'No registered members found yet.'}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(m => {
+          const initials = m.handle.slice(0, 2).toUpperCase() || 'HC';
+          const showName = m.name && normalizeMemberHandle(m.name) !== m.handle;
+          return `
+            <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-slate-50">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-800 to-red-700 text-white text-xs font-extrabold flex items-center justify-center overflow-hidden shrink-0">
+                  ${renderAvatarMarkup(m.avatarUrl, initials)}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-slate-900 truncate">
+                    <span class="text-red-600">@${escapeHtml(m.handle)}</span>${showName ? ` <span class="font-semibold text-slate-500">· ${escapeHtml(m.name)}</span>` : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.splitName)} · Joined ${escapeHtml(m.joinedLabel)}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${m.online ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-slate-100 border border-slate-200 text-slate-600'}">
+                ${m.online ? '● Online' : escapeHtml(m.lastLabel)}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openAdminMembersModal() {
+        if (!isAdminAccount()) return;
+        const searchInp = document.getElementById('adminMemberSearchInput');
+        if (searchInp) searchInp.value = '';
+        renderAdminMembersModal();
+        const modal = document.getElementById('adminMembersModal');
+        modal?.classList.remove('hidden');
+        focusFirstInModal(modal);
+      }
+
+      function closeAdminMembersModal() {
+        document.getElementById('adminMembersModal')?.classList.add('hidden');
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+          lastFocusedBeforeModal.focus();
+          lastFocusedBeforeModal = null;
+        }
+      }
+
       function getActiveOpenModal() {
         const candidates = [
+          document.getElementById('adminMembersModal'),
           document.getElementById('exercisePreviewModal'),
           document.getElementById('nutScreenshotLightbox'),
           document.getElementById('onboardingModal'),
@@ -5187,7 +5350,9 @@
 
         if (e.key === 'Escape') {
           e.preventDefault();
-          if (activeModal.id === 'exercisePreviewModal') {
+          if (activeModal.id === 'adminMembersModal') {
+            closeAdminMembersModal();
+          } else if (activeModal.id === 'exercisePreviewModal') {
             activeModal.classList.add('hidden');
           } else if (activeModal.id === 'nutScreenshotLightbox') {
             activeModal.classList.add('hidden');
@@ -5775,6 +5940,13 @@
         document.getElementById('mobileHeaderAuthBtn')?.addEventListener('click', handleAuthButtonClick);
         document.getElementById('headerSignUpBtn')?.addEventListener('click', () => openAuthModal('signup'));
         document.getElementById('mobileHeaderSignUpBtn')?.addEventListener('click', () => openAuthModal('signup'));
+        document.getElementById('headerAdminBtn')?.addEventListener('click', openAdminMembersModal);
+        document.getElementById('mobileHeaderAdminBtn')?.addEventListener('click', openAdminMembersModal);
+        document.getElementById('closeAdminModalBtn')?.addEventListener('click', closeAdminMembersModal);
+        document.getElementById('adminMembersModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'adminMembersModal') closeAdminMembersModal();
+        });
+        document.getElementById('adminMemberSearchInput')?.addEventListener('input', renderAdminMembersModal);
         document.getElementById('headerProfileBtn')?.addEventListener('click', openOnboardingModal);
         document.getElementById('mobileHeaderProfileBtn')?.addEventListener('click', openOnboardingModal);
         document.getElementById('mobileOverviewProfileBtn')?.addEventListener('click', openOnboardingModal);
