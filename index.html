@@ -2674,7 +2674,13 @@
       }
 
       function isBarOrCurlBarLiftName(name) {
-        return /\b(barbell|ez[\s-]*bar|curl[\s-]*bar)\b/i.test(String(name || ''));
+        const s = String(name || '').trim();
+        if (!s) return false;
+        if (/\b(barbell|ez[\s-]*bar|curl[\s-]*bar|trap[\s-]*bar|hex[\s-]*bar|t[\s-]*bar)\b/i.test(s)) return true;
+        if (/\b(cable|machine|dumbbell|kettlebell|rope|pec\s*deck|pulldown|pushdown|push[\s-]*up|pull[\s-]*up|chin[\s-]*up|dip|plank|sprint|walk|climb|jump|lunge|carry|carries|sled|prowler|band|wheel|ball|crunch|sit[\s-]*up|twist|hyperextension)\b/i.test(s)) {
+          return false;
+        }
+        return /\b(upright\s+rows?|romanian\s+deadlift|rdl|deadlift|bench\s+press|back\s+squat|front\s+squat|overhead\s+press|skullcrushers?|preacher\s+curls?|bent[\s-]*over\s+row)\b/i.test(s);
       }
 
       function formatPlateBreakdown(totalWeight, barWeight) {
