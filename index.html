@@ -8,12 +8,13 @@
   <meta name="apple-mobile-web-app-title" content="Hernandez Fit" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Hernandez Workout Plan — Club Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg-canvas: #f4f6f9;
@@ -1579,7 +1580,8 @@
         saveLocalStateBackup();
         if (!cloudDb || !cloudUser || !fb) return false;
         try {
-          const safeAvatar = String(state.memberAvatar || '').length <= 102400 ? (state.memberAvatar || '') : '';
+          const cleanAvatar = sanitizeSafeImageSrc(state.memberAvatar, false);
+          const safeAvatar = cleanAvatar.length <= 102400 ? cleanAvatar : '';
           const cleanHandle = normalizeMemberHandle(state.memberHandle);
           const cleanPayload = JSON.parse(JSON.stringify({
             memberHandle: cleanHandle,
@@ -2322,8 +2324,20 @@
         return raw.charAt(0).toUpperCase() + raw.slice(1);
       }
 
+      function sanitizeSafeImageSrc(rawUrl, allowBlob = false) {
+        const s = String(rawUrl || '').trim();
+        if (!s) return '';
+        if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) {
+          return s.replace(/\s+/g, '');
+        }
+        if (allowBlob && /^blob:(?:https?:\/\/|null\/)/i.test(s)) {
+          return s;
+        }
+        return '';
+      }
+
       function renderAvatarMarkup(avatarUrl, fallbackText = 'HC') {
-        const safeUrl = String(avatarUrl || '').trim();
+        const safeUrl = sanitizeSafeImageSrc(avatarUrl, false);
         if (safeUrl) {
           return `<img src="${escapeHtml(safeUrl)}" alt="Profile thumbnail" class="w-full h-full object-cover" />`;
         }
@@ -3655,7 +3669,7 @@
                 fromHandle: myHandle,
                 fromName: state.memberName || myHandle,
                 fromSplitName: state.splitName || 'Club Member',
-                fromAvatarUrl: String(state.memberAvatar || '').length <= 102400 ? (state.memberAvatar || '') : '',
+                fromAvatarUrl: (() => { const a = sanitizeSafeImageSrc(state.memberAvatar, false); return a.length <= 102400 ? a : ''; })(),
                 toHandle: clean,
                 toName: pubMatch.name || clean,
                 status: 'pending',
@@ -4423,19 +4437,19 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div>
                         <label for="nutKcal" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Calories</label>
-                        <input id="nutKcal" type="number" min="0" max="10000" value="${log.kcal || ''}" placeholder="${targetKcal}" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+                        <input id="nutKcal" type="number" min="0" max="10000" value="${escapeHtml(log.kcal || '')}" placeholder="${targetKcal}" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900" />
                       </div>
                       <div>
                         <label for="nutCarbs" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Carbs (g)</label>
-                        <input id="nutCarbs" type="number" min="0" max="900" value="${log.carbs || ''}" placeholder="${targetCarbs}" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+                        <input id="nutCarbs" type="number" min="0" max="900" value="${escapeHtml(log.carbs || '')}" placeholder="${targetCarbs}" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900" />
                       </div>
                       <div>
                         <label for="nutFat" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Fat (g)</label>
-                        <input id="nutFat" type="number" min="0" max="400" value="${log.fat || ''}" placeholder="${targetFat}" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+                        <input id="nutFat" type="number" min="0" max="400" value="${escapeHtml(log.fat || '')}" placeholder="${targetFat}" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900" />
                       </div>
                       <div>
                         <label for="nutProtein" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Protein (g)</label>
-                        <input id="nutProtein" type="number" min="0" max="600" value="${log.protein || ''}" placeholder="${targetProtein}" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+                        <input id="nutProtein" type="number" min="0" max="600" value="${escapeHtml(log.protein || '')}" placeholder="${targetProtein}" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900" />
                       </div>
                     </div>
 
@@ -4451,9 +4465,9 @@
                         <summary class="cursor-pointer font-bold text-slate-700">View OCR Readout</summary>
                         <pre id="nutOcrRawText" class="mt-1.5 whitespace-pre-wrap break-words text-[10px] text-slate-600 font-mono max-h-28 overflow-y-auto"></pre>
                       </details>
-                      <div id="nutScreenshotPreview" class="${state.nutrition?.screenshot ? '' : 'hidden'} space-y-2">
+                      <div id="nutScreenshotPreview" class="${sanitizeSafeImageSrc(state.nutrition?.screenshot, true) ? '' : 'hidden'} space-y-2">
                         <button id="openNutScreenshotLightboxBtn" type="button" class="relative group w-full rounded-lg border border-slate-200 bg-white overflow-hidden cursor-zoom-in block text-left" title="Click to open screenshot full-screen">
-                          <img id="nutScreenshotImg" src="${state.nutrition?.screenshot || ''}" alt="MyFitnessPal screenshot preview" class="w-full max-h-48 object-contain" />
+                          <img id="nutScreenshotImg" src="${escapeHtml(sanitizeSafeImageSrc(state.nutrition?.screenshot, true))}" alt="MyFitnessPal screenshot preview" class="w-full max-h-48 object-contain" />
                           <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-md bg-slate-900/85 text-white text-[10px] font-bold">
                             Tap to Open Full Size
                           </span>
@@ -4487,7 +4501,7 @@
                         </button>
                       </div>
                       <div class="flex-1 min-h-0 overflow-auto bg-slate-950 flex items-center justify-center p-3 sm:p-4">
-                        <img id="nutLightboxImg" src="${state.nutrition?.screenshot || ''}" alt="Enlarged MyFitnessPal screenshot" class="max-w-full max-h-[76vh] object-contain rounded-lg" />
+                        <img id="nutLightboxImg" src="${escapeHtml(sanitizeSafeImageSrc(state.nutrition?.screenshot, true))}" alt="Enlarged MyFitnessPal screenshot" class="max-w-full max-h-[76vh] object-contain rounded-lg" />
                       </div>
                     </div>
                   </div>
@@ -5123,7 +5137,7 @@
                     <polyline fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polyPts}" />
                     ${coords.map(c => `
                       <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
-                      <text x="${c.x}" y="${Math.max(12, c.y - 9)}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">${c.weight}</text>
+                      <text x="${c.x}" y="${Math.max(12, c.y - 9)}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">${escapeHtml(String(c.weight ?? ''))}</text>
                       <text x="${c.x}" y="${svgH - 6}" text-anchor="middle" fill="#64748b" font-size="10">${escapeHtml(String(c.date).slice(5) || c.date)}</text>
                     `).join('')}
                   </svg>
@@ -5599,7 +5613,7 @@
                 <button type="button" data-ticket-toggle-status="${escapeHtml(t.id)}" data-next-status="${isResolved ? 'open' : 'resolved'}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer shrink-0 ${isResolved ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100' : 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700'}">
                   ${isResolved ? 'Reopen' : 'Resolve'}
                 </button>
-                ${mailHref ? `<a href="${mailHref}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 shrink-0">Email</a>` : ''}
+                ${mailHref ? `<a href="${escapeHtml(mailHref)}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 shrink-0">Email</a>` : ''}
               </div>
             </div>
           `;
@@ -6655,7 +6669,7 @@
               fromHandle: myHandle,
               fromName: state.memberName || myHandle,
               fromSplitName: state.splitName || 'Club Member',
-              fromAvatarUrl: String(state.memberAvatar || '').length <= 102400 ? (state.memberAvatar || '') : '',
+              fromAvatarUrl: (() => { const a = sanitizeSafeImageSrc(state.memberAvatar, false); return a.length <= 102400 ? a : ''; })(),
               toHandle: clean,
               toName: pubMatch.name || clean,
               status: 'pending',
