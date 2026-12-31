@@ -1674,17 +1674,31 @@
         }
       }
 
+      function cleanupSessionListenersAndState() {
+        clearAllFriendChatListeners();
+        if (requestsUnsub) { try { requestsUnsub(); } catch {} requestsUnsub = null; }
+        if (supportTicketsUnsub) { try { supportTicketsUnsub(); } catch {} supportTicketsUnsub = null; }
+        if (mobileChatViewportCleanup) { try { mobileChatViewportCleanup(); } catch {} mobileChatViewportCleanup = null; }
+        document.body.style.overflow = '';
+        cloudIncomingRequests = [];
+        cloudSentRequests = [];
+        cloudSupportTickets = [];
+        supportTicketsError = '';
+        isSignedIn = false;
+        isFriendsPanelOpen = false;
+        activeChatHandle = '';
+        document.getElementById('friendsListPanel')?.classList.add('hidden');
+        document.getElementById('adminMembersModal')?.classList.add('hidden');
+        document.getElementById('supportModal')?.classList.add('hidden');
+      }
+
       async function signOutDueToInactivity() {
         await publishPresenceHeartbeat(false);
         if (cloudAuth && fb) {
           await fb.signOut(cloudAuth).catch(() => {});
         }
         try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch {}
-        clearAllFriendChatListeners();
-        isSignedIn = false;
-                isFriendsPanelOpen = false;
-        activeChatHandle = '';
-        document.getElementById('friendsListPanel')?.classList.add('hidden');
+        cleanupSessionListenersAndState();
         state = JSON.parse(JSON.stringify(EMPTY_STATE));
         renderAll();
         showToast('Signed out of chat & session after 20 minutes of inactivity.');
@@ -2543,6 +2557,11 @@
 
       function closeFriendChat() {
         activeChatHandle = '';
+        if (mobileChatViewportCleanup) {
+          try { mobileChatViewportCleanup(); } catch {}
+          mobileChatViewportCleanup = null;
+        }
+        document.body.style.overflow = '';
         renderFriendsDock();
         if (state.activeDay === 'friends') renderWorkspace();
       }
@@ -2783,11 +2802,22 @@
         return { sec, label: `${mins}:${String(rem).padStart(2, '0')}` };
       }
 
+      const EXERCISE_SLUG_ALIASES = {
+        'decline-barbell-bench-press': 'decline-bench-press',
+        'incline-treadmill-walk-12-3-30': 'incline-treadmill-walk',
+        'seated-lying-leg-curls': 'seated-leg-curls',
+        'leg-extensions-calf-raises': 'leg-extensions',
+        'lat-pulldown-underhand-supinated': 'close-grip-lat-pulldown',
+        'sled-lateral-shuffle-sprint': 'prowler-sled-push-sprint',
+        'pro-agility-5-10-5-shuttle-sprints': 'agility-ladder-quick-feet-drills'
+      };
+
       function getExerciseSlug(liftName) {
-        return String(liftName || '').trim().toLowerCase()
+        const rawSlug = String(liftName || '').trim().toLowerCase()
           .replace(/pull\s+down/g, 'pulldown')
           .replace(/push\s+down/g, 'pushdown')
           .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'custom-exercise';
+        return EXERCISE_SLUG_ALIASES[rawSlug] || rawSlug;
       }
 
       function handleExerciseThumbError(imgEl) {
@@ -3650,6 +3680,11 @@
               return;
             }
             const myHandle = normalizeMemberHandle(state.memberHandle);
+            if (!myHandle) {
+              showToast('Set your @handle in Profile & Goals first.');
+              openOnboardingModal();
+              return;
+            }
             if (clean === myHandle) {
               showToast("You cannot add yourself.");
               return;
@@ -3663,27 +3698,40 @@
               showToast(`@${clean} is already in your friends list.`);
               return;
             }
+            if ((cloudSentRequests || []).some(r => normalizeMemberHandle(r.handle) === clean)) {
+              showToast(`Friend request already sent to @${clean}.`);
+              return;
+            }
+            if ((cloudIncomingRequests || []).some(r => normalizeMemberHandle(r.handle) === clean)) {
+              showToast(`@${clean} already sent you a request — tap Accept above!`);
+              return;
+            }
             if (cloudDb && cloudUser && fb) {
               if (!pubMatch.uid) {
                 showToast(`Cannot send request to @${clean} yet — ask them to sign in once.`);
                 return;
               }
               const reqId = `${myHandle}__to__${clean}`;
-              await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
-                fromUid: cloudUser.uid,
-                toUid: String(pubMatch.uid),
-                fromHandle: myHandle,
-                fromName: state.memberName || myHandle,
-                fromSplitName: state.splitName || 'Club Member',
-                fromAvatarUrl: (() => { const a = sanitizeSafeImageSrc(state.memberAvatar, false); return a.length <= 102400 ? a : ''; })(),
-                toHandle: clean,
-                toName: pubMatch.name || clean,
-                status: 'pending',
-                time: formatChatTime(),
-                createdAt: new Date().toISOString()
-              });
-              document.getElementById('mobilePageFriendInput').value = '@';
-              showToast(`Sent friend request to @${clean}!`);
+              try {
+                await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+                  fromUid: cloudUser.uid,
+                  toUid: String(pubMatch.uid),
+                  fromHandle: myHandle,
+                  fromName: String(state.memberName || myHandle).slice(0, 80),
+                  fromSplitName: String(state.splitName || 'Club Member').slice(0, 80),
+                  fromAvatarUrl: (() => { const a = sanitizeSafeImageSrc(state.memberAvatar, false); return a.length <= 102400 ? a : ''; })(),
+                  toHandle: clean,
+                  toName: String(pubMatch.name || clean).slice(0, 80),
+                  status: 'pending',
+                  time: formatChatTime(),
+                  createdAt: new Date().toISOString()
+                });
+                document.getElementById('mobilePageFriendInput').value = '@';
+                showToast(`Sent friend request to @${clean}!`);
+              } catch (err) {
+                console.warn('Could not send friend request:', err);
+                showToast(`Friend request to @${clean} could not be sent (it may already be pending).`);
+              }
             } else {
               state.friends = state.friends || [];
               state.friends.unshift({ handle: clean, name: pubMatch?.name || clean, splitName: pubMatch?.splitName || 'Club Member', status: 'online' });
@@ -6254,6 +6302,12 @@
           document.getElementById('profileHandleInput')?.focus();
           return;
         }
+        const existingHandleOwner = publicDirectoryMap[cleanHandle]?.uid;
+        if (cloudUser && existingHandleOwner && existingHandleOwner !== cloudUser.uid) {
+          showToast(`Handle @${cleanHandle} is already claimed by another member. Please pick another.`);
+          document.getElementById('profileHandleInput')?.focus();
+          return;
+        }
 
         isOnboardingSubmitting = true;
         try {
@@ -6376,10 +6430,18 @@
         if (openModal) {
           if (openModal.id === 'onboardingModal') closeOnboardingModal();
           else if (openModal.id === 'cloudSyncModal') closeAuthModal();
+          else if (openModal.id === 'supportModal') closeSupportModal();
+          else if (openModal.id === 'adminMembersModal') closeAdminMembersModal();
           else openModal.classList.add('hidden');
+          return;
         }
         if (state.activeDay !== 'profile' || activeChatHandle) {
           activeChatHandle = '';
+          if (mobileChatViewportCleanup) {
+            try { mobileChatViewportCleanup(); } catch {}
+            mobileChatViewportCleanup = null;
+          }
+          document.body.style.overflow = '';
           state.activeDay = 'profile';
           renderAll();
           window.scrollTo(0, 0);
@@ -6412,9 +6474,7 @@
               await fb.signOut(cloudAuth).catch(() => {});
             }
             try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch {}
-            clearAllFriendChatListeners();
-            isSignedIn = false;
-                        cloudIncomingRequests = [];
+            cleanupSessionListenersAndState();
             state = JSON.parse(JSON.stringify(EMPTY_STATE));
             renderAll();
             showToast('Signed out.');
@@ -6650,6 +6710,11 @@
             return;
           }
           const myHandle = normalizeMemberHandle(state.memberHandle);
+          if (!myHandle) {
+            if (feedback) feedback.textContent = 'Set your @handle in Profile & Goals first.';
+            openOnboardingModal();
+            return;
+          }
           if (clean === myHandle) {
             if (feedback) feedback.textContent = 'You cannot add yourself.';
             return;
@@ -6663,28 +6728,41 @@
             if (feedback) feedback.textContent = `@${clean} is already in your friends list.`;
             return;
           }
+          if ((cloudSentRequests || []).some(r => normalizeMemberHandle(r.handle) === clean)) {
+            if (feedback) feedback.textContent = `Friend request already sent to @${clean}.`;
+            return;
+          }
+          if ((cloudIncomingRequests || []).some(r => normalizeMemberHandle(r.handle) === clean)) {
+            if (feedback) feedback.textContent = `@${clean} already sent you a request — tap Accept above!`;
+            return;
+          }
           if (cloudDb && cloudUser && fb) {
             if (!pubMatch.uid) {
               if (feedback) feedback.textContent = `Cannot send request to @${clean} yet — ask them to sign in once.`;
               return;
             }
             const reqId = `${myHandle}__to__${clean}`;
-            await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
-              fromUid: cloudUser.uid,
-              toUid: String(pubMatch.uid),
-              fromHandle: myHandle,
-              fromName: state.memberName || myHandle,
-              fromSplitName: state.splitName || 'Club Member',
-              fromAvatarUrl: (() => { const a = sanitizeSafeImageSrc(state.memberAvatar, false); return a.length <= 102400 ? a : ''; })(),
-              toHandle: clean,
-              toName: pubMatch.name || clean,
-              status: 'pending',
-              time: formatChatTime(),
-              createdAt: new Date().toISOString()
-            });
-            document.getElementById('friendHandleSearchInput').value = '@';
-            if (feedback) feedback.textContent = `Sent friend request to @${clean}!`;
-            showToast(`Sent friend request to @${clean}!`);
+            try {
+              await fb.setDoc(fb.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'friend_requests', reqId), {
+                fromUid: cloudUser.uid,
+                toUid: String(pubMatch.uid),
+                fromHandle: myHandle,
+                fromName: String(state.memberName || myHandle).slice(0, 80),
+                fromSplitName: String(state.splitName || 'Club Member').slice(0, 80),
+                fromAvatarUrl: (() => { const a = sanitizeSafeImageSrc(state.memberAvatar, false); return a.length <= 102400 ? a : ''; })(),
+                toHandle: clean,
+                toName: String(pubMatch.name || clean).slice(0, 80),
+                status: 'pending',
+                time: formatChatTime(),
+                createdAt: new Date().toISOString()
+              });
+              document.getElementById('friendHandleSearchInput').value = '@';
+              if (feedback) feedback.textContent = `Sent friend request to @${clean}!`;
+              showToast(`Sent friend request to @${clean}!`);
+            } catch (err) {
+              console.warn('Could not send friend request:', err);
+              if (feedback) feedback.textContent = `Could not send request to @${clean} (it may already be pending).`;
+            }
           } else {
             state.friends = state.friends || [];
             state.friends.unshift({ handle: clean, name: pubMatch?.name || clean, splitName: pubMatch?.splitName || 'Club Member', status: 'online' });
