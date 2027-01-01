@@ -4171,6 +4171,12 @@
                               <input type="number" min="1" max="20" step="0.5" data-tm-max-speed="${escapeHtml(lift.id)}" value="${escapeHtml(tmCfg?.inputSpeedVal ?? '')}" placeholder="mph" aria-label="Treadmill max speed in mph" class="w-12 rounded-lg bg-white border border-slate-300 px-1.5 py-0.5 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
                             </label>
                           ` : ''}
+                          ${!isInclineTreadmillWalk ? `
+                            <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden">
+                              <button type="button" data-remove-set="${escapeHtml(lift.id)}" ${numSets <= 1 ? 'disabled' : ''} title="Remove last set" class="px-2 py-1.5 text-xs font-extrabold ${numSets <= 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100 cursor-pointer'}">−</button>
+                              <button type="button" data-add-set="${escapeHtml(lift.id)}" ${numSets >= 10 ? 'disabled' : ''} title="Add another set" class="px-2.5 py-1.5 text-xs font-extrabold border-l border-slate-200 ${numSets >= 10 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-800 hover:bg-slate-100 cursor-pointer'}">+ Set</button>
+                            </div>
+                          ` : ''}
                           <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden">
                             <button type="button" data-move-lift-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move exercise up" class="px-2 py-1.5 text-xs font-extrabold ${idx === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100 cursor-pointer'}">↑</button>
                             <button type="button" data-move-lift-down="${idx}" ${idx === lifts.length - 1 ? 'disabled' : ''} title="Move exercise down" class="px-2 py-1.5 text-xs font-extrabold border-l border-slate-200 ${idx === lifts.length - 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100 cursor-pointer'}">↓</button>
@@ -4416,6 +4422,46 @@
               [list[idx], list[idx + 1]] = [list[idx + 1], list[idx]];
               syncProfileToCloud();
               renderWorkspace();
+            });
+          });
+          ws.querySelectorAll('[data-add-set]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (!requireSignedIn('Sign in first to edit sets.')) return;
+              captureDomSetInputs(ws, lifts);
+              const lift = lifts.find(x => x.id === btn.getAttribute('data-add-set'));
+              if (!lift) return;
+              const prevSets = Math.max(1, Number(lift.sets || 3));
+              if (prevSets >= 10) return;
+              const nextSets = prevSets + 1;
+              lift.sets = nextSets;
+              lift.completedSets = [...(Array.isArray(lift.completedSets) ? lift.completedSets.slice(0, prevSets) : Array(prevSets).fill(Boolean(lift.done))), false];
+              lift.setWeights = [...(Array.isArray(lift.setWeights) ? lift.setWeights.slice(0, prevSets) : Array(prevSets).fill('')), ''];
+              lift.setReps = [...(Array.isArray(lift.setReps) ? lift.setReps.slice(0, prevSets) : Array(prevSets).fill('')), ''];
+              lift.setFeels = [...(Array.isArray(lift.setFeels) ? lift.setFeels.slice(0, prevSets) : Array(prevSets).fill(Number(lift.feel || 3))), 3];
+              lift.done = false;
+              syncProfileToCloud();
+              renderWorkspace();
+              showToast(`Added Set ${nextSets} to ${lift.name}.`);
+            });
+          });
+          ws.querySelectorAll('[data-remove-set]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (!requireSignedIn('Sign in first to edit sets.')) return;
+              captureDomSetInputs(ws, lifts);
+              const lift = lifts.find(x => x.id === btn.getAttribute('data-remove-set'));
+              if (!lift) return;
+              const prevSets = Math.max(1, Number(lift.sets || 3));
+              if (prevSets <= 1) return;
+              const nextSets = prevSets - 1;
+              lift.sets = nextSets;
+              lift.completedSets = (Array.isArray(lift.completedSets) ? lift.completedSets : Array(prevSets).fill(Boolean(lift.done))).slice(0, nextSets);
+              lift.setWeights = (Array.isArray(lift.setWeights) ? lift.setWeights : Array(prevSets).fill('')).slice(0, nextSets);
+              lift.setReps = (Array.isArray(lift.setReps) ? lift.setReps : Array(prevSets).fill('')).slice(0, nextSets);
+              lift.setFeels = (Array.isArray(lift.setFeels) ? lift.setFeels : Array(prevSets).fill(Number(lift.feel || 3))).slice(0, nextSets);
+              lift.done = lift.completedSets.every(Boolean);
+              syncProfileToCloud();
+              renderWorkspace();
+              showToast(`Removed Set ${prevSets} from ${lift.name}.`);
             });
           });
           ws.querySelectorAll('[data-remove-lift]').forEach(btn => {
