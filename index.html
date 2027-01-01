@@ -2028,14 +2028,39 @@
             { name: 'EZ-Bar Bicep Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.25) },
             { name: 'Cable Lateral Raises', sets: 3, reps: '12–15', defaultWeight: estLoad(0.08) }
           ],
-          legs_cardio: [
-            { name: hasEquip(['barbell', 'squatRack']) ? 'Barbell Back Squat' : 'Dumbbell Goblet Squat', sets: 3, reps: '6–8', defaultWeight: hasEquip(['barbell', 'squatRack']) ? estLoad(0.75) : estLoad(0.26, 'Dumbbell Goblet Squat') },
-            { name: 'Romanian Deadlift (RDL)', sets: 3, reps: '8–10', defaultWeight: estLoad(0.6) },
-            { name: hasEquip(['legPress']) ? 'Leg Press' : 'Walking Dumbbell Lunges', sets: 3, reps: '10–12', defaultWeight: hasEquip(['legPress']) ? estLoad(0.85) : estLoad(0.16, 'Walking Dumbbell Lunges') },
-            { name: 'Incline Treadmill Walk (12-3-30)', sets: 1, reps: '15–20 min', defaultWeight: 'BW' },
-            { name: 'Seated / Lying Leg Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.32) },
-            { name: 'StairMaster Climb (Steady / Tempo)', sets: 1, reps: '12–15 min', defaultWeight: 'BW' }
-          ],
+          legs_cardio: (() => {
+            const cardio1 = hasEquip(['treadmill'])
+              ? { name: 'Incline Treadmill Walk (12-3-30)', sets: 1, reps: '15–20 min', defaultWeight: 'BW' }
+              : hasEquip(['rower'])
+                ? { name: 'Rowing Machine (500m / 2000m Intervals)', sets: 4, reps: '500m', defaultWeight: 'BW' }
+                : hasEquip(['assaultBike', 'spinBike'])
+                  ? { name: 'Assault / Air Bike Sprints', sets: 6, reps: '30s', defaultWeight: 'BW' }
+                  : hasEquip(['jumpRope'])
+                    ? { name: 'Jump Rope (Speed / Double-Unders)', sets: 4, reps: '60s', defaultWeight: 'BW' }
+                    : { name: 'Burpees & Mountain Climbers', sets: 3, reps: '40s', defaultWeight: 'BW' };
+            const legIso = hasEquip(['legCurlExt'])
+              ? { name: 'Seated / Lying Leg Curls', sets: 3, reps: '10–12', defaultWeight: estLoad(0.32) }
+              : { name: 'Bulgarian Split Squats', sets: 3, reps: '8–10', defaultWeight: estLoad(0.16, 'Bulgarian Split Squats') };
+            const finisher = hasEquip(['stairmaster'])
+              ? { name: 'StairMaster Climb (Steady / Tempo)', sets: 1, reps: '12–15 min', defaultWeight: 'BW' }
+              : hasEquip(['kettlebell'])
+                ? { name: 'Kettlebell Swings (Russian / American)', sets: 3, reps: '15–20', defaultWeight: estLoad(0.22) }
+                : hasEquip(['plyoBox'])
+                  ? { name: 'Box Jumps (Explosive Vertical)', sets: 3, reps: '6–8', defaultWeight: 'BW' }
+                  : (hasEquip(['jumpRope']) && cardio1.name !== 'Jump Rope (Speed / Double-Unders)')
+                    ? { name: 'Jump Rope (Speed / Double-Unders)', sets: 4, reps: '60s', defaultWeight: 'BW' }
+                    : cardio1.name !== 'Burpees & Mountain Climbers'
+                      ? { name: 'Burpees & Mountain Climbers', sets: 3, reps: '40s', defaultWeight: 'BW' }
+                      : { name: 'Weighted Plank (Seconds)', sets: 3, reps: '45s', defaultWeight: 'BW' };
+            return [
+              { name: hasEquip(['barbell', 'squatRack']) ? 'Barbell Back Squat' : 'Dumbbell Goblet Squat', sets: 3, reps: '6–8', defaultWeight: hasEquip(['barbell', 'squatRack']) ? estLoad(0.75) : estLoad(0.26, 'Dumbbell Goblet Squat') },
+              { name: 'Romanian Deadlift (RDL)', sets: 3, reps: '8–10', defaultWeight: estLoad(0.6) },
+              { name: hasEquip(['legPress']) ? 'Leg Press' : 'Walking Dumbbell Lunges', sets: 3, reps: '10–12', defaultWeight: hasEquip(['legPress']) ? estLoad(0.85) : estLoad(0.16, 'Walking Dumbbell Lunges') },
+              cardio1,
+              legIso,
+              finisher
+            ];
+          })(),
           full_body: [
             { name: hasEquip(['barbell', 'squatRack']) ? 'Barbell Back Squat' : 'Dumbbell Goblet Squat', sets: 3, reps: '8–10', defaultWeight: hasEquip(['barbell', 'squatRack']) ? estLoad(0.7) : estLoad(0.25, 'Dumbbell Goblet Squat') },
             { name: hasEquip(['barbell', 'bench']) ? 'Flat Barbell Bench Press' : 'Incline Dumbbell Press', sets: 3, reps: '8–10', defaultWeight: hasEquip(['barbell', 'bench']) ? estLoad(0.6) : estLoad(0.22, 'Incline Dumbbell Press') },
