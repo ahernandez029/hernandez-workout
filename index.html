@@ -3453,10 +3453,10 @@
           nextBenchReps = nextBenchWeight >= 205 ? '3–5' : '5–6';
           benchRationale = `Flat Bench felt heavily fatigued (${benchAvgFeel.toFixed(1)}/5 at ${currentBenchWeight} lbs). Stepping back 5 lbs to ${nextBenchWeight} lbs (${nextBenchSets}×${nextBenchReps}) clears fatigue so you rebound stronger toward 225 × 3 by Dec 2027 (${lbsToGoalNow} lbs remaining).`;
         } else if (benchAvgFeel <= 2.6 && benchSetsDone >= benchSetsTotal) {
-          nextBenchWeight = roundToFive(currentBenchWeight + 5);
-          nextBenchSets = 4;
+          nextBenchWeight = roundToFive(currentBenchWeight + 10);
+          nextBenchSets = 3;
           nextBenchReps = nextBenchWeight >= 205 ? '3–5' : nextBenchWeight >= 185 ? '4–6' : '5–6';
-          benchRationale = `Strong, controlled Flat Bench week at ${currentBenchWeight} lbs (${benchSetsDone}/${benchSetsTotal} sets, feel ${benchAvgFeel.toFixed(1)}/5). Moving up +5 lbs to ${nextBenchWeight} lbs (${nextBenchSets}×${nextBenchReps}) keeps progressive overload on pace for 225 × 3 by Dec 2027 (${Math.max(0, goalBenchWeight - nextBenchWeight)} lbs left across ~${weeksRemaining} wks).`;
+          benchRationale = `Flat Bench felt light/controlled at ${currentBenchWeight} lbs (${benchSetsDone}/${benchSetsTotal} sets, feel ${benchAvgFeel.toFixed(1)}/5). Jumping +10 lbs to ${nextBenchWeight} lbs (${nextBenchSets}×${nextBenchReps}) instead of adding extra sets keeps progressive overload moving toward 225 × 3 by Dec 2027 (${Math.max(0, goalBenchWeight - nextBenchWeight)} lbs left across ~${weeksRemaining} wks).`;
         } else if (benchAvgFeel <= 3.5 && benchSetsDone >= benchSetsTotal) {
           nextBenchWeight = roundToFive(currentBenchWeight + 5);
           nextBenchSets = 3;
