@@ -2868,8 +2868,10 @@
         const tm = getTreadmillConfig(lift);
         const loadEl = ws.querySelector(`[data-lift-load-label="${CSS.escape(lift.id)}"]`);
         if (loadEl) loadEl.textContent = tm.labelText;
-        const wEl = ws.querySelector(`[data-set-weight="${CSS.escape(lift.id)}:0"]`);
-        if (wEl) wEl.placeholder = tm.placeholderText;
+        const incEl = ws.querySelector(`[data-tm-log-incline="${CSS.escape(lift.id)}"]`);
+        if (incEl) incEl.placeholder = tm.adjusted ? `Lvl ${tm.incline}` : `${tm.incline}%`;
+        const spdEl = ws.querySelector(`[data-tm-log-speed="${CSS.escape(lift.id)}"]`);
+        if (spdEl) spdEl.placeholder = `${tm.speed.toFixed(1)} mph`;
       }
 
       function getAdjustableDumbbellConfig() {
@@ -2965,6 +2967,12 @@
           if (tmIncEl) lift.treadmillMaxIncline = tmIncEl.value.trim();
           const tmSpdEl = ws.querySelector(`[data-tm-max-speed="${CSS.escape(lift.id)}"]`);
           if (tmSpdEl) lift.treadmillMaxSpeed = tmSpdEl.value.trim();
+          const tmLogIncEl = ws.querySelector(`[data-tm-log-incline="${CSS.escape(lift.id)}"]`);
+          if (tmLogIncEl) lift.tmIncline = tmLogIncEl.value.trim();
+          const tmLogSpdEl = ws.querySelector(`[data-tm-log-speed="${CSS.escape(lift.id)}"]`);
+          if (tmLogSpdEl) lift.tmSpeed = tmLogSpdEl.value.trim();
+          const tmLogTimeEl = ws.querySelector(`[data-tm-log-time="${CSS.escape(lift.id)}"]`);
+          if (tmLogTimeEl) lift.tmTime = tmLogTimeEl.value.trim();
           const nSets = Math.max(1, Number(lift.sets || 3));
           lift.setWeights = Array.isArray(lift.setWeights) ? lift.setWeights : Array(nSets).fill('');
           lift.setReps = Array.isArray(lift.setReps) ? lift.setReps : Array(nSets).fill('');
@@ -3517,6 +3525,9 @@
             lift.completedSets = Array(resetSets).fill(false);
             lift.setWeights = Array(resetSets).fill('');
             lift.setReps = Array(resetSets).fill('');
+            if ('tmIncline' in lift) lift.tmIncline = '';
+            if ('tmSpeed' in lift) lift.tmSpeed = '';
+            if ('tmTime' in lift) lift.tmTime = '';
             lift.setFeels = Array(resetSets).fill(3);
             lift.feel = 3;
           });
@@ -4184,7 +4195,7 @@
                         </div>
                       ` : ''}
 
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div class="grid grid-cols-1 ${isInclineTreadmillWalk ? '' : 'sm:grid-cols-3'} gap-2.5">
                         ${Array.from({ length: numSets }).map((_, sIdx) => {
                           const sDone = Boolean(completedSets[sIdx]);
                           const sW = setWeights[sIdx] ?? '';
@@ -4196,15 +4207,32 @@
                           return `
                             <div class="rounded-xl border ${sDone ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'} p-2.5 space-y-2">
                               <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-extrabold uppercase text-slate-600">Set ${sIdx + 1} · ⏱ ${setRest.label}</span>
+                                <span class="text-[11px] font-extrabold uppercase text-slate-600">${isInclineTreadmillWalk ? 'Walk Session' : `Set ${sIdx + 1} · ⏱ ${setRest.label}`}</span>
                                 <button type="button" data-toggle-set="${escapeHtml(lift.id)}:${sIdx}" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold cursor-pointer ${sDone ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">
                                   ${sDone ? '✓ Done' : 'Complete'}
                                 </button>
                               </div>
-                              <div class="grid grid-cols-2 gap-1.5">
-                                <input type="text" data-set-weight="${escapeHtml(lift.id)}:${sIdx}" value="${escapeHtml(sW)}" placeholder="${placeholderWeightText}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
-                                <input type="text" data-set-reps="${escapeHtml(lift.id)}:${sIdx}" value="${escapeHtml(sR)}" placeholder="${escapeHtml(lift.reps || 'Reps')}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
-                              </div>
+                              ${isInclineTreadmillWalk ? `
+                                <div class="grid grid-cols-3 gap-2">
+                                  <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Incline</label>
+                                    <input type="text" data-tm-log-incline="${escapeHtml(lift.id)}" value="${escapeHtml(lift.tmIncline ?? '')}" placeholder="${escapeHtml(tmCfg?.adjusted ? `Lvl ${tmCfg.incline}` : `${tmCfg?.incline || 12}%`)}" aria-label="Treadmill incline" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
+                                  </div>
+                                  <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Speed (mph)</label>
+                                    <input type="text" data-tm-log-speed="${escapeHtml(lift.id)}" value="${escapeHtml(lift.tmSpeed ?? '')}" placeholder="${escapeHtml(`${(tmCfg?.speed || 3).toFixed(1)} mph`)}" aria-label="Treadmill speed in mph" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
+                                  </div>
+                                  <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Time (min)</label>
+                                    <input type="text" data-tm-log-time="${escapeHtml(lift.id)}" value="${escapeHtml(lift.tmTime ?? '')}" placeholder="${escapeHtml(lift.reps || '15–20 min')}" aria-label="Treadmill walk time in minutes" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
+                                  </div>
+                                </div>
+                              ` : `
+                                <div class="grid grid-cols-2 gap-1.5">
+                                  <input type="text" data-set-weight="${escapeHtml(lift.id)}:${sIdx}" value="${escapeHtml(sW)}" placeholder="${placeholderWeightText}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
+                                  <input type="text" data-set-reps="${escapeHtml(lift.id)}:${sIdx}" value="${escapeHtml(sR)}" placeholder="${escapeHtml(lift.reps || 'Reps')}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-semibold" />
+                                </div>
+                              `}
                               ${isBarLift ? `
                                 <div data-set-plate-note="${escapeHtml(lift.id)}:${sIdx}" class="${setPlateInfo ? '' : 'hidden'} text-[10px] font-bold text-red-700 bg-red-50/70 border border-red-200/80 rounded-lg px-2 py-1 leading-snug">
                                   ${escapeHtml(setPlateInfo?.setText || '')}
@@ -4524,6 +4552,23 @@
             };
             inp.addEventListener('input', saveTmSpd);
             inp.addEventListener('change', () => { saveTmSpd(); syncProfileToCloud(); });
+          });
+          [
+            ['data-tm-log-incline', 'tmIncline'],
+            ['data-tm-log-speed', 'tmSpeed'],
+            ['data-tm-log-time', 'tmTime']
+          ].forEach(([attr, field]) => {
+            ws.querySelectorAll(`[${attr}]`).forEach(inp => {
+              const saveTmField = () => {
+                const liftId = inp.getAttribute(attr);
+                const lift = lifts.find(x => x.id === liftId);
+                if (!lift) return;
+                lift[field] = inp.value.trim();
+                saveLocalStateBackup();
+              };
+              inp.addEventListener('input', saveTmField);
+              inp.addEventListener('change', () => { saveTmField(); syncProfileToCloud(); });
+            });
           });
           ws.querySelectorAll('[data-set-weight]').forEach(inp => {
             const saveW = () => {
