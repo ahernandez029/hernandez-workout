@@ -2803,6 +2803,75 @@
         }
       }
 
+      function getTreadmillConfig(lift = null) {
+        const parsePos = (v) => {
+          const s = String(v ?? '').trim();
+          if (!s) return 0;
+          const n = parseFloat(s);
+          return (!Number.isNaN(n) && n > 0) ? n : 0;
+        };
+        const profInc = parsePos(state.profile?.treadmillMaxIncline);
+        const profSpd = parsePos(state.profile?.treadmillMaxSpeed);
+        const liftInc = lift ? parsePos(lift.treadmillMaxIncline) : 0;
+        const liftSpd = lift ? parsePos(lift.treadmillMaxSpeed) : 0;
+        const maxIncline = liftInc || profInc;
+        const maxSpeed = liftSpd || profSpd;
+
+        // Baseline 12-3-30 walking workload (ACSM: 0.1*v + 1.8*v*G, at G=0.12 & v=3.0 mph => 0.948)
+        const baseWorkload = 3.0 * (0.1 + 1.8 * 0.12);
+        const hasCustomLimit = maxIncline > 0 || maxSpeed > 0;
+        let incline = 12;
+        let speed = 3.0;
+        let adjusted = false;
+        let extraMinNote = '';
+
+        if (maxIncline > 0 && maxIncline < 12) {
+          incline = Math.round(maxIncline * 2) / 2;
+          const denom = 0.1 + 1.8 * (incline / 100);
+          let needed = Math.round((baseWorkload / denom) * 10) / 10;
+          // Keep walking pace realistic (cap brisk walk at 4.2 mph unless maxSpeed is lower)
+          if (needed > 4.2) {
+            needed = 4.2;
+            extraMinNote = ' + add 3–5 min to match workload';
+          }
+          speed = needed;
+          adjusted = true;
+        }
+        if (maxSpeed > 0 && speed > maxSpeed) {
+          speed = Math.round(maxSpeed * 10) / 10;
+          adjusted = true;
+          extraMinNote = ' + add 3–5 min (speed capped)';
+        }
+
+        const speedStr = speed.toFixed(1);
+        const labelText = adjusted
+          ? `Level ${incline} (max) · ${speedStr} mph (matches 12% @ 3.0 mph${extraMinNote})`
+          : `12% incline · ${speedStr} mph${hasCustomLimit ? ` (fits your max ${maxIncline || '12+'} inc / ${maxSpeed || '3+'} mph)` : ' (8–10% if legs are fatigued)'}`;
+        const placeholderText = adjusted ? `Lvl ${incline} @ ${speedStr} mph` : `${incline}% @ ${speedStr} mph`;
+
+        return {
+          incline,
+          speed,
+          maxIncline,
+          maxSpeed,
+          adjusted,
+          hasCustomLimit,
+          labelText,
+          placeholderText,
+          inputInclineVal: lift && String(lift.treadmillMaxIncline ?? '').trim() !== '' ? String(lift.treadmillMaxIncline) : (profInc ? String(profInc) : ''),
+          inputSpeedVal: lift && String(lift.treadmillMaxSpeed ?? '').trim() !== '' ? String(lift.treadmillMaxSpeed) : (profSpd ? String(profSpd) : '')
+        };
+      }
+
+      function updateTreadmillWalkUi(ws, lift) {
+        if (!ws || !lift) return;
+        const tm = getTreadmillConfig(lift);
+        const loadEl = ws.querySelector(`[data-lift-load-label="${CSS.escape(lift.id)}"]`);
+        if (loadEl) loadEl.textContent = tm.labelText;
+        const wEl = ws.querySelector(`[data-set-weight="${CSS.escape(lift.id)}:0"]`);
+        if (wEl) wEl.placeholder = tm.placeholderText;
+      }
+
       function getAdjustableDumbbellConfig() {
         const equip = Array.isArray(state.profile?.equipmentList) ? state.profile.equipmentList : [];
         const enabled = equip.includes('adjustableDumbbell') && !equip.includes('dumbbell');
@@ -2892,6 +2961,10 @@
         lifts.forEach(lift => {
           const barEl = ws.querySelector(`[data-bar-weight="${CSS.escape(lift.id)}"]`);
           if (barEl) lift.barWeight = barEl.value.trim();
+          const tmIncEl = ws.querySelector(`[data-tm-max-incline="${CSS.escape(lift.id)}"]`);
+          if (tmIncEl) lift.treadmillMaxIncline = tmIncEl.value.trim();
+          const tmSpdEl = ws.querySelector(`[data-tm-max-speed="${CSS.escape(lift.id)}"]`);
+          if (tmSpdEl) lift.treadmillMaxSpeed = tmSpdEl.value.trim();
           const nSets = Math.max(1, Number(lift.sets || 3));
           lift.setWeights = Array.isArray(lift.setWeights) ? lift.setWeights : Array(nSets).fill('');
           lift.setReps = Array.isArray(lift.setReps) ? lift.setReps : Array(nSets).fill('');
@@ -4039,14 +4112,15 @@
                   const isPerPulleyCableFly = rawSuggestedW !== 'BW' && /^(cable\s+chest\s+flyes\s*\(mid\)|rear\s+delt\s+cable(?:\s*\/\s*machine)?\s+flye?s?)$/i.test(String(lift.name || '').trim());
                   const suggestedW = isDbLift ? snapDumbbellWeightValue(rawSuggestedW) : rawSuggestedW;
                   const adjCfg = isDbLift ? getAdjustableDumbbellConfig() : null;
+                  const tmCfg = isInclineTreadmillWalk ? getTreadmillConfig(lift) : null;
                   const liftPlateInfo = isBarLift ? formatPlateBreakdown(suggestedW, lift.barWeight) : null;
                   const loadLabelText = isInclineTreadmillWalk
-                    ? '12% incline · 3.0 mph (8–10% if legs are fatigued)'
+                    ? escapeHtml(tmCfg.labelText)
                     : suggestedW === 'BW'
                       ? 'Bodyweight'
                       : `${escapeHtml(suggestedW)} lbs${isDbLift ? ` (per hand${adjCfg?.enabled ? ` · ${adjCfg.range} lbs, ${adjCfg.step}s` : ''})` : isPerPulleyCableFly ? ' (each pulley / per side)' : ''}`;
                   const placeholderWeightText = isInclineTreadmillWalk
-                    ? '12% @ 3.0 mph'
+                    ? escapeHtml(tmCfg.placeholderText)
                     : suggestedW === 'BW'
                       ? 'BW'
                       : `${escapeHtml(suggestedW)} lbs${isDbLift ? ' / hand' : isPerPulleyCableFly ? ' / pulley' : ''}`;
@@ -4065,7 +4139,7 @@
                           <div class="space-y-0.5 min-w-0">
                             <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(lift.name)}</h4>
                             <p class="text-xs text-slate-500">
-                              Target: <strong>${numSets} sets × ${escapeHtml(lift.reps || '8–12')}</strong> · Suggested Load: <strong>${loadLabelText}</strong>
+                              Target: <strong>${numSets} sets × ${escapeHtml(lift.reps || '8–12')}</strong> · Suggested Load: <strong data-lift-load-label="${escapeHtml(lift.id)}">${loadLabelText}</strong>
                             </p>
                           </div>
                         </div>
@@ -4074,6 +4148,16 @@
                             <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700">
                               <span>Bar</span>
                               <input type="number" min="0" max="100" step="0.5" data-bar-weight="${escapeHtml(lift.id)}" value="${escapeHtml(lift.barWeight ?? '')}" placeholder="lbs" aria-label="Bar weight in lbs for ${escapeHtml(lift.name)}" class="w-14 rounded-lg bg-white border border-slate-300 px-1.5 py-0.5 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                            </label>
+                          ` : ''}
+                          ${isInclineTreadmillWalk ? `
+                            <label class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700">
+                              <span>Max Inc</span>
+                              <input type="number" min="1" max="40" step="0.5" data-tm-max-incline="${escapeHtml(lift.id)}" value="${escapeHtml(tmCfg?.inputInclineVal ?? '')}" placeholder="12" aria-label="Treadmill max incline level" class="w-12 rounded-lg bg-white border border-slate-300 px-1.5 py-0.5 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                            </label>
+                            <label class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700">
+                              <span>Max Spd</span>
+                              <input type="number" min="1" max="20" step="0.5" data-tm-max-speed="${escapeHtml(lift.id)}" value="${escapeHtml(tmCfg?.inputSpeedVal ?? '')}" placeholder="mph" aria-label="Treadmill max speed in mph" class="w-12 rounded-lg bg-white border border-slate-300 px-1.5 py-0.5 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
                             </label>
                           ` : ''}
                           <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden">
@@ -4416,6 +4500,30 @@
             };
             inp.addEventListener('input', saveBarW);
             inp.addEventListener('change', () => { saveBarW(); syncProfileToCloud(); });
+          });
+          ws.querySelectorAll('[data-tm-max-incline]').forEach(inp => {
+            const saveTmInc = () => {
+              const liftId = inp.getAttribute('data-tm-max-incline');
+              const lift = lifts.find(x => x.id === liftId);
+              if (!lift) return;
+              lift.treadmillMaxIncline = inp.value.trim();
+              updateTreadmillWalkUi(ws, lift);
+              saveLocalStateBackup();
+            };
+            inp.addEventListener('input', saveTmInc);
+            inp.addEventListener('change', () => { saveTmInc(); syncProfileToCloud(); });
+          });
+          ws.querySelectorAll('[data-tm-max-speed]').forEach(inp => {
+            const saveTmSpd = () => {
+              const liftId = inp.getAttribute('data-tm-max-speed');
+              const lift = lifts.find(x => x.id === liftId);
+              if (!lift) return;
+              lift.treadmillMaxSpeed = inp.value.trim();
+              updateTreadmillWalkUi(ws, lift);
+              saveLocalStateBackup();
+            };
+            inp.addEventListener('input', saveTmSpd);
+            inp.addEventListener('change', () => { saveTmSpd(); syncProfileToCloud(); });
           });
           ws.querySelectorAll('[data-set-weight]').forEach(inp => {
             const saveW = () => {
@@ -6087,6 +6195,13 @@
         panel.classList.toggle('hidden', !adjCb?.checked);
       }
 
+      function syncTreadmillConfigPanel() {
+        const tmCb = document.querySelector('.onboard-equip-cb[value="treadmill"]');
+        const panel = document.getElementById('treadmillConfigBox');
+        if (!panel) return;
+        panel.classList.toggle('hidden', !tmCb?.checked);
+      }
+
       function renderOnboardingChecklists(selectedEquip = [], selectedActs = []) {
         const eqGrid = document.getElementById('equipmentChecklistGrid');
         const actGrid = document.getElementById('regularActivitiesChecklistGrid');
@@ -6126,8 +6241,23 @@
                 </div>
               </div>
             </div>
+            <div id="treadmillConfigBox" class="${selectedEquip.includes('treadmill') ? '' : 'hidden'} rounded-xl bg-red-50 border border-red-200 p-3 space-y-2">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-red-700">Treadmill Max Limits (Auto-Adjusts Incline Walks)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="treadmillMaxInclineInput" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Max Incline Level</label>
+                  <input id="treadmillMaxInclineInput" type="number" min="1" max="40" step="0.5" value="${escapeHtml(state.profile?.treadmillMaxIncline ?? '')}" placeholder="e.g. 10 or 12" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-bold" />
+                </div>
+                <div>
+                  <label for="treadmillMaxSpeedInput" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Max Speed (mph)</label>
+                  <input id="treadmillMaxSpeedInput" type="number" min="1" max="20" step="0.5" value="${escapeHtml(state.profile?.treadmillMaxSpeed ?? '')}" placeholder="e.g. 10 or 12" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-bold" />
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-600">Saved as your default — you can still adjust per-machine right on the Treadmill Walk workout card.</p>
+            </div>
           `;
           eqGrid.querySelector('.onboard-equip-cb[value="adjustableDumbbell"]')?.addEventListener('change', syncAdjustableDumbbellPanel);
+          eqGrid.querySelector('.onboard-equip-cb[value="treadmill"]')?.addEventListener('change', syncTreadmillConfigPanel);
         }
         if (actGrid) {
           actGrid.innerHTML = `
@@ -6444,6 +6574,8 @@
             equipmentList: selectedEquip,
             adjustableDumbbellRange: document.getElementById('adjDbRangeSelect')?.value || '0-50',
             adjustableDumbbellStep: Number(document.getElementById('adjDbStepSelect')?.value || 5),
+            treadmillMaxIncline: String(document.getElementById('treadmillMaxInclineInput')?.value || '').trim(),
+            treadmillMaxSpeed: String(document.getElementById('treadmillMaxSpeedInput')?.value || '').trim(),
             regularActivities: selectedActs,
             muscleSubGoal: isMuscleVisible ? (document.getElementById('profileMuscleSubGoalSelect')?.value || '') : (state.profile?.muscleSubGoal || ''),
             muscleCurrentMax: isMuscleVisible ? (document.getElementById('profileMuscleCurrentMaxInput')?.value || '').trim() : (state.profile?.muscleCurrentMax || ''),
