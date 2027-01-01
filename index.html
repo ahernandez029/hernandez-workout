@@ -1531,7 +1531,10 @@
               days: { ...EMPTY_STATE.days, ...(saved.days || {}) },
               memberEmail: user.email || saved.memberEmail || ''
             };
-            if (window.innerWidth < 768) {
+            if (timerResumedFromLeave && timerInterval) {
+              state.activeDay = 'train';
+              activeChatHandle = '';
+            } else if (window.innerWidth < 768) {
               state.activeDay = 'profile';
               activeChatHandle = '';
             }
@@ -1679,6 +1682,9 @@
         if (requestsUnsub) { try { requestsUnsub(); } catch {} requestsUnsub = null; }
         if (supportTicketsUnsub) { try { supportTicketsUnsub(); } catch {} supportTicketsUnsub = null; }
         if (mobileChatViewportCleanup) { try { mobileChatViewportCleanup(); } catch {} mobileChatViewportCleanup = null; }
+        clearInterval(timerInterval);
+        timerInterval = null;
+        clearSavedRestTimerState();
         document.body.style.overflow = '';
         cloudIncomingRequests = [];
         cloudSentRequests = [];
@@ -1816,8 +1822,12 @@
       let activeChatHandle = '';
       let isSignedIn = false;
       let draftMemberAvatar = '';
+      const REST_TIMER_STORAGE_KEY = 'hernandez_active_rest_timer_v1';
+      const REST_TIMER_REJOIN_WINDOW_MS = 30000;
       let timerSeconds = 180;
       let timerInterval = null;
+      let timerEndAtMs = 0;
+      let timerResumedFromLeave = false;
       let timerLabelText = 'Flat Bench Rest (3:00)';
       function getDefaultTrainingDayKey() {
         const dow = new Date().getDay();
@@ -2915,24 +2925,82 @@
         updateFloatingScrollTimerVisibility();
       }
 
+      function saveActiveRestTimerState() {
+        if (!timerInterval || !timerEndAtMs || timerEndAtMs <= Date.now()) return;
+        try {
+          localStorage.setItem(REST_TIMER_STORAGE_KEY, JSON.stringify({
+            endAtMs: timerEndAtMs,
+            label: timerLabelText,
+            dayKey: selectedTrainDay,
+            leftAtMs: Date.now()
+          }));
+        } catch {}
+      }
+
+      function clearSavedRestTimerState() {
+        timerEndAtMs = 0;
+        timerResumedFromLeave = false;
+        try { localStorage.removeItem(REST_TIMER_STORAGE_KEY); } catch {}
+      }
+
+      function syncRunningRestTimerTick() {
+        if (!timerInterval || !timerEndAtMs) return;
+        const remaining = Math.max(0, Math.ceil((timerEndAtMs - Date.now()) / 1000));
+        if (remaining > 0) {
+          const changed = remaining !== timerSeconds;
+          timerSeconds = remaining;
+          if (changed) {
+            saveActiveRestTimerState();
+            renderTimer();
+          }
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerSeconds = 0;
+          clearSavedRestTimerState();
+          renderTimer();
+          playRestChime();
+          showToast('Rest complete — ready for next set!');
+        }
+      }
+
       function startRestCountdown(seconds, label) {
         getSharedAudioContext();
         if (typeof seconds === 'number' && seconds > 0) timerSeconds = seconds;
         if (label) timerLabelText = label;
         clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-          if (timerSeconds > 0) {
-            timerSeconds -= 1;
-            renderTimer();
-          } else {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            renderTimer();
-            playRestChime();
-            showToast('Rest complete — ready for next set!');
-          }
-        }, 1000);
+        timerEndAtMs = Date.now() + (Math.max(1, Number(timerSeconds || 0)) * 1000);
+        timerInterval = setInterval(syncRunningRestTimerTick, 500);
+        saveActiveRestTimerState();
         renderTimer();
+      }
+
+      function restoreActiveRestTimerIfWithinWindow() {
+        try {
+          const raw = localStorage.getItem(REST_TIMER_STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          const now = Date.now();
+          const leftAtMs = Number(saved?.leftAtMs || 0);
+          const endAtMs = Number(saved?.endAtMs || 0);
+          const awayMs = now - leftAtMs;
+          const remainingSec = Math.ceil((endAtMs - now) / 1000);
+          if (leftAtMs > 0 && awayMs >= 0 && awayMs <= REST_TIMER_REJOIN_WINDOW_MS && remainingSec > 0) {
+            if (saved.dayKey && DAYS.some(d => d.key === saved.dayKey)) {
+              selectedTrainDay = saved.dayKey;
+            }
+            state.activeDay = 'train';
+            timerResumedFromLeave = true;
+            startRestCountdown(remainingSec, saved.label || timerLabelText);
+            const m = Math.floor(remainingSec / 60);
+            const s = remainingSec % 60;
+            showToast(`Rest timer resumed at ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} ✓`);
+          } else {
+            clearSavedRestTimerState();
+          }
+        } catch {
+          clearSavedRestTimerState();
+        }
       }
 
       function getTodayIsoDate() {
@@ -6648,6 +6716,7 @@
           if (timerInterval) {
             clearInterval(timerInterval);
             timerInterval = null;
+            clearSavedRestTimerState();
             renderTimer();
           } else {
             startRestCountdown(timerSeconds > 0 ? timerSeconds : 180, timerLabelText);
@@ -6656,8 +6725,18 @@
         const resetTimer = () => {
           clearInterval(timerInterval);
           timerInterval = null;
+          clearSavedRestTimerState();
           syncDefaultTimerForDay(selectedTrainDay);
         };
+        window.addEventListener('pagehide', saveActiveRestTimerState);
+        window.addEventListener('beforeunload', saveActiveRestTimerState);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            saveActiveRestTimerState();
+          } else if (timerInterval) {
+            syncRunningRestTimerTick();
+          }
+        });
         document.getElementById('timerToggleBtn')?.addEventListener('click', toggleTimer);
         document.getElementById('mobileTimerToggleBtn')?.addEventListener('click', toggleTimer);
         document.getElementById('floatingScrollTimerToggleBtn')?.addEventListener('click', toggleTimer);
@@ -6908,6 +6987,7 @@
       }
 
       bindGlobalUiEvents();
+      restoreActiveRestTimerIfWithinWindow();
       renderAll();
       startPresenceAndInactivityMonitor();
       initCloudSync();
